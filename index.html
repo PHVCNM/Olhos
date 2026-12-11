@@ -41,6 +41,7 @@ button[aria-pressed=true],.main{background:#a98bff;color:#120a24;border-color:#a
 <div id="bar" class="hide">
   <div class="row" id="moods"></div>
   <div class="row"><button id="listen" aria-pressed="false">Escutar</button><button id="demo" aria-pressed="false">Demonstração</button><button id="auto" aria-pressed="true">Humor automático</button><button id="hideBtn">Esconder</button></div>
+  <div class="row"><label for="sens" style="font-size:13px;color:#b9aee0">Sensibilidade</label><input id="sens" type="range" min="1" max="10" value="8" style="flex:1 1 140px;accent-color:#a98bff"><div id="lvl" style="flex:0 0 70px;height:8px;border-radius:4px;background:#17112b;overflow:hidden"><i style="display:block;height:100%;width:0;background:#a98bff"></i></div></div>
   <div id="heard"></div>
   <div id="note">Toque nos olhos para mostrar ou esconder os controles.</div>
 </div>
@@ -72,7 +73,7 @@ const WORDS=[
 ];
 const now=()=>performance.now();
 const st={mood:'curioso',auto:true,nextAuto:now()+60000,slow:false,lx:0,ly:0,tx:0,ty:0,blink:0,nextBlink:now()+2500,nextLook:0,
-  p:{...MOODS.curioso,odd:0},phase:'',react:'',reactUntil:0,level:0,nod:0,beat:0,beatK:0,lastVoice:0,speechStart:0};
+  p:{...MOODS.curioso,odd:0},phase:'',react:'',reactUntil:0,level:0,nod:0,beat:0,beatK:0,beatDir:1,rot:0,rotT:0,lastVoice:0,speechStart:0};
 let W=0,H=0;
 const resize=()=>{const d=window.devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)};
 addEventListener('resize',resize);resize();
@@ -130,7 +131,7 @@ const frame=t=>{
   // aceno: sobe e desce rápido
   const nt=(t-st.nod)/650,nod=nt>0&&nt<1?Math.sin(nt*Math.PI*2)*(1-nt):0;
   // gesto em cada ênfase da fala
-  const gt=(t-st.beat)/320,gb=gt>0&&gt<1?Math.sin(gt*Math.PI):0;
+  const gt=(t-st.beat)/(st.beatK===4?520:320),gb=gt>0&&gt<1?Math.sin(gt*Math.PI):0;
   let lid=p.lid;
   if(gb){if(st.beatK===0)lid-=.3*gb;else if(st.beatK===1)lid+=.18*gb}
   lid=Math.max(0,lid);
@@ -138,6 +139,10 @@ const frame=t=>{
   if(m.sleep)lid+=.06*Math.sin(t/1200);
   const bt=(t-st.blink)/(m.lazy?260:160),blink=bt<1?1-Math.abs(bt*2-1):0;
   ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  // inclinação de cabeça: curioso inclina, gesto 4 balança
+  st.rotT=(m===MOODS.curioso||st.react==='curioso')?.06:m===MOODS.triste?-.04:0;
+  st.rot+=((st.rotT+(st.beatK===4?gb*.09*st.beatDir:0))-st.rot)*.15;
+  ctx.save();ctx.translate(W/2,H*.47);ctx.rotate(st.rot);ctx.translate(-W/2,-H*.47);
   const lv=st.phase==='atento'?Math.min(1,st.level):0;
   const ew=Math.min(W*.27,H*.42)*p.size,eh=ew*1.18*(1+lv*.05),gap=ew*.42;
   const cy=H*.47+st.ly+nod*ew*.12-(st.beatK===2?gb*ew*.09:0);
@@ -147,8 +152,11 @@ const frame=t=>{
     let lf=Math.min(1,lid+blink*(1-lid));
     if(side<0)lf=Math.max(0,lf-p.odd);
     if(lf>.97){ctx.save();ctx.strokeStyle=p.c;ctx.lineWidth=ew*.07;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cx-ew*.42,cy+eh*.12);ctx.quadraticCurveTo(cx,cy+eh*.26,cx+ew*.42,cy+eh*.12);ctx.stroke();ctx.restore();continue}
-    drawEye(cx,cy,ew*near,eh*near,side,p,lf);
+    // gesto 5: pisca só um olho
+    if(st.beatK===5&&gb&&side>0)lf=Math.min(1,lf+gb*.9);
+    drawEye(cx,cy,ew*near*(st.beatK===1?1+gb*.06:1),eh*near*(st.beatK===0?1+gb*.08:1),side,p,lf);
   }
+  ctx.restore();
   if(m.sleep&&!st.phase){ctx.fillStyle=p.c;ctx.globalAlpha=.75;const k=Math.floor(t/700)%3;for(let i=0;i<=k;i++){ctx.font=`600 ${ew*(.14+i*.05)}px system-ui`;ctx.fillText('z',W/2+gap/2+ew*(1.05+i*.18),cy-eh*(.25+i*.22))}ctx.globalAlpha=1}
   if(m===MOODS.pensando){ctx.fillStyle=p.c;for(let i=0;i<3;i++){ctx.globalAlpha=Math.floor(t/280)%3===i?1:.25;ctx.beginPath();ctx.arc(W/2+(i-1)*ew*.16,cy+eh*.78,ew*.035,0,7);ctx.fill()}ctx.globalAlpha=1}
   requestAnimationFrame(frame);
@@ -157,7 +165,7 @@ const frame=t=>{
 // --- eventos da conversa ---
 const onSpeechStart=()=>{st.phase='atento';st.speechStart=now();st.nextLook=0};
 const onSpeechEnd=dur=>{
-  st.nod=now();st.blink=now()+120;
+  st.nod=now();st.blink=now()+120;if(Math.random()<.3)setTimeout(()=>st.blink=now(),420);
   if(dur>4000&&Math.random()<.4){st.phase='pensando';setTimeout(()=>{if(st.phase==='pensando')st.phase='atento'},1300)}
 };
 const onWords=txt=>{
@@ -168,24 +176,33 @@ const onWords=txt=>{
 const onLoud=()=>{if(!st.react)react('surpreso',900)};
 
 // --- microfone: detecta voz pelo volume ---
-let stream=null,ac=null,rec=null,speaking=false;
+let stream=null,ac=null,rec=null,speaking=false,srUntil=0;
+const sensEl=$('sens'),lvlEl=document.querySelector('#lvl i');
+try{const v=localStorage.getItem('sens');if(v)sensEl.value=v}catch(e){}
+sensEl.oninput=()=>{try{localStorage.setItem('sens',sensEl.value)}catch(e){}};
+// gestos variados: 0 arregala, 1 aperta, 2 pulinho, 3 olhada, 4 inclina a cabeça, 5 piscadinha (raro)
+const gesture=()=>{st.beat=now();const r=Math.random();st.beatK=r<.24?0:r<.42?1:r<.64?2:r<.82?3:r<.97?4:5;st.beatDir=Math.random()<.5?-1:1;if(st.beatK===3){st.tx+=st.beatDir*Math.min(W,H)*.06;st.nextLook=now()+350}};
+let wake=null;const keepAwake=async()=>{try{wake=await navigator.wakeLock?.request('screen')}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&stream)keepAwake()});
 const startMic=async()=>{
-  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}});
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
   ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
-  const an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(stream).connect(an);
+  const an=ac.createAnalyser();an.fftSize=1024;const gain=ac.createGain();gain.gain.value=4;ac.createMediaStreamSource(stream).connect(gain);gain.connect(an);
   const buf=new Float32Array(an.fftSize);let floor=.008,on=0,off=0,avg=0,fast=0,slow=0;
   const tick=()=>{
     if(!stream)return;
     an.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;const rms=Math.sqrt(s/buf.length);
     floor=rms<floor?floor*.95+rms*.05:floor*.9995+rms*.0005;
-    const voiced=rms>Math.max(.01,floor*2.6);
-    st.level=Math.max(0,(rms-floor)*10);
+    const sv=+sensEl.value,k=3-sv*.18,minT=.007-sv*.0006;
+    const voiced=rms>Math.max(minT,floor*k)||now()<srUntil;
+    st.level=Math.min(1,Math.max(0,(rms-floor)*(12+sv*3)));
+    lvlEl.style.width=Math.round(st.level*100)+'%';
     if(voiced){on++;off=0;st.lastVoice=now()}else{off++;on=Math.max(0,on-1)}
-    if(!speaking&&on>2){speaking=true;onSpeechStart()}
-    if(speaking&&off>40){speaking=false;onSpeechEnd(now()-st.speechStart)}
+    if(!speaking&&on>1){speaking=true;onSpeechStart()}
+    if(speaking&&off>35){speaking=false;onSpeechEnd(now()-st.speechStart)}
     avg=avg*.97+rms*.03;
     fast=fast*.6+rms*.4;slow=slow*.95+rms*.05;
-    if(speaking&&fast>slow*1.5&&fast>.015&&now()-st.beat>260){st.beat=now();st.beatK=Math.floor(Math.random()*4);if(st.beatK===3){st.tx+=(Math.random()<.5?-1:1)*Math.min(W,H)*.05;st.nextLook=now()+300}}
+    if(speaking&&fast>slow*1.3&&fast>minT*.8&&now()-st.beat>230){gesture();if(st.beatK===3){st.tx+=(Math.random()<.5?-1:1)*Math.min(W,H)*.05;st.nextLook=now()+300}}
     if(speaking&&rms>avg*4&&rms>.08)onLoud();
     requestAnimationFrame(tick);
   };tick();
@@ -200,6 +217,9 @@ const startWords=()=>{
     rec.onresult=e=>{
       const r=e.results[e.results.length-1],txt=r[0].transcript;
       heardEl.textContent=txt.slice(-90);
+      srUntil=now()+900;st.lastVoice=now();
+      if(!speaking){speaking=true;onSpeechStart()}
+      if(now()-st.beat>350&&Math.random()<.5)gesture();
       const mood=onWords(txt.split(' ').slice(-6).join(' '));
       if(mood&&(mood!==lastMood||now()-lastAt>5000)){lastMood=mood;lastAt=now()}
     };
@@ -210,7 +230,7 @@ const startWords=()=>{
 };
 const stopMic=()=>{if(stream)stream.getTracks().forEach(x=>x.stop());stream=null;ac&&ac.close();ac=null;if(rec){rec.onend=null;try{rec.stop()}catch(e){}}rec=null;st.phase='';st.level=0;$('listen').setAttribute('aria-pressed','false')};
 const goListen=async()=>{
-  try{await startMic();$('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Escutando. Os olhos reagem quando alguém fala perto do celular.';return true}
+  try{await startMic();keepAwake();$('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Escutando. Os olhos reagem quando alguém fala perto do celular.';return true}
   catch(e){stopMic();return false}
 };
 const NOMIC='O microfone não foi liberado aqui. Dentro do chat do Claude ele é bloqueado: abra esta página pelo endereço próprio dela no Safari.';
@@ -224,7 +244,7 @@ const stopDemo=()=>{demoT.forEach(clearTimeout);demoT=[];$('demo').setAttribute(
 const runDemo=()=>{
   stopDemo();$('demo').setAttribute('aria-pressed','true');
   for(const [at,kind,arg] of DEMO)demoT.push(setTimeout(()=>{
-    if(kind==='fala'){onSpeechStart();st.lastVoice=now();const end=now()+arg;const lv=()=>{if(now()<end&&st.phase){st.level=.3+.4*Math.abs(Math.sin(now()/120));st.lastVoice=now();if(now()-st.beat>300&&Math.random()<.06){st.beat=now();st.beatK=Math.floor(Math.random()*4)}requestAnimationFrame(lv)}};lv()}
+    if(kind==='fala'){onSpeechStart();st.lastVoice=now();const end=now()+arg;const lv=()=>{if(now()<end&&st.phase){st.level=.3+.4*Math.abs(Math.sin(now()/120));st.lastVoice=now();if(now()-st.beat>300&&Math.random()<.07)gesture();requestAnimationFrame(lv)}};lv()}
     if(kind==='palavras'){heardEl.textContent='(simulado) '+arg;onWords(arg)}
     if(kind==='pausa'){st.level=0;onSpeechEnd(3000);setTimeout(()=>{if(!stream)st.phase=''},900)}
   },at));
