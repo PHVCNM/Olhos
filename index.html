@@ -43,22 +43,23 @@ label,.lbl{font-size:13px;color:#9fc4e0}
   <button class="main" id="go">Começar a escutar</button>
   <button id="demoStart">Ver demonstração sem microfone</button>
   <p id="startMsg"></p>
-  <p style="font-size:12px;color:#5f86a5">Versão 13</p>
+  <p style="font-size:12px;color:#5f86a5">Versão 14</p>
 </div></div>
 <div id="bar" class="hide">
   <div class="row" id="moods"></div>
   <div class="row"><button id="listen" aria-pressed="false">Escutar</button><button id="words" aria-pressed="true">Entender palavras</button><button id="auto" aria-pressed="true">Humor automático</button><button id="demo" aria-pressed="false">Demonstração</button><button id="hideBtn">Esconder</button></div>
   <div class="row"><span class="lbl">Reconhecer quem fala:</span><button id="calIA">Gravar voz da IA</button><button id="calEu">Gravar minha voz</button><button id="calClear">Apagar</button></div>
+  <div id="det" style="font-size:12.5px;color:#a9d8ff"></div>
   <div id="who">Nenhuma voz gravada: os olhos tratam toda fala como alguém conversando com eles.</div>
   <div class="row"><label for="sens">Sensibilidade</label><input id="sens" type="range" min="1" max="10" value="8"><div id="lvl"><i></i></div></div>
   <div id="heard"></div>
-  <div id="note">Versão 13. Toque nos olhos para mostrar ou esconder os controles.</div>
+  <div id="note">Versão 14. Toque nos olhos para mostrar ou esconder os controles.</div>
 </div>
 
 <script>
 {
 const $=id=>document.getElementById(id);
-const cv=$('face'),ctx=cv.getContext('2d'),bar=$('bar'),note=$('note'),heard=$('heard'),whoEl=$('who');
+const detEl=document.getElementById('det');const cv=$('face'),ctx=cv.getContext('2d'),bar=$('bar'),note=$('note'),heard=$('heard'),whoEl=$('who');
 const now=()=>performance.now(),rand=(a,b)=>a+Math.random()*(b-a),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
@@ -83,7 +84,7 @@ const blend=w=>{
   for(const k in w)tot+=w[k];tot=tot||1;
   for(const k in w){const m=MOODS[k],f=w[k]/tot;for(const p of PK)out[p]+=m[p]*f;if(m.hue==='y')wy+=f;if(m.hue==='r')wr+=f}
   // cor: o azul só cede quando o humor colorido domina (evita tons sujos no meio do caminho)
-  const ky=smooth(.3,.55,wy),kr=smooth(.3,.55,wr),c=kr>ky?RED:YELLOW,k=Math.max(ky,kr);
+  const ky=smooth(.25,.45,wy),kr=smooth(.25,.45,wr),c=kr>ky?RED:YELLOW,k=Math.max(ky,kr);
   out.r=BLUE[0]+(c[0]-BLUE[0])*k;out.g=BLUE[1]+(c[1]-BLUE[1])*k;out.b=BLUE[2]+(c[2]-BLUE[2])*k;
   return out;
 };
@@ -197,11 +198,18 @@ const frame=t=>{
     lid=lid+(1-lid)*b;
     drawEye(side*(gap/2+ew/2),0,ew*persp,eh*persp,lid,side,col);
   }
-  // barrinha de voz quando o robô "fala"
+  // onda de voz quando o robô "fala": três fitas suaves sobrepostas, afinando nas pontas
   if(st.speakW>.02){
-    ctx.globalAlpha=st.speakW*.9;ctx.fillStyle=col;const bw=ew*.07,y0=eh*.5+ew*.36;
-    for(let i=0;i<5;i++){const lv=st.talk*(.55+.45*Math.sin(t/110+i*1.7)),bh=ew*(.05+.26*lv),x=(i-2)*bw*2.1;
-      ctx.beginPath();ctx.roundRect?ctx.roundRect(x-bw/2,y0-bh/2,bw,bh,bw/2):ctx.rect(x-bw/2,y0-bh/2,bw,bh);ctx.fill()}
+    const y0=eh*.5+ew*.42,half=ew*.95,amp=ew*(.03+.2*st.talk),N=48;
+    ctx.strokeStyle=col;ctx.lineCap='round';ctx.lineJoin='round';
+    const layers=[[1,.9,.055,2.2,.0042],[.55,.5,.035,3.1,-.0031],[.35,.3,.025,1.6,.0057]];
+    for(const [aA,al,lw,fq,sp] of layers){
+      ctx.globalAlpha=st.speakW*al;ctx.lineWidth=Math.max(1.2,ew*lw*.5);ctx.beginPath();
+      for(let i=0;i<=N;i++){const u=i/N*2-1,env=Math.exp(-u*u*3.2),y=y0+Math.sin(u*fq*Math.PI+t*sp*6.283)*amp*aA*env;i?ctx.lineTo(u*half,y):ctx.moveTo(u*half,y)}
+      ctx.stroke();
+    }
+    ctx.globalAlpha=st.speakW*.8;ctx.fillStyle=col;const r=Math.max(1.5,ew*.022);
+    ctx.beginPath();ctx.arc(-half-r*2.5,y0,r,0,7);ctx.arc(half+r*2.5,y0,r,0,7);ctx.fill();
     ctx.globalAlpha=1;
   }
   ctx.restore();
@@ -222,8 +230,8 @@ const onSpeechEnd=(who,isQ)=>{
   setMode('idle');
 };
 const WORDS=[
-  ['alegre',/(haha|kkk|hehe|adorei|incr[ií]vel|perfeit|sensacional|maravilh|parab[eé]ns)/],
-  ['bravo',/(raiva|absurdo|droga|porcaria|irritad|que saco|odeio)/],
+  ['alegre',/(haha|kkk|hehe|adorei|incr[ií]vel|perfeit|sensacional|maravilh|parab[eé]ns|feliz|alegr|content|animad|que bom|oba|eba|demais)/],
+  ['bravo',/(raiva|brav|absurdo|droga|porcaria|irritad|nervos|que saco|odeio|caceta|cacete|puta|merda|p[uú] da vida|zangad|revoltad)/],
   ['surpreso',/(nossa|uau|s[eé]rio|caramba|eita|n[aã]o acredito)/],
   ['pensativo',/(hum+|deixa eu ver|acho que|talvez|ser[aá] que)/],
   ['curioso',/(como assim|por que|porqu[eê]|me explica|como funciona|interessante)/],
@@ -233,20 +241,30 @@ const lastHit={};
 const onWords=txt=>{const s=txt.toLowerCase();for(const [m,re] of WORDS)if(re.test(s)){if(now()-(lastHit[m]||0)>2500){lastHit[m]=now();react(m)}return}};
 
 // ---------- reconhecer quem fala: perfis de voz ----------
-let prof={};try{prof=JSON.parse(store.get('perfis')||'{}')||{}}catch(e){prof={}}
+let prof={};try{prof=JSON.parse(store.get('perfis2')||'{}')||{}}catch(e){prof={}}
 const showWho=()=>{const a=!!prof.ia,b=!!prof.eu;whoEl.textContent=a&&b?'Vozes gravadas: os olhos "falam" quando a voz é da IA e escutam quando é a sua.':a?'Voz da IA gravada. Gravar a sua também deixa a separação mais precisa.':b?'Sua voz gravada. Grave também a voz da IA para os olhos "falarem" com ela.':'Nenhuma voz gravada: os olhos tratam toda fala como alguém conversando com eles.'};
 showWho();
+const FLOOR=[.1,1.5,.1,1.5];
 const stats=fr=>{const d=fr[0].length,m=Array(d).fill(0),s=Array(d).fill(0),n=Array(d).fill(0);
   for(const f of fr)for(let i=0;i<d;i++)if(isFinite(f[i])){m[i]+=f[i];n[i]++}
   for(let i=0;i<d;i++)m[i]=n[i]?m[i]/n[i]:NaN;
   for(const f of fr)for(let i=0;i<d;i++)if(isFinite(f[i]))s[i]+=(f[i]-m[i])**2;
-  const FLOOR=[.12,2,.12];for(let i=0;i<d;i++)s[i]=Math.max(FLOOR[i],n[i]?Math.sqrt(s[i]/n[i]):1);return {m,s}};
-const dist=(x,p)=>{let d=0,n=0;for(let i=0;i<x.length;i++)if(isFinite(x[i])&&isFinite(p.m[i])){d+=((x[i]-p.m[i])/p.s[i])**2;n++}return n?Math.sqrt(d/n):9};
-const classify=win=>{
+  for(let i=0;i<d;i++)s[i]=Math.max(FLOOR[i],n[i]?Math.sqrt(s[i]/n[i]):1);return {m,s}};
+// pesos: cada medida vale pelo quanto separa as duas vozes gravadas
+const sepW=()=>{const a=prof.ia,e=prof.eu,w=[];for(let i=0;i<a.m.length;i++){const dp=Math.abs(a.m[i]-e.m[i])/Math.sqrt((a.s[i]**2+e.s[i]**2)/2);w.push(isFinite(dp)?dp*dp:0)}const t=w.reduce((x,y)=>x+y,0)||1;return w.map(x=>x/t)};
+const wdist=(x,p,w)=>{let d=0,n=0;for(let i=0;i<x.length;i++)if(isFinite(x[i])&&isFinite(p.m[i])){d+=w[i]*((x[i]-p.m[i])/p.s[i])**2;n+=w[i]}return n?Math.sqrt(d/n):9};
+let lastTurn='ouvindo',lastRatio=0;
+// decisão com margem: na dúvida, continua no que estava (de início, "ouvindo")
+const classify=(win,cur)=>{
   if(!prof.ia)return 'ouvindo';
-  const x=stats(win).m,dIA=dist(x,prof.ia);
-  if(prof.eu)return dIA<dist(x,prof.eu)?'falando':'ouvindo';
-  return dIA<1.5?'falando':'ouvindo';
+  const x=stats(win).m;
+  if(!prof.eu){const d=wdist(x,prof.ia,[.25,.25,.25,.25]);lastRatio=d;return d<1.1?'falando':'ouvindo'}
+  const w=sepW(),r=wdist(x,prof.ia,w)/Math.max(.05,wdist(x,prof.eu,w));lastRatio=r;
+  // numa conversa as vozes se alternam: depois da IA, exige mais certeza para achar que é a IA de novo
+  const toIA=lastTurn==='falando'?.6:.78;
+  if(r<toIA)return 'falando';
+  if(r>1/.85)return 'ouvindo';
+  return cur==='falando'?'falando':'ouvindo';
 };
 let cal=null;
 const calBtn=(who,btn)=>{
@@ -255,10 +273,10 @@ const calBtn=(who,btn)=>{
 };
 const endCal=()=>{const c=cal;cal=null;c.btn.classList.remove('rec');c.btn.textContent=c.who==='ia'?'Gravar voz da IA':'Gravar minha voz';
   if(c.fr.length<25){note.textContent='Pouca fala captada. Tente de novo com a voz contínua por uns 7 segundos.';return}
-  prof[c.who]=stats(c.fr);store.set('perfis',JSON.stringify(prof));showWho();note.textContent='Voz gravada.';showBar()};
+  prof[c.who]=stats(c.fr);store.set('perfis2',JSON.stringify(prof));showWho();note.textContent='Voz gravada.';showBar()};
 $('calIA').onclick=e=>calBtn('ia',e.currentTarget);
 $('calEu').onclick=e=>calBtn('eu',e.currentTarget);
-$('calClear').onclick=()=>{prof={};store.set('perfis','{}');showWho()};
+$('calClear').onclick=()=>{prof={};store.set('perfis2','{}');showWho()};
 
 // ---------- microfone ----------
 const sensEl=$('sens'),lvlEl=document.querySelector('#lvl i');
@@ -289,11 +307,11 @@ const startMic=async()=>{
   const buf=new Float32Array(an.fftSize),rbuf=new Float32Array(raw.fftSize),spec=new Float32Array(raw.frequencyBinCount);
   const hz=ac.sampleRate/raw.fftSize;
   let floor=.008,on=0,off=0,speaking=false,fast=0,slow=0,zero=0,lastEmph=0,utt=null,n=0;
-  const feat=()=>{ // [log2 do tom, graves vs. médios em dB, centroide em kHz]
+  const feat=()=>{ // [log2 do tom, graves vs. médios (dB), centroide (kHz), agudos vs. médios (dB)]
     raw.getFloatTimeDomainData(rbuf);const f=pitchOf(rbuf,ac.sampleRate);
-    raw.getFloatFrequencyData(spec);let lo=0,mid=0,cs=0,cw=0;
-    for(let i=1;i<spec.length;i++){const fr=i*hz,p=10**(spec[i]/10);if(fr>=80&&fr<300)lo+=p;else if(fr>=300&&fr<3000)mid+=p;if(fr>=300&&fr<4000){cs+=fr*p;cw+=p}}
-    return [f?Math.log2(f):NaN,10*Math.log10((lo+1e-12)/(mid+1e-12)),cw?cs/cw/1000:NaN];
+    raw.getFloatFrequencyData(spec);let lo=0,mid=0,hi=0,cs=0,cw=0;
+    for(let i=1;i<spec.length;i++){const fr=i*hz,p=10**(spec[i]/10);if(fr>=80&&fr<300)lo+=p;else if(fr>=300&&fr<3000)mid+=p;else if(fr>=4000&&fr<8000)hi+=p;if(fr>=300&&fr<4000){cs+=fr*p;cw+=p}}
+    return [f?Math.log2(f):NaN,10*Math.log10((lo+1e-12)/(mid+1e-12)),cw?cs/cw/1000:NaN,10*Math.log10((hi+1e-12)/(mid+1e-12))];
   };
   const tick=()=>{
     if(!stream)return;
@@ -313,8 +331,8 @@ const startMic=async()=>{
     if(rms>Math.max(minT,floor*k)&&(speaking||cal)){
       const x=feat();
       if(cal)cal.fr.push(x);
-      if(utt){utt.win.push(x);if(utt.win.length>15)utt.win.shift();if(isFinite(x[0]))utt.f.push([tn,2**x[0]]);
-        if(!cal&&utt.win.length>=8&&utt.win.length%4===0)setMode(classify(utt.win))}
+      if(utt){utt.win.push(x);if(utt.win.length>20)utt.win.shift();if(isFinite(x[0]))utt.f.push([tn,2**x[0]]);
+        if(!cal&&utt.win.length>=10&&utt.win.length%5===0){setMode(classify(utt.win,st.mode));detEl.textContent='Detectado agora: '+(st.mode==='falando'?'IA':'você')+(prof.ia&&prof.eu?' (índice '+lastRatio.toFixed(2)+')':'')}}
     }
     if(cal&&tn>cal.until)endCal();
     fast=fast*.6+rms*.4;slow=slow*.95+rms*.05;
@@ -327,7 +345,7 @@ const startMic=async()=>{
         const tail=utt.f.filter(p=>p[0]>st.lastVoice-700).map(p=>p[1]);
         q=tail.length>=2&&Math.max(...tail)>med*1.18;
       }
-      utt=null;onSpeechEnd(who,q);
+      utt=null;if(who==='falando'||who==='ouvindo')lastTurn=who;onSpeechEnd(who,q);
     }
     zero=rms<1e-5?zero+1:0;
     if(zero===75&&rec){stopWords();note.textContent='O reconhecimento de palavras estava bloqueando o som e foi desligado. Os olhos seguem reagindo à voz.';showBar()}
@@ -361,7 +379,7 @@ const stopWords=()=>{if(rec){const r=rec;rec=null;r.onend=null;try{r.stop()}catc
 wordsBtn.onclick=()=>{words=!words;wordsBtn.setAttribute('aria-pressed',words);store.set('words',words?'1':'0');if(!words)stopWords();else startWords()};
 const stopMic=keep=>{clearTimeout(tickT);if(stream)stream.getTracks().forEach(x=>x.stop());stream=null;ac&&ac.close().catch(()=>{});ac=null;stopWords();setMode('idle');st.level=0;if(!keep)$('listen').setAttribute('aria-pressed','false')};
 const goListen=async()=>{
-  try{await startMic();micNeedsTap=false;keepAwake();$('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 13. Escutando. Toque nos olhos para mostrar ou esconder os controles.';return true}
+  try{await startMic();micNeedsTap=false;keepAwake();$('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 14. Escutando. Toque nos olhos para mostrar ou esconder os controles.';return true}
   catch(e){stopMic();return false}
 };
 const NOMIC='O microfone não foi liberado. Abra esta página pelo endereço dela no Safari e permita o microfone.';
