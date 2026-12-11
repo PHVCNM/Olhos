@@ -118,16 +118,16 @@ const frame=t=>{
   if(t>st.nextBlink){st.blink=t;st.nextBlink=t+(m.lazy?3600:2300)+Math.random()*3800;if(Math.random()<.15)st.nextBlink=t+300}
   if(t>st.nextLook){
     const R=Math.min(W,H);
-    if(st.phase==='atento'&&!st.react){st.tx=(Math.random()*2-1)*R*.04;st.ty=(Math.random()*2-1)*R*.018;st.nextLook=t+500+Math.random()*800}
+    if(st.phase==='atento'&&!st.react){if(Math.random()<.25){st.tx=(Math.random()<.5?-1:1)*R*.07;st.ty=-R*.01;st.nextLook=t+1200+Math.random()*1000}else{st.tx=0;st.ty=0;st.nextLook=t+3000+Math.random()*4000}}
     else if(m.up){st.tx=R*.08;st.ty=-R*.07;st.nextLook=t+900}
     else{
-      st.tx=(Math.random()*2-1)*R*(m.lazy?.1:.08);st.ty=(Math.random()*2-1)*R*.04;
+      const pos=[-1,0,0,1][Math.floor(Math.random()*4)];st.tx=pos*R*.09;st.ty=(Math.random()<.2?-1:0)*R*.03;
       if(Math.random()<.3){st.tx=0;st.ty=0}
       if(m.sleep||m.down){st.tx*=.3;st.ty=R*.05}
-      st.nextLook=t+(m.lazy?2400:1300)+Math.random()*3000;
+      st.nextLook=t+(m.lazy?4000:3000)+Math.random()*4000;
     }
   }
-  st.lx+=(st.tx-st.lx)*(m.lazy?.05:st.phase==='atento'?.22:.13);st.ly+=(st.ty-st.ly)*.12;
+  st.lx+=(st.tx-st.lx)*.07;st.ly+=(st.ty-st.ly)*.07;
   // aceno: sobe e desce rápido
   const nt=(t-st.nod)/650,nod=nt>0&&nt<1?Math.sin(nt*Math.PI*2)*(1-nt):0;
   // gesto em cada ênfase da fala
@@ -137,7 +137,7 @@ const frame=t=>{
   lid=Math.max(0,lid);
   // vida contínua: respiração, pálpebra e olhar sempre em leve movimento
   const br=Math.sin(t/1900),R0=Math.min(W,H);
-  const dx=(Math.sin(t/2300)*.022+Math.sin(t/3700+1)*.016)*R0,dy=(Math.sin(t/2900+2)*.012)*R0;
+  const dx=(Math.sin(t/5200)*.01+Math.sin(t/8100+1)*.007)*R0,dy=(Math.sin(t/6300+2)*.006)*R0;
   lid+=.035*Math.sin(t/1300)+.02*Math.sin(t/770+1);lid=Math.max(0,lid);
   if(!st.phase&&!st.react&&t>st.nextIdle){if(st.nextIdle)gesture(true);st.nextIdle=t+5000+Math.random()*6000}
   if(m.lazy)lid+=.05*Math.sin(t/1700);
@@ -147,13 +147,13 @@ const frame=t=>{
   // inclinação de cabeça: curioso inclina, gesto 4 balança
   st.rotT=(m===MOODS.curioso||st.react==='curioso')?.06:m===MOODS.triste?-.04:0;
   st.rot+=((st.rotT+(st.beatK===4?gb*.06*st.beatDir:0))-st.rot)*.15;
-  ctx.save();ctx.translate(W/2,H*.47);ctx.rotate(st.rot+.018*Math.sin(t/3100));ctx.translate(-W/2,-H*.47);
+  ctx.save();ctx.translate(W/2,H*.47);ctx.rotate(st.rot+.012*Math.sin(t/4700));ctx.translate(-W/2,-H*.47);
   const lv=st.phase==='atento'?Math.min(1,st.level):0;
   const ew=Math.min(W*.27,H*.42)*p.size*(1+.012*br),eh=ew*1.18*(1+lv*.05+.022*br),gap=ew*.42;
   const cy=H*.47+st.ly+dy-br*ew*.015+nod*ew*.12-(st.beatK===2?gb*ew*.06:0);
   for(const side of [-1,1]){
     const cx=W/2+side*(gap/2+ew/2)+st.lx+dx;
-    const near=1+Math.sign(st.lx)*side*Math.min(.08,Math.abs(st.lx)/W*.6);
+    const near=1+side*Math.max(-.06,Math.min(.06,st.lx/W*.5));
     let lf=Math.min(1,lid+blink*(1-lid));
     if(side<0)lf=Math.max(0,lf-p.odd);
     if(lf>.97){ctx.save();ctx.strokeStyle=p.c;ctx.lineWidth=ew*.07;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cx-ew*.42,cy+eh*.12);ctx.quadraticCurveTo(cx,cy+eh*.26,cx+ew*.42,cy+eh*.12);ctx.stroke();ctx.restore();continue}
@@ -187,7 +187,7 @@ const sensEl=$('sens'),lvlEl=document.querySelector('#lvl i');
 try{const v=localStorage.getItem('sens');if(v)sensEl.value=v}catch(e){}
 sensEl.oninput=()=>{try{localStorage.setItem('sens',sensEl.value)}catch(e){}};
 // gestos variados: 0 arregala, 1 aperta, 2 pulinho, 3 olhada, 4 inclina a cabeça, 5 piscadinha (raro)
-const gesture=soft=>{st.beat=now();const r=soft?Math.random()*.97:Math.random();st.beatK=r<.24?0:r<.42?1:r<.64?2:r<.82?3:r<.97?4:5;st.beatDir=Math.random()<.5?-1:1;if(st.beatK===3){st.tx+=st.beatDir*Math.min(W,H)*.04;st.nextLook=now()+350}};
+const gesture=soft=>{st.beat=now();const r=soft?Math.random()*.97:Math.random();st.beatK=r<.3?0:r<.55?1:r<.8?2:r<.97?4:5;st.beatDir=Math.random()<.5?-1:1;if(st.beatK===3){st.tx+=st.beatDir*Math.min(W,H)*.04;st.nextLook=now()+350}};
 let wake=null;const keepAwake=async()=>{try{wake=await navigator.wakeLock?.request('screen')}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&stream)keepAwake()});
 const startMic=async()=>{
