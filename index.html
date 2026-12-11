@@ -73,9 +73,9 @@ const WORDS=[
 ];
 const now=()=>performance.now();
 const st={mood:'curioso',auto:true,nextAuto:now()+60000,slow:false,lx:0,ly:0,tx:0,ty:0,blink:0,nextBlink:now()+2500,nextLook:0,
-  p:{...MOODS.curioso,odd:0},phase:'',react:'',reactUntil:0,level:0,nod:0,beat:0,beatK:0,beatDir:1,rot:0,rotT:0,lastVoice:0,speechStart:0};
+  p:{...MOODS.curioso,odd:0},phase:'',react:'',reactUntil:0,level:0,nod:0,beat:0,beatK:0,beatDir:1,rot:0,rotT:0,nextIdle:0,lastVoice:0,speechStart:0};
 let W=0,H=0;
-const resize=()=>{const d=window.devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)};
+const resize=()=>{const d=Math.min(1.5,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)};
 addEventListener('resize',resize);resize();
 const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 const mixC=(a,b,k)=>{const A=hex(a),B=hex(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')};
@@ -135,6 +135,11 @@ const frame=t=>{
   let lid=p.lid;
   if(gb){if(st.beatK===0)lid-=.3*gb;else if(st.beatK===1)lid+=.18*gb}
   lid=Math.max(0,lid);
+  // vida contínua: respiração, pálpebra e olhar sempre em leve movimento
+  const br=Math.sin(t/1900),R0=Math.min(W,H);
+  const dx=(Math.sin(t/2300)*.022+Math.sin(t/3700+1)*.016)*R0,dy=(Math.sin(t/2900+2)*.012)*R0;
+  lid+=.035*Math.sin(t/1300)+.02*Math.sin(t/770+1);lid=Math.max(0,lid);
+  if(!st.phase&&!st.react&&t>st.nextIdle){if(st.nextIdle)gesture(true);st.nextIdle=t+2500+Math.random()*4500}
   if(m.lazy)lid+=.05*Math.sin(t/1700);
   if(m.sleep)lid+=.06*Math.sin(t/1200);
   const bt=(t-st.blink)/(m.lazy?260:160),blink=bt<1?1-Math.abs(bt*2-1):0;
@@ -142,12 +147,12 @@ const frame=t=>{
   // inclinação de cabeça: curioso inclina, gesto 4 balança
   st.rotT=(m===MOODS.curioso||st.react==='curioso')?.06:m===MOODS.triste?-.04:0;
   st.rot+=((st.rotT+(st.beatK===4?gb*.09*st.beatDir:0))-st.rot)*.15;
-  ctx.save();ctx.translate(W/2,H*.47);ctx.rotate(st.rot);ctx.translate(-W/2,-H*.47);
+  ctx.save();ctx.translate(W/2,H*.47);ctx.rotate(st.rot+.018*Math.sin(t/3100));ctx.translate(-W/2,-H*.47);
   const lv=st.phase==='atento'?Math.min(1,st.level):0;
-  const ew=Math.min(W*.27,H*.42)*p.size,eh=ew*1.18*(1+lv*.05),gap=ew*.42;
-  const cy=H*.47+st.ly+nod*ew*.12-(st.beatK===2?gb*ew*.09:0);
+  const ew=Math.min(W*.27,H*.42)*p.size*(1+.012*br),eh=ew*1.18*(1+lv*.05+.022*br),gap=ew*.42;
+  const cy=H*.47+st.ly+dy-br*ew*.015+nod*ew*.12-(st.beatK===2?gb*ew*.09:0);
   for(const side of [-1,1]){
-    const cx=W/2+side*(gap/2+ew/2)+st.lx;
+    const cx=W/2+side*(gap/2+ew/2)+st.lx+dx;
     const near=1+Math.sign(st.lx)*side*Math.min(.08,Math.abs(st.lx)/W*.6);
     let lf=Math.min(1,lid+blink*(1-lid));
     if(side<0)lf=Math.max(0,lf-p.odd);
@@ -159,8 +164,9 @@ const frame=t=>{
   ctx.restore();
   if(m.sleep&&!st.phase){ctx.fillStyle=p.c;ctx.globalAlpha=.75;const k=Math.floor(t/700)%3;for(let i=0;i<=k;i++){ctx.font=`600 ${ew*(.14+i*.05)}px system-ui`;ctx.fillText('z',W/2+gap/2+ew*(1.05+i*.18),cy-eh*(.25+i*.22))}ctx.globalAlpha=1}
   if(m===MOODS.pensando){ctx.fillStyle=p.c;for(let i=0;i<3;i++){ctx.globalAlpha=Math.floor(t/280)%3===i?1:.25;ctx.beginPath();ctx.arc(W/2+(i-1)*ew*.16,cy+eh*.78,ew*.035,0,7);ctx.fill()}ctx.globalAlpha=1}
-  requestAnimationFrame(frame);
 };
+// desenha a ~30 quadros por segundo para poupar o iPhone
+let lastDraw=0;const loop=t=>{requestAnimationFrame(loop);if(document.hidden||t-lastDraw<31)return;lastDraw=t;frame(t)};
 
 // --- eventos da conversa ---
 const onSpeechStart=()=>{st.phase='atento';st.speechStart=now();st.nextLook=0};
@@ -181,13 +187,13 @@ const sensEl=$('sens'),lvlEl=document.querySelector('#lvl i');
 try{const v=localStorage.getItem('sens');if(v)sensEl.value=v}catch(e){}
 sensEl.oninput=()=>{try{localStorage.setItem('sens',sensEl.value)}catch(e){}};
 // gestos variados: 0 arregala, 1 aperta, 2 pulinho, 3 olhada, 4 inclina a cabeça, 5 piscadinha (raro)
-const gesture=()=>{st.beat=now();const r=Math.random();st.beatK=r<.24?0:r<.42?1:r<.64?2:r<.82?3:r<.97?4:5;st.beatDir=Math.random()<.5?-1:1;if(st.beatK===3){st.tx+=st.beatDir*Math.min(W,H)*.06;st.nextLook=now()+350}};
+const gesture=soft=>{st.beat=now();const r=soft?Math.random()*.97:Math.random();st.beatK=r<.24?0:r<.42?1:r<.64?2:r<.82?3:r<.97?4:5;st.beatDir=Math.random()<.5?-1:1;if(st.beatK===3){st.tx+=st.beatDir*Math.min(W,H)*.06;st.nextLook=now()+350}};
 let wake=null;const keepAwake=async()=>{try{wake=await navigator.wakeLock?.request('screen')}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&stream)keepAwake()});
 const startMic=async()=>{
   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
   ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
-  const an=ac.createAnalyser();an.fftSize=1024;const gain=ac.createGain();gain.gain.value=4;ac.createMediaStreamSource(stream).connect(gain);gain.connect(an);
+  const an=ac.createAnalyser();an.fftSize=512;const gain=ac.createGain();gain.gain.value=4;ac.createMediaStreamSource(stream).connect(gain);gain.connect(an);
   const buf=new Float32Array(an.fftSize);let floor=.008,on=0,off=0,avg=0,fast=0,slow=0;
   const tick=()=>{
     if(!stream)return;
@@ -196,15 +202,15 @@ const startMic=async()=>{
     const sv=+sensEl.value,k=3-sv*.18,minT=.007-sv*.0006;
     const voiced=rms>Math.max(minT,floor*k)||now()<srUntil;
     st.level=Math.min(1,Math.max(0,(rms-floor)*(12+sv*3)));
-    lvlEl.style.width=Math.round(st.level*100)+'%';
+    if(!bar.classList.contains('hide'))lvlEl.style.width=Math.round(st.level*100)+'%';
     if(voiced){on++;off=0;st.lastVoice=now()}else{off++;on=Math.max(0,on-1)}
     if(!speaking&&on>1){speaking=true;onSpeechStart()}
-    if(speaking&&off>35){speaking=false;onSpeechEnd(now()-st.speechStart)}
+    if(speaking&&off>18){speaking=false;onSpeechEnd(now()-st.speechStart)}
     avg=avg*.97+rms*.03;
     fast=fast*.6+rms*.4;slow=slow*.95+rms*.05;
     if(speaking&&fast>slow*1.3&&fast>minT*.8&&now()-st.beat>230){gesture();if(st.beatK===3){st.tx+=(Math.random()<.5?-1:1)*Math.min(W,H)*.05;st.nextLook=now()+300}}
     if(speaking&&rms>avg*4&&rms>.08)onLoud();
-    requestAnimationFrame(tick);
+    setTimeout(tick,40);
   };tick();
   startWords();
 };
@@ -223,7 +229,7 @@ const startWords=()=>{
       const mood=onWords(txt.split(' ').slice(-6).join(' '));
       if(mood&&(mood!==lastMood||now()-lastAt>5000)){lastMood=mood;lastAt=now()}
     };
-    rec.onend=()=>{if(stream)setTimeout(()=>{try{rec.start()}catch(e){}},300)};
+    rec.onend=()=>{if(stream)setTimeout(()=>{try{rec.start()}catch(e){}},1000)};
     rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){rec.onend=null;note.textContent='Escutando o volume da conversa. O reconhecimento de palavras não foi liberado aqui.'}};
     rec.start();
   }catch(e){}
@@ -263,7 +269,7 @@ let hideTimer;
 const showBar=()=>{bar.classList.remove('hide');clearTimeout(hideTimer);hideTimer=setTimeout(()=>bar.classList.add('hide'),10000)};
 $('hideBtn').onclick=()=>bar.classList.add('hide');
 cv.addEventListener('click',()=>{bar.classList.contains('hide')?showBar():bar.classList.add('hide');st.blink=now()});
-requestAnimationFrame(frame);
+requestAnimationFrame(loop);
 }
 </script>
 </body></html>
