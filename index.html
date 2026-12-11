@@ -43,7 +43,7 @@ label,.lbl{font-size:13px;color:#9fc4e0}
   <button class="main" id="go">Começar a escutar</button>
   <button id="demoStart">Ver demonstração sem microfone</button>
   <p id="startMsg"></p>
-  <p style="font-size:12px;color:#5f86a5">Versão 14</p>
+  <p style="font-size:12px;color:#5f86a5">Versão 15</p>
 </div></div>
 <div id="bar" class="hide">
   <div class="row" id="moods"></div>
@@ -53,7 +53,7 @@ label,.lbl{font-size:13px;color:#9fc4e0}
   <div id="who">Nenhuma voz gravada: os olhos tratam toda fala como alguém conversando com eles.</div>
   <div class="row"><label for="sens">Sensibilidade</label><input id="sens" type="range" min="1" max="10" value="8"><div id="lvl"><i></i></div></div>
   <div id="heard"></div>
-  <div id="note">Versão 14. Toque nos olhos para mostrar ou esconder os controles.</div>
+  <div id="note">Versão 15. Toque nos olhos para mostrar ou esconder os controles.</div>
 </div>
 
 <script>
@@ -85,13 +85,15 @@ const blend=w=>{
   for(const k in w){const m=MOODS[k],f=w[k]/tot;for(const p of PK)out[p]+=m[p]*f;if(m.hue==='y')wy+=f;if(m.hue==='r')wr+=f}
   // cor: o azul só cede quando o humor colorido domina (evita tons sujos no meio do caminho)
   const ky=smooth(.25,.45,wy),kr=smooth(.25,.45,wr),c=kr>ky?RED:YELLOW,k=Math.max(ky,kr);
-  out.r=BLUE[0]+(c[0]-BLUE[0])*k;out.g=BLUE[1]+(c[1]-BLUE[1])*k;out.b=BLUE[2]+(c[2]-BLUE[2])*k;
+  // a troca de cor passa por um branco azulado (um "flash" de tela), nunca por tons sujos
+  const WH=[225,240,255],A=k<.5?BLUE:WH,B=k<.5?WH:c,kk=k<.5?k*2:(k-.5)*2;
+  out.r=A[0]+(B[0]-A[0])*kk;out.g=A[1]+(B[1]-A[1])*kk;out.b=A[2]+(B[2]-A[2])*kk;
   return out;
 };
 // reações: pesos que sobem rápido, seguram e somem devagar
 const REACT={alegre:[2.4,3800],bravo:[2.4,3800],surpreso:[1.6,1400],curioso:[1.8,2600],pensativo:[1.2,2200],feliz:[1.2,3000]};
 const st={base:'neutro',prev:'neutro',baseAt:-1e5,auto:true,nextAuto:now()+rand(60000,120000),reacts:[],
-  mode:'idle',lastVoice:0,level:0,talk:0,speakW:0,
+  mode:'idle',lastVoice:0,level:0,bands:[0,0,0,0,0,0],talk:0,speakW:0,
   gaze:[0,0],nextGaze:now()+3000,ovGaze:null,ovTilt:null,
   blinkAt:0,blink2:0,nextBlink:now()+rand(2500,5000),nextIdle:now()+rand(8000,15000)};
 const react=(m,peak,ms)=>{const d=REACT[m]||[1.2,2500];st.reacts.push({m,peak:peak||d[0],ms:ms||d[1],at:now()});if(st.reacts.length>6)st.reacts.shift()};
@@ -107,7 +109,7 @@ const reacting=()=>st.reacts.length>0;
 // ---------- molas ----------
 const P={lid:.06,ang:0,smile:0,asym:0,tilt:0,scale:1,gx:0,gy:0,r:56,g:176,b:255,halo:.6};
 const V={};for(const k in P)V[k]=0;
-const K={lid:90,ang:70,smile:70,asym:60,tilt:50,scale:60,gx:170,gy:150,r:55,g:55,b:55,halo:20};
+const K={lid:90,ang:70,smile:70,asym:60,tilt:50,scale:60,gx:170,gy:150,r:220,g:220,b:220,halo:20};
 const spring=(k,target,dt)=>{const kk=K[k],c=2*Math.sqrt(kk);V[k]+=(kk*(target-P[k])-c*V[k])*dt;P[k]+=V[k]*dt};
 
 // ---------- desenho (leve) ----------
@@ -152,6 +154,7 @@ const pickGaze=t=>{
   st.gaze=g;st.nextGaze=t+hold;
 };
 
+const mouth=new Float32Array(11),peaks=new Float32Array(11);
 let last=0;
 const frame=t=>{
   const dt=Math.min(.05,(t-(last||t))/1000);last=t;
@@ -198,18 +201,24 @@ const frame=t=>{
     lid=lid+(1-lid)*b;
     drawEye(side*(gap/2+ew/2),0,ew*persp,eh*persp,lid,side,col);
   }
-  // onda de voz quando o robô "fala": três fitas suaves sobrepostas, afinando nas pontas
+  // boca-espectro: barras espelhadas a partir do centro, desenhadas sobre uma curva que sorri ou franze com o humor
   if(st.speakW>.02){
-    const y0=eh*.5+ew*.42,half=ew*.95,amp=ew*(.03+.2*st.talk),N=48;
-    ctx.strokeStyle=col;ctx.lineCap='round';ctx.lineJoin='round';
-    const layers=[[1,.9,.055,2.2,.0042],[.55,.5,.035,3.1,-.0031],[.35,.3,.025,1.6,.0057]];
-    for(const [aA,al,lw,fq,sp] of layers){
-      ctx.globalAlpha=st.speakW*al;ctx.lineWidth=Math.max(1.2,ew*lw*.5);ctx.beginPath();
-      for(let i=0;i<=N;i++){const u=i/N*2-1,env=Math.exp(-u*u*3.2),y=y0+Math.sin(u*fq*Math.PI+t*sp*6.283)*amp*aA*env;i?ctx.lineTo(u*half,y):ctx.moveTo(u*half,y)}
-      ctx.stroke();
+    const half=5,bw=ew*.075,sp=bw*1.7,y0=eh*.5+ew*.42,maxH=ew*.5;
+    const curve=ew*(.05+P.smile*.34-Math.max(0,-P.ang)*.3);
+    ctx.fillStyle=col;
+    for(let j=-half;j<=half;j++){
+      const i=j+half,band=st.bands[Math.abs(j)]||0;
+      // barra sobe rápido e desce devagar; marcador de pico cai lentamente (equalizador clássico)
+      const tgt=Math.min(1,st.talk*1.7)*st.speakW*(.3+.7*band)*(1-Math.abs(j)/(half+2.5));
+      mouth[i]+=(tgt-mouth[i])*(tgt>mouth[i]?.55:.18);
+      peaks[i]=Math.max(peaks[i]-.012,mouth[i]);
+      const x=j*sp,yc=y0+curve*(1-(j/half)**2),h=bw+maxH*mouth[i],ph=maxH*peaks[i];
+      ctx.globalAlpha=st.speakW;
+      ctx.beginPath();ctx.roundRect?ctx.roundRect(x-bw/2,yc-h/2,bw,h,bw/2):ctx.rect(x-bw/2,yc-h/2,bw,h);ctx.fill();
+      if(peaks[i]>mouth[i]+.03){ctx.globalAlpha=st.speakW*.55;const ch=bw*.42;
+        ctx.beginPath();ctx.roundRect?ctx.roundRect(x-bw/2,yc-(bw+ph)/2-ch*1.6,bw,ch,ch/2):ctx.rect(x-bw/2,yc-(bw+ph)/2-ch*1.6,bw,ch);
+        ctx.roundRect?ctx.roundRect(x-bw/2,yc+(bw+ph)/2+ch*.6,bw,ch,ch/2):ctx.rect(x-bw/2,yc+(bw+ph)/2+ch*.6,bw,ch);ctx.fill()}
     }
-    ctx.globalAlpha=st.speakW*.8;ctx.fillStyle=col;const r=Math.max(1.5,ew*.022);
-    ctx.beginPath();ctx.arc(-half-r*2.5,y0,r,0,7);ctx.arc(half+r*2.5,y0,r,0,7);ctx.fill();
     ctx.globalAlpha=1;
   }
   ctx.restore();
@@ -311,6 +320,7 @@ const startMic=async()=>{
     raw.getFloatTimeDomainData(rbuf);const f=pitchOf(rbuf,ac.sampleRate);
     raw.getFloatFrequencyData(spec);let lo=0,mid=0,hi=0,cs=0,cw=0;
     for(let i=1;i<spec.length;i++){const fr=i*hz,p=10**(spec[i]/10);if(fr>=80&&fr<300)lo+=p;else if(fr>=300&&fr<3000)mid+=p;else if(fr>=4000&&fr<8000)hi+=p;if(fr>=300&&fr<4000){cs+=fr*p;cw+=p}}
+    {const ed=[150,300,600,1000,1600,2500,4000];for(let k=0;k<6;k++){let e=0,c=0;for(let i=Math.floor(ed[k]/hz);i<Math.ceil(ed[k+1]/hz)&&i<spec.length;i++){e+=10**(spec[i]/10);c++}const db=10*Math.log10(e/(c||1)+1e-12);st.bands[k]=clamp((db+85)/45,0,1)}}
     return [f?Math.log2(f):NaN,10*Math.log10((lo+1e-12)/(mid+1e-12)),cw?cs/cw/1000:NaN,10*Math.log10((hi+1e-12)/(mid+1e-12))];
   };
   const tick=()=>{
@@ -379,7 +389,7 @@ const stopWords=()=>{if(rec){const r=rec;rec=null;r.onend=null;try{r.stop()}catc
 wordsBtn.onclick=()=>{words=!words;wordsBtn.setAttribute('aria-pressed',words);store.set('words',words?'1':'0');if(!words)stopWords();else startWords()};
 const stopMic=keep=>{clearTimeout(tickT);if(stream)stream.getTracks().forEach(x=>x.stop());stream=null;ac&&ac.close().catch(()=>{});ac=null;stopWords();setMode('idle');st.level=0;if(!keep)$('listen').setAttribute('aria-pressed','false')};
 const goListen=async()=>{
-  try{await startMic();micNeedsTap=false;keepAwake();$('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 14. Escutando. Toque nos olhos para mostrar ou esconder os controles.';return true}
+  try{await startMic();micNeedsTap=false;keepAwake();$('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 15. Escutando. Toque nos olhos para mostrar ou esconder os controles.';return true}
   catch(e){stopMic();return false}
 };
 const NOMIC='O microfone não foi liberado. Abra esta página pelo endereço dela no Safari e permita o microfone.';
@@ -399,7 +409,7 @@ const runDemo=()=>{
   stopDemo();$('demo').setAttribute('aria-pressed','true');
   for(const [at,kind,arg] of DEMO)demoT.push(setTimeout(()=>{
     if(kind==='eu'||kind==='ia'){onSpeechStart();if(kind==='ia')setTimeout(()=>setMode('falando'),300);const end=now()+arg;let le=0;
-      const lv=()=>{if(now()<end){st.level=.3+.35*Math.abs(Math.sin(now()/(kind==='ia'?95:140)));if(now()-le>700&&Math.random()<.1){le=now();onEmphasis()}setTimeout(lv,40)}else st.level=0};lv()}
+      const lv=()=>{if(now()<end){const tt=now();st.level=.3+.35*Math.abs(Math.sin(tt/(kind==='ia'?95:140)));for(let k=0;k<6;k++)st.bands[k]=clamp(.55+.45*Math.sin(tt/(70+k*23)+k*1.9)-k*.06,0,1);if(now()-le>700&&Math.random()<.1){le=now();onEmphasis()}setTimeout(lv,40)}else st.level=0};lv()}
     if(kind==='palavras'){heard.textContent='(simulado) '+arg;onWords(arg)}
     if(kind==='fimeu'){heard.textContent=arg?'(simulado) você terminou com uma pergunta':'(simulado) você terminou de falar';onSpeechEnd('ouvindo',arg)}
     if(kind==='fimia')onSpeechEnd('falando',false);
