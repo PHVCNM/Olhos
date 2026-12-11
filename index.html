@@ -50,14 +50,14 @@ button[aria-pressed=true],.main{background:#a98bff;color:#120a24;border-color:#a
 const $=id=>document.getElementById(id);
 const cv=$('face'),ctx=cv.getContext('2d'),bar=$('bar'),note=$('note'),heardEl=$('heard');
 const MOODS={
-  descolado:{n:'Descolado',c:'#a98bff',lid:.36,tilt:.22,smile:0,sq:.05,size:1,lazy:true,w:6},
-  feliz:{n:'Feliz',c:'#ff8fd0',lid:0,tilt:0,smile:.5,sq:0,size:1.02,w:3},
-  curioso:{n:'Curioso',c:'#58e1ff',lid:0,tilt:-.05,smile:0,sq:0,size:1.08,odd:.18,w:2},
+  descolado:{n:'Descolado',c:'#a98bff',lid:.36,tilt:.22,smile:0,sq:.05,size:1,lazy:true,w:2},
+  feliz:{n:'Feliz',c:'#ff8fd0',lid:0,tilt:0,smile:.5,sq:0,size:1.02,w:4},
+  curioso:{n:'Curioso',c:'#58e1ff',lid:0,tilt:-.05,smile:0,sq:0,size:1.08,odd:.18,w:5},
   pensando:{n:'Pensando',c:'#ffc95c',lid:.28,tilt:.1,smile:0,sq:.12,size:.95,up:1,odd:.2,w:1},
-  surpreso:{n:'Surpreso',c:'#8ef5ff',lid:0,tilt:0,smile:0,sq:0,size:1.22,w:1},
-  triste:{n:'Triste',c:'#6f9dff',lid:.3,tilt:.6,smile:0,sq:0,size:.92,lazy:true,down:1,w:1},
-  bravo:{n:'Bravo',c:'#ff5a52',lid:.32,tilt:-.62,smile:0,sq:.15,size:.98,w:1},
-  sonolento:{n:'Sonolento',c:'#7b6cc8',lid:.86,tilt:.15,smile:0,sq:.1,size:1,sleep:true,w:2}
+  surpreso:{n:'Surpreso',c:'#8ef5ff',lid:0,tilt:0,smile:0,sq:0,size:1.22,w:0},
+  triste:{n:'Triste',c:'#6f9dff',lid:.3,tilt:.6,smile:0,sq:0,size:.92,lazy:true,down:1,w:0},
+  bravo:{n:'Bravo',c:'#ff5a52',lid:.32,tilt:-.62,smile:0,sq:.15,size:.98,w:0},
+  sonolento:{n:'Sonolento',c:'#7b6cc8',lid:.86,tilt:.15,smile:0,sq:.1,size:1,sleep:true,w:0}
 };
 const ATENTO={c:'#c4b2ff',lid:.08,tilt:-.04,smile:0,sq:0,size:1.06};
 // palavras que disparam reações (compreensão leve)
@@ -71,8 +71,8 @@ const WORDS=[
   ['curioso',/(^|\b)(o que|como|por que|porque|quando|onde|qual|quem|me explica|interessante|curios)/]
 ];
 const now=()=>performance.now();
-const st={mood:'descolado',auto:true,nextAuto:now()+16000,lx:0,ly:0,tx:0,ty:0,blink:0,nextBlink:now()+2500,nextLook:0,
-  p:{...MOODS.descolado,odd:0},phase:'',react:'',reactUntil:0,level:0,nod:0,lastVoice:0,speechStart:0};
+const st={mood:'curioso',auto:true,nextAuto:now()+60000,slow:false,lx:0,ly:0,tx:0,ty:0,blink:0,nextBlink:now()+2500,nextLook:0,
+  p:{...MOODS.curioso,odd:0},phase:'',react:'',reactUntil:0,level:0,nod:0,beat:0,beatK:0,lastVoice:0,speechStart:0};
 let W=0,H=0;
 const resize=()=>{const d=window.devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)};
 addEventListener('resize',resize);resize();
@@ -104,19 +104,20 @@ const drawEye=(cx,cy,w,h,side,p,lid)=>{
 const frame=t=>{
   if(st.react&&t>st.reactUntil)st.react='';
   const m=target(t),p=st.p;
-  for(const k of ['lid','tilt','smile','sq','size'])p[k]+=(m[k]-p[k])*.16;
-  p.c=mixC(p.c,m.c,.1);p.odd+=((m.odd||0)-p.odd)*.14;
+  const ease=st.slow&&!st.phase&&!st.react?.025:.16;
+  for(const k of ['lid','tilt','smile','sq','size'])p[k]+=(m[k]-p[k])*ease;
+  p.c=mixC(p.c,m.c,ease*.6);p.odd+=((m.odd||0)-p.odd)*.14;
   // longo silêncio: volta ao jeito de sempre
   if(st.phase&&t-st.lastVoice>9000)st.phase='';
   if(st.auto&&!st.phase&&!st.react&&t>st.nextAuto){
     const pool=Object.entries(MOODS).filter(([k])=>k!=='pensando').flatMap(([k,v])=>Array(v.w).fill(k));
-    const n=st.mood==='descolado'?pool[Math.floor(Math.random()*pool.length)]:'descolado';
-    setMood(n,true);st.nextAuto=t+(n==='descolado'?14000+Math.random()*16000:5000+Math.random()*5000);
+    let n=st.mood;while(n===st.mood)n=pool[Math.floor(Math.random()*pool.length)];
+    setMood(n,true);st.slow=true;st.nextAuto=t+(n==='descolado'?30000+Math.random()*30000:60000+Math.random()*60000);
   }
   if(t>st.nextBlink){st.blink=t;st.nextBlink=t+(m.lazy?3600:2300)+Math.random()*3800;if(Math.random()<.15)st.nextBlink=t+300}
   if(t>st.nextLook){
     const R=Math.min(W,H);
-    if(st.phase==='atento'&&!st.react){st.tx=(Math.random()*2-1)*R*.025;st.ty=(Math.random()*2-1)*R*.012;st.nextLook=t+600+Math.random()*900}
+    if(st.phase==='atento'&&!st.react){st.tx=(Math.random()*2-1)*R*.06;st.ty=(Math.random()*2-1)*R*.025;st.nextLook=t+250+Math.random()*450}
     else if(m.up){st.tx=R*.08;st.ty=-R*.07;st.nextLook=t+900}
     else{
       st.tx=(Math.random()*2-1)*R*(m.lazy?.1:.08);st.ty=(Math.random()*2-1)*R*.04;
@@ -125,17 +126,21 @@ const frame=t=>{
       st.nextLook=t+(m.lazy?2400:1300)+Math.random()*3000;
     }
   }
-  st.lx+=(st.tx-st.lx)*(m.lazy?.05:.13);st.ly+=(st.ty-st.ly)*.12;
+  st.lx+=(st.tx-st.lx)*(m.lazy?.05:st.phase==='atento'?.22:.13);st.ly+=(st.ty-st.ly)*.12;
   // aceno: sobe e desce rápido
   const nt=(t-st.nod)/650,nod=nt>0&&nt<1?Math.sin(nt*Math.PI*2)*(1-nt):0;
+  // gesto em cada ênfase da fala
+  const gt=(t-st.beat)/320,gb=gt>0&&gt<1?Math.sin(gt*Math.PI):0;
   let lid=p.lid;
+  if(gb){if(st.beatK===0)lid-=.3*gb;else if(st.beatK===1)lid+=.18*gb}
+  lid=Math.max(0,lid);
   if(m.lazy)lid+=.05*Math.sin(t/1700);
   if(m.sleep)lid+=.06*Math.sin(t/1200);
   const bt=(t-st.blink)/(m.lazy?260:160),blink=bt<1?1-Math.abs(bt*2-1):0;
   ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
   const lv=st.phase==='atento'?Math.min(1,st.level):0;
   const ew=Math.min(W*.27,H*.42)*p.size,eh=ew*1.18*(1+lv*.05),gap=ew*.42;
-  const cy=H*.47+st.ly+nod*ew*.12;
+  const cy=H*.47+st.ly+nod*ew*.12-(st.beatK===2?gb*ew*.09:0);
   for(const side of [-1,1]){
     const cx=W/2+side*(gap/2+ew/2)+st.lx;
     const near=1+Math.sign(st.lx)*side*Math.min(.08,Math.abs(st.lx)/W*.6);
@@ -168,7 +173,7 @@ const startMic=async()=>{
   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}});
   ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
   const an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(stream).connect(an);
-  const buf=new Float32Array(an.fftSize);let floor=.008,on=0,off=0,avg=0;
+  const buf=new Float32Array(an.fftSize);let floor=.008,on=0,off=0,avg=0,fast=0,slow=0;
   const tick=()=>{
     if(!stream)return;
     an.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;const rms=Math.sqrt(s/buf.length);
@@ -176,9 +181,11 @@ const startMic=async()=>{
     const voiced=rms>Math.max(.01,floor*2.6);
     st.level=Math.max(0,(rms-floor)*10);
     if(voiced){on++;off=0;st.lastVoice=now()}else{off++;on=Math.max(0,on-1)}
-    if(!speaking&&on>5){speaking=true;onSpeechStart()}
+    if(!speaking&&on>2){speaking=true;onSpeechStart()}
     if(speaking&&off>40){speaking=false;onSpeechEnd(now()-st.speechStart)}
     avg=avg*.97+rms*.03;
+    fast=fast*.6+rms*.4;slow=slow*.95+rms*.05;
+    if(speaking&&fast>slow*1.5&&fast>.015&&now()-st.beat>260){st.beat=now();st.beatK=Math.floor(Math.random()*4);if(st.beatK===3){st.tx+=(Math.random()<.5?-1:1)*Math.min(W,H)*.05;st.nextLook=now()+300}}
     if(speaking&&rms>avg*4&&rms>.08)onLoud();
     requestAnimationFrame(tick);
   };tick();
@@ -217,7 +224,7 @@ const stopDemo=()=>{demoT.forEach(clearTimeout);demoT=[];$('demo').setAttribute(
 const runDemo=()=>{
   stopDemo();$('demo').setAttribute('aria-pressed','true');
   for(const [at,kind,arg] of DEMO)demoT.push(setTimeout(()=>{
-    if(kind==='fala'){onSpeechStart();st.lastVoice=now();const end=now()+arg;const lv=()=>{if(now()<end&&st.phase){st.level=.3+.4*Math.abs(Math.sin(now()/120));st.lastVoice=now();requestAnimationFrame(lv)}};lv()}
+    if(kind==='fala'){onSpeechStart();st.lastVoice=now();const end=now()+arg;const lv=()=>{if(now()<end&&st.phase){st.level=.3+.4*Math.abs(Math.sin(now()/120));st.lastVoice=now();if(now()-st.beat>300&&Math.random()<.06){st.beat=now();st.beatK=Math.floor(Math.random()*4)}requestAnimationFrame(lv)}};lv()}
     if(kind==='palavras'){heardEl.textContent='(simulado) '+arg;onWords(arg)}
     if(kind==='pausa'){st.level=0;onSpeechEnd(3000);setTimeout(()=>{if(!stream)st.phase=''},900)}
   },at));
@@ -228,8 +235,8 @@ $('demoStart').onclick=()=>{$('start').hidden=true;runDemo();showBar()};
 
 // --- controles ---
 const moodsEl=$('moods');
-moodsEl.innerHTML=Object.entries(MOODS).map(([k,v])=>`<button data-m="${k}" aria-pressed="${k==='descolado'}">${v.n}</button>`).join('');
-const setMood=(mo,fromAuto)=>{if(!MOODS[mo])return;st.mood=mo;st.nextLook=0;moodsEl.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mo));if(!fromAuto){st.nextAuto=now()+25000;react(mo,1500)}};
+moodsEl.innerHTML=Object.entries(MOODS).map(([k,v])=>`<button data-m="${k}" aria-pressed="${k==='curioso'}">${v.n}</button>`).join('');
+const setMood=(mo,fromAuto)=>{if(!MOODS[mo])return;st.mood=mo;st.nextLook=0;moodsEl.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mo));if(!fromAuto){st.slow=false;st.nextAuto=now()+90000;react(mo,1500)}};
 moodsEl.addEventListener('click',e=>{const mo=e.target.dataset?.m;if(mo)setMood(mo)});
 $('auto').onclick=e=>{st.auto=!st.auto;e.target.setAttribute('aria-pressed',st.auto)};
 let hideTimer;
