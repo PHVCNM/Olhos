@@ -5,9 +5,9 @@
 <title>Olhos do Claude</title>
 <style>
 /* VOICE everyday, calm desk object
-   IDEA the glowing eyes of a quiet desk robot listening in
-   PICTURE two big rounded bright-blue eyes on black
-   COLOUR black ground, luminous blue eyes; yellow when very happy, red when angry
+   IDEA a quiet desk robot's emissive eyes that listen in on a conversation
+   PICTURE two big rounded flat-colour eyes on black, soft halo, faint scanlines
+   COLOUR black ground, flat luminous blue; warm yellow for joy, red for anger
    TYPE system UI, only in the start card and control bar
    LAYOUT eyes centred and large; controls slide up on tap */
 :root{color-scheme:dark}
@@ -15,221 +15,300 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;background:#000;color:#e6f4ff;overflow:hidden;font:16px/1.45 -apple-system,system-ui,sans-serif}
 #face{position:fixed;inset:0;width:100%;height:100%;display:block;-webkit-user-select:none;user-select:none;touch-action:manipulation}
-#start{position:fixed;inset:0;display:grid;place-items:center;padding:24px max(6vw,16px);background:rgba(0,0,0,.75)}
+#start{position:fixed;inset:0;display:grid;place-items:center;padding:24px max(6vw,16px);background:rgba(0,0,0,.78)}
 #start .card{max-width:440px;display:grid;gap:12px;text-align:center}
 #start h1{margin:0;font-size:26px;line-height:1.1;letter-spacing:-.02em}
 #start p{margin:0;color:#9fc4e0;font-size:15px}
+#warn{color:#ffd27a!important}
 #bar{position:fixed;left:0;right:0;bottom:0;padding:10px max(4vw,16px) calc(env(safe-area-inset-bottom,0px) + 10px);background:rgba(4,12,22,.94);border-top:1px solid #12314d;display:grid;gap:8px;transition:transform .35s}
 #bar.hide{transform:translateY(110%)}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 button{font:inherit;font-size:14px;min-height:40px;padding:0 12px;border-radius:12px;border:1px solid #1d4a70;background:#081a2c;color:#cfe9ff;cursor:pointer}
-button[aria-pressed=true],.main{background:#4cc3ff;color:#001424;border-color:#4cc3ff;font-weight:600}
+button[aria-pressed=true],.main{background:#3cb4ff;color:#001424;border-color:#3cb4ff;font-weight:600}
 .main{min-height:52px;font-size:17px;border-radius:16px}
 label{font-size:13px;color:#9fc4e0}
-#sens{flex:1 1 140px;accent-color:#4cc3ff}
+#sens{flex:1 1 140px;accent-color:#3cb4ff}
 #lvl{flex:0 0 70px;height:8px;border-radius:4px;background:#081a2c;overflow:hidden}
-#lvl i{display:block;height:100%;width:0;background:#4cc3ff}
-#note{font-size:12.5px;color:#7fa6c4}
+#lvl i{display:block;height:100%;width:0;background:#3cb4ff}
+#note,#heard{font-size:12.5px;color:#7fa6c4}
+#heard{color:#a9d8ff;min-height:1.2em}
 </style>
 </head><body>
 <canvas id="face" aria-label="Olhos do robô"></canvas>
 <div id="start"><div class="card">
   <h1>Olhos do Claude</h1>
-  <p>Deixe este iPhone perto do celular em que você conversa com o Claude por voz. Os olhos escutam o ambiente e acompanham o diálogo.</p>
+  <p>Deixe este iPhone perto do celular em que você conversa com a IA por voz. Os olhos escutam o ambiente e acompanham o diálogo.</p>
+  <p id="warn" hidden>Você abriu pelo atalho da Tela de Início. Aqui o iPhone não libera o reconhecimento de palavras: para as cores e reações a palavras, abra pelo Safari.</p>
   <button class="main" id="go">Começar a escutar</button>
   <button id="demoStart">Ver demonstração sem microfone</button>
   <p id="startMsg"></p>
-  <p style="font-size:12px;color:#5f86a5">Versão 11</p>
+  <p style="font-size:12px;color:#5f86a5">Versão 12</p>
 </div></div>
 <div id="bar" class="hide">
   <div class="row" id="moods"></div>
-  <div class="row"><button id="listen" aria-pressed="false">Escutar</button><button id="demo" aria-pressed="false">Demonstração</button><button id="auto" aria-pressed="true">Humor automático</button><button id="words" aria-pressed="true">Entender palavras</button><button id="hideBtn">Esconder</button></div>
+  <div class="row"><button id="listen" aria-pressed="false">Escutar</button><button id="words" aria-pressed="true">Entender palavras</button><button id="auto" aria-pressed="true">Humor automático</button><button id="demo" aria-pressed="false">Demonstração</button><button id="hideBtn">Esconder</button></div>
   <div class="row"><label for="sens">Sensibilidade</label><input id="sens" type="range" min="1" max="10" value="8"><div id="lvl"><i></i></div></div>
-  <div id="note">Versão 11. Toque nos olhos para mostrar ou esconder os controles.</div>
+  <div id="heard"></div>
+  <div id="note">Versão 12. Toque nos olhos para mostrar ou esconder os controles.</div>
 </div>
 
 <script>
 {
 const $=id=>document.getElementById(id);
-const cv=$('face'),ctx=cv.getContext('2d'),bar=$('bar'),note=$('note');
+const cv=$('face'),ctx=cv.getContext('2d'),bar=$('bar'),note=$('note'),heard=$('heard');
 const now=()=>performance.now();
-const BLUE=[40,165,255],YELLOW=[255,196,40],RED=[255,60,50];
-// poucas expressões, todas suaves. lid: pálpebra de cima; smile: arco de baixo; tilt: <0 canto de dentro cai (raiva); size: escala; odd: um olho mais aberto; c: cor
+const rand=(a,b)=>a+Math.random()*(b-a);
+
+// ---------- expressões: só parâmetros ----------
+// lid: pálpebra de cima (0 aberto, 1 fechado) · ang: <0 canto de dentro desce (sério), >0 canto de fora desce (terno/sono)
+// smile: curva da pálpebra de baixo · asym: olho esquerdo mais aberto · tilt: inclinação da cabeça (rad) · scale: no máximo ±4%
+// gaze: olhar preso a um ponto (fração do deslocamento máximo) · col: cor chapada
+const BLUE=[56,176,255],YELLOW=[255,196,56],RED=[255,72,64];
 const MOODS={
-  neutro:{n:'Neutro',lid:.04,smile:0,tilt:0,size:1,odd:0,c:BLUE,w:5},
-  feliz:{n:'Feliz',lid:0,smile:.3,tilt:0,size:1.01,odd:0,c:BLUE,w:3},
-  curioso:{n:'Curioso',lid:0,smile:0,tilt:0,size:1.05,odd:.08,c:BLUE,w:1},
-  sereno:{n:'Sereno',lid:.3,smile:.06,tilt:0,size:.98,odd:0,c:BLUE,w:1},
-  alegre:{n:'Muito feliz',lid:0,smile:.42,tilt:0,size:1.04,odd:0,c:YELLOW,w:0},
-  bravo:{n:'Bravo',lid:.22,smile:0,tilt:-.45,size:.98,odd:0,c:RED,w:0},
-  surpreso:{n:'Surpreso',lid:0,smile:0,tilt:0,size:1.1,odd:0,c:BLUE,w:0},
-  sonolento:{n:'Sonolento',lid:.72,smile:0,tilt:0,size:.98,odd:0,c:BLUE,w:0}
+  neutro:   {n:'Neutro',     lid:.06,ang:0,   smile:0,  asym:0,  tilt:0,   scale:1,   col:BLUE,  w:6},
+  feliz:    {n:'Feliz',      lid:0,  ang:.05, smile:.26,asym:0,  tilt:0,   scale:1,   col:BLUE,  w:4},
+  curioso:  {n:'Curioso',    lid:0,  ang:0,   smile:0,  asym:.1, tilt:.055,scale:1.01,col:BLUE,  w:1},
+  pensativo:{n:'Pensativo',  lid:.22,ang:.12, smile:0,  asym:.05,tilt:-.02,scale:.99, col:BLUE,  gaze:[.6,-.6],w:0},
+  sereno:   {n:'Sereno',     lid:.38,ang:.16, smile:.08,asym:0,  tilt:0,   scale:.99, col:BLUE,  w:1},
+  alegre:   {n:'Muito feliz',lid:0,  ang:.06, smile:.36,asym:0,  tilt:0,   scale:1.02,col:YELLOW,w:0},
+  surpreso: {n:'Surpreso',   lid:0,  ang:0,   smile:0,  asym:0,  tilt:0,   scale:1.04,col:BLUE,  w:0},
+  bravo:    {n:'Bravo',      lid:.22,ang:-.42,smile:0,  asym:0,  tilt:0,   scale:.99, col:RED,   w:0},
+  sonolento:{n:'Sonolento',  lid:.66,ang:.12, smile:0,  asym:0,  tilt:0,   scale:.99, col:BLUE,  w:0}
 };
-const st={mood:'neutro',auto:true,nextAuto:now()+70000,react:'',reactUntil:0,
-  p:{lid:.04,smile:0,tilt:0,size:1,odd:0,r:40,g:165,b:255},gx:0,gy:0,vx:0,vy:0,tx:0,ty:0,nextLook:now()+4000,
-  blink:0,nextBlink:now()+3000,listening:false,bounce:0,pulse:0,lastVoice:0,level:0,glow:0,nod:0};
+const REACT_MS={alegre:3800,bravo:3800,surpreso:1300,curioso:2600,pensativo:2400,feliz:3000};
+
+// ---------- estado e molas ----------
+const P={lid:.06,ang:0,smile:0,asym:0,tilt:0,scale:1,gx:0,gy:0,r:56,g:176,b:255,halo:.6};
+const V={};for(const k in P)V[k]=0;
+const K={lid:90,ang:70,smile:70,asym:60,tilt:50,scale:60,gx:170,gy:150,r:55,g:55,b:55,halo:20};
+const spring=(k,target,dt)=>{const kk=K[k],c=2*Math.sqrt(kk);V[k]+=(kk*(target-P[k])-c*V[k])*dt;P[k]+=V[k]*dt};
+const st={mood:'neutro',auto:true,nextAuto:now()+rand(60000,120000),react:'',reactUntil:0,
+  listening:false,lastVoice:0,level:0,
+  gaze:[0,0],nextGaze:now()+3000,ovGaze:null,ovTilt:null,
+  blinkAt:0,blink2:0,nextBlink:now()+rand(2500,5000),nextIdle:now()+rand(8000,15000)};
+const react=(m,ms)=>{if(!MOODS[m])return;st.react=m;st.reactUntil=now()+(ms||REACT_MS[m]||2500)};
+
+// ---------- desenho ----------
 let W=0,H=0;
 const resize=()=>{const d=Math.min(1.5,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)};
 addEventListener('resize',resize);resize();
+const scan=(()=>{const c=document.createElement('canvas');c.width=1;c.height=4;const x=c.getContext('2d');x.fillStyle='rgba(0,0,0,.2)';x.fillRect(0,0,1,1);return ctx.createPattern(c,'repeat')})();
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const blinkCurve=t=>{const e=t-st.blinkAt;if(e<0||e>300)return 0;if(e<90)return e/90;if(e<140)return 1;return 1-(e-140)/160};
 
-const react=(mood,ms)=>{if(!MOODS[mood])return;st.react=mood;st.reactUntil=now()+ms};
-const setMood=(mo,fromAuto)=>{if(!MOODS[mo])return;st.mood=mo;moodsEl.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mo));if(!fromAuto)st.nextAuto=now()+120000};
-
-const drawEye=(cx,cy,w,h,p,lid,side,bright)=>{
-  const r=p.r|0,g=p.g|0,b=p.b|0;
-  // halo suave
-  const R=Math.max(w,h)*.95,hg=ctx.createRadialGradient(cx,cy,R*.2,cx,cy,R);
-  hg.addColorStop(0,`rgba(${r},${g},${b},${.22+bright*.12})`);hg.addColorStop(1,`rgba(${r},${g},${b},0)`);
+const drawEye=(cx,cy,w,h,lid,side)=>{
+  const col=`rgb(${P.r|0},${P.g|0},${P.b|0})`;
+  // halo suave (fora do olho)
+  const R=Math.max(w,h)*.9,hg=ctx.createRadialGradient(cx,cy,R*.25,cx,cy,R);
+  hg.addColorStop(0,`rgba(${P.r|0},${P.g|0},${P.b|0},${.16*P.halo})`);hg.addColorStop(1,`rgba(${P.r|0},${P.g|0},${P.b|0},0)`);
   ctx.fillStyle=hg;ctx.fillRect(cx-R,cy-R,R*2,R*2);
-  ctx.save();
-  const N=24,top=cy-h/2;
-  ctx.beginPath();
-  for(let i=0;i<=N;i++){const u=-1.1+2.2*i/N,uc=Math.max(-1,Math.min(1,u));const l=Math.max(0,lid+p.tilt*uc*side*.5);ctx.lineTo(cx+u*w/2,top+l*h-(l>.03?.04*h*(1-uc*uc):0))}
-  for(let i=N;i>=0;i--){const u=-1.1+2.2*i/N,uu=Math.min(1,u*u);ctx.lineTo(cx+u*w/2,cy+h/2+2-p.smile*h*.9*Math.pow(1-uu,.6))}
+  if(lid>=.97){ctx.strokeStyle=col;ctx.lineWidth=w*.07;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cx-w*.36,cy+h*.12);ctx.quadraticCurveTo(cx,cy+h*.2,cx+w*.36,cy+h*.12);ctx.stroke();return}
+  ctx.save();ctx.beginPath();
+  const N=20;
+  for(let i=0;i<=N;i++){const u=-1.1+2.2*i/N,uc=clamp(u,-1,1),l=clamp(lid+P.ang*uc*side*.5,0,1);ctx.lineTo(cx+u*w/2,cy-h/2+l*h-(l>.02?.05*h*(1-uc*uc):0))}
+  for(let i=N;i>=0;i--){const u=-1.1+2.2*i/N,uu=Math.min(1,u*u);ctx.lineTo(cx+u*w/2,cy+h/2+1-P.smile*h*.9*Math.pow(1-uu,.6))}
   ctx.closePath();ctx.clip();
-  const lt=k=>`rgb(${r+(255-r)*k|0},${g+(255-g)*k|0},${b+(255-b)*k|0})`;
-  const gr=ctx.createLinearGradient(0,cy-h/2,0,cy+h/2);
-  gr.addColorStop(0,lt(.55+bright*.15));gr.addColorStop(1,lt(.05+bright*.12));
-  ctx.fillStyle=gr;ctx.beginPath();ctx.roundRect?ctx.roundRect(cx-w/2,cy-h/2,w,h,w*.46):ctx.ellipse(cx,cy,w/2,h/2,0,0,7);ctx.fill();
-  ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.ellipse(cx+w*.18+st.gx*.12,cy-h*.22+st.gy*.12,w*.085,h*.065,0,0,7);ctx.fill();
+  ctx.fillStyle=col;ctx.beginPath();ctx.roundRect?ctx.roundRect(cx-w/2,cy-h/2,w,h,w*.44):ctx.ellipse(cx,cy,w/2,h/2,0,0,7);ctx.fill();
+  // reflexo pequeno e chapado, acompanha o olhar
+  ctx.fillStyle='rgba(255,255,255,.32)';ctx.beginPath();
+  const hx=cx+w*.16+P.gx*w*.06,hy=cy-h*.26+P.gy*h*.05;ctx.roundRect?ctx.roundRect(hx-w*.08,hy-h*.05,w*.16,h*.1,w*.05):ctx.rect(hx-w*.08,hy-h*.05,w*.16,h*.1);ctx.fill();
   ctx.restore();
 };
 
+let last=0;
 const frame=t=>{
+  const dt=Math.min(.05,(t-(last||t))/1000);last=t;
   if(st.react&&t>st.reactUntil)st.react='';
-  const m=MOODS[st.react||st.mood],p=st.p;
-  const listening=st.listening&&!st.react;
-  const target={lid:listening&&!m.tilt?0:m.lid,smile:m.smile,tilt:m.tilt,size:m.size+(listening?.02:0),odd:m.odd,r:m.c[0],g:m.c[1],b:m.c[2]};
-  const ease=st.react?.12:.03;
-  for(const k in target)p[k]+=(target[k]-p[k])*(k.length===1?ease*.8:ease);
+  const m=MOODS[st.react||st.mood];
+  // humor automático lento
   if(st.auto&&!st.react&&t>st.nextAuto){
     const pool=Object.entries(MOODS).flatMap(([k,v])=>Array(v.w).fill(k));
     let n=st.mood;for(let i=0;i<8&&n===st.mood;i++)n=pool[Math.floor(Math.random()*pool.length)];
-    setMood(n,true);st.nextAuto=t+60000+Math.random()*60000;
+    setMood(n,true);st.nextAuto=t+rand(60000,120000);
   }
-  // olhar: poucos pontos, longas pausas, movimento com mola suave
-  const R0=Math.min(W,H);
-  if(t>st.nextLook){
+  // olhar: poucos alvos, longas pausas
+  if(t>st.nextGaze){
+    if(st.listening){const r=Math.random();st.gaze=r<.8?[0,0]:[r<.9?-.45:.45,0];st.nextGaze=t+(st.gaze[0]?rand(1000,1600):rand(3000,6000))}
+    else{const opts=[[0,0],[0,0],[-.75,0],[.75,0],[0,-.5],[.4,.15]];st.gaze=opts[Math.floor(Math.random()*opts.length)];st.nextGaze=t+rand(2000,8000)}
+  }
+  // gestos espontâneos no silêncio
+  if(!st.listening&&!st.react&&t>st.nextIdle){
     const r=Math.random();
-    if(listening){st.tx=r<.8?0:(r<.9?-1:1)*R0*.03;st.ty=0;st.nextLook=t+(st.tx?1500:4000)+Math.random()*3000}
-    else{st.tx=(r<.55?0:r<.78?-1:1)*R0*.045;st.ty=(Math.random()<.15?-1:0)*R0*.02;st.nextLook=t+4500+Math.random()*5000}
+    if(r<.3)st.ovGaze={g:[Math.random()<.5?-.8:.8,0],until:t+900};
+    else if(r<.55)V.gy+=8;
+    else if(r<.8)st.ovTilt={v:(Math.random()<.5?-1:1)*.045,until:t+1600};
+    else{st.blinkAt=t;st.blink2=t+380}
+    st.nextIdle=t+rand(8000,15000);
   }
-  st.vx+=(st.tx-st.gx)*.012;st.vx*=.82;st.gx+=st.vx;
-  st.vy+=(st.ty-st.gy)*.012;st.vy*=.82;st.gy+=st.vy;
-  if(t>st.nextBlink){st.blink=t;st.nextBlink=t+3000+Math.random()*4000;if(Math.random()<.12)st.nextBlink=t+350}
-  const bt=(t-st.blink)/170,blink=bt>0&&bt<1?1-Math.abs(bt*2-1):0;
-  const br=Math.sin(t/2100);
-  st.glow+=((listening?Math.min(1,.4+st.level):0)-st.glow)*.15;
-  st.pulse+=((listening?st.level:0)-st.pulse)*.3;
-  const bt2=(t-st.bounce)/420,bo=bt2>0&&bt2<1?Math.sin(bt2*Math.PI):0;
-  const nt=(t-st.nod)/700,nod=nt>0&&nt<1?Math.sin(nt*Math.PI)*.5:0;
+  if(st.ovGaze&&t>st.ovGaze.until)st.ovGaze=null;
+  if(st.ovTilt&&t>st.ovTilt.until)st.ovTilt=null;
+  // piscar
+  if(t>st.nextBlink){st.blinkAt=t;if(Math.random()<.15)st.blink2=t+380;st.nextBlink=t+rand(3000,7000)}
+  if(st.blink2&&t>st.blink2){st.blinkAt=t;st.blink2=0}
+  // alvos
+  const calm=m===MOODS.neutro||m===MOODS.feliz;
+  const T={lid:st.listening&&calm?Math.min(m.lid,.02):m.lid,ang:m.ang,smile:m.smile,asym:m.asym,
+    tilt:st.ovTilt?st.ovTilt.v:m.tilt,scale:m.scale,
+    gx:(m.gaze||st.ovGaze?.g||st.gaze)[0],gy:(m.gaze||st.ovGaze?.g||st.gaze)[1],
+    r:m.col[0],g:m.col[1],b:m.col[2],halo:st.listening?.75+.25*Math.min(1,st.level):.6};
+  for(let s=0;s<2;s++)for(const k in T)spring(k,T[k],dt/2);
+  // vida contínua (senoides lentas, nunca ruído)
+  const breath=Math.sin(t/4600*6.283),lidMicro=.025*Math.sin(t/6100*6.283)+.012*Math.sin(t/2700*6.283+1);
+  const b=blinkCurve(t);
   ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
-  const ew=Math.min(W*.25,H*.36)*p.size*(1+.01*br+st.pulse*.05),eh=ew*1.28*(1+.015*br+st.glow*.015+st.pulse*.03),gap=ew*.5;
-  const cy=H*.47+st.gy+nod*ew*.06-br*ew*.008-bo*ew*.06;
+  const M=Math.min(W,H)*.09;
+  const ew=Math.min(W*.24,H*.34)*P.scale*(1+.012*breath),eh=ew*1.3,gap=ew*.48;
+  const cx0=W/2+P.gx*M,cy0=H*.48+P.gy*M*.7;
+  ctx.save();ctx.translate(cx0,cy0);ctx.rotate(P.tilt);
   for(const side of [-1,1]){
-    const cx=W/2+side*(gap/2+ew/2)+st.gx;
-    let lf=Math.min(1,p.lid+blink*(1-p.lid));
-    if(side<0)lf=Math.max(0,lf-p.odd);
-    if(lf>.96){ctx.save();ctx.strokeStyle=`rgb(${p.r|0},${p.g|0},${p.b|0})`;ctx.lineWidth=ew*.06;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cx-ew*.38,cy+eh*.1);ctx.quadraticCurveTo(cx,cy+eh*.2,cx+ew*.38,cy+eh*.1);ctx.stroke();ctx.restore();continue}
-    drawEye(cx,cy,ew,eh,p,lf,side,st.glow);
+    const persp=1+side*clamp(P.gx,-1,1)*.035;
+    let lid=clamp(P.lid+lidMicro,0,1);if(side<0)lid=Math.max(0,lid-P.asym);
+    lid=lid+(1-lid)*b;
+    drawEye(side*(gap/2+ew/2),0,ew*persp,eh*persp,lid,side);
   }
+  ctx.restore();
+  ctx.fillStyle=scan;ctx.fillRect(0,0,W,H);
 };
 let lastDraw=0;const loop=t=>{requestAnimationFrame(loop);if(document.hidden||t-lastDraw<31)return;lastDraw=t;frame(t)};
 
-// --- reações à conversa ---
+// ---------- reações ----------
+const onSpeechStart=()=>{st.listening=true;st.nextGaze=0;if(Math.random()<.35)st.blinkAt=now()+120};
+const onEmphasis=()=>{if(Math.random()<.5)V.lid-=1.1;else V.gy-=7};
+const onSpeechEnd=isQuestion=>{V.gy+=9;if(Math.random()<.5)st.blinkAt=now()+180;if(isQuestion)react('curioso')};
 const WORDS=[
-  ['alegre',/\b(haha+|kk+|adorei|maravilh|incr[ií]vel|parab[eé]ns|perfeit|sensacional|demais)/],
-  ['bravo',/\b(raiva|droga|porcaria|irritad|odeio|absurdo|que saco|merda)/],
-  ['feliz',/\b(legal|ótim|otim|gostei|show|massa|obrigad|top|bacana|beleza|boa)/],
-  ['surpreso',/\b(nossa|uau|s[eé]rio|caramba|eita|n[aã]o acredito|impressionante)/],
-  ['curioso',/(^|\b)(como|por que|porque|qual|me explica|interessante|curios)/]
+  ['alegre',/(haha|kkk|hehe|adorei|incr[ií]vel|perfeit|sensacional|maravilh|parab[eé]ns)/],
+  ['bravo',/(raiva|absurdo|droga|porcaria|irritad|que saco|odeio)/],
+  ['surpreso',/(nossa|uau|s[eé]rio|caramba|eita|n[aã]o acredito)/],
+  ['pensativo',/(hum+|deixa eu ver|acho que|talvez|ser[aá] que)/],
+  ['curioso',/(como assim|por que|porqu[eê]|me explica|como funciona|interessante)/],
+  ['feliz',/(legal|[oó]tim|obrigad|bacana|show|gostei|beleza)/]
 ];
-const onWords=txt=>{const s=txt.toLowerCase();for(const [mood,re] of WORDS)if(re.test(s)){react(mood,mood==='surpreso'?1500:mood==='alegre'||mood==='bravo'?4000:3500);return}};
-const onSpeechStart=()=>{st.listening=true;st.bounce=now();if(Math.random()<.4)st.blink=now()+200};
-const onSpeechEnd=()=>{st.nod=now();if(Math.random()<.5)st.blink=now()+150};
+const lastHit={};
+const onWords=txt=>{const s=txt.toLowerCase();for(const [m,re] of WORDS)if(re.test(s)){if(now()-(lastHit[m]||0)>2500){lastHit[m]=now();react(m)}return}};
 
-// --- microfone ---
+// ---------- microfone ----------
 const sensEl=$('sens'),lvlEl=document.querySelector('#lvl i');
 try{const v=localStorage.getItem('sens');if(v)sensEl.value=v}catch(e){}
 sensEl.oninput=()=>{try{localStorage.setItem('sens',sensEl.value)}catch(e){}};
-let words=true;const wordsBtn=$('words');
-wordsBtn.onclick=()=>{words=!words;wordsBtn.setAttribute('aria-pressed',words);try{localStorage.setItem('words',words?'1':'0')}catch(e){}if(!words&&rec){rec.onend=null;try{rec.stop()}catch(e){}rec=null}else if(words&&stream&&!rec)startWords()};
+let stream=null,ac=null,rec=null,words=true,srUntil=0,srNeedsTap=false,wake=null;
+const wordsBtn=$('words');
 try{if(localStorage.getItem('words')==='0'){words=false;wordsBtn.setAttribute('aria-pressed','false')}}catch(e){}
-let stream=null,ac=null,rec=null,speaking=false,srUntil=0,wake=null;
 const keepAwake=async()=>{try{wake=await navigator.wakeLock?.request('screen')}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&stream)keepAwake()});
+
+// tom de voz por autocorrelação (para perceber pergunta: subida no fim da frase)
+const pitchOf=(buf,sr)=>{
+  const n=buf.length>>1,x=new Float32Array(n);let e=0;for(let i=0;i<n;i++){x[i]=buf[i*2];e+=x[i]*x[i]}
+  if(e<1e-4)return 0;const s2=sr/2,minL=Math.floor(s2/400),maxL=Math.floor(s2/75);
+  let best=0,bl=0;for(let l=minL;l<=maxL;l++){let c=0;for(let i=0;i<n-l;i++)c+=x[i]*x[i+l];if(c>best){best=c;bl=l}}
+  return best/e>.45&&bl?s2/bl:0;
+};
+
 const startMic=async()=>{
   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
   ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
-  const an=ac.createAnalyser();an.fftSize=512;const gain=ac.createGain();gain.gain.value=6;
-  // filtro na faixa da voz humana (cerca de 250 a 3500 Hz) para ignorar zumbido e ruído
-  const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=250;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3500;
-  ac.createMediaStreamSource(stream).connect(hp);hp.connect(lp);lp.connect(gain);gain.connect(an);
-  const buf=new Float32Array(an.fftSize);let floor=.008,on=0,off=0,fast=0,slow=0,zero=0;
+  const src=ac.createMediaStreamSource(stream);
+  const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=250;
+  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3500;
+  const gain=ac.createGain();gain.gain.value=6;
+  const an=ac.createAnalyser();an.fftSize=512;src.connect(hp);hp.connect(lp);lp.connect(gain);gain.connect(an);
+  const raw=ac.createAnalyser();raw.fftSize=1024;src.connect(raw);
+  const buf=new Float32Array(an.fftSize),rbuf=new Float32Array(raw.fftSize);
+  let floor=.008,on=0,off=0,speaking=false,fast=0,slow=0,zero=0,lastEmph=0,utt=null;
   const tick=()=>{
     if(!stream)return;
     an.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;const rms=Math.sqrt(s/buf.length);
     floor=rms<floor?floor*.95+rms*.05:floor*.9995+rms*.0005;
-    const sv=+sensEl.value,k=3-sv*.18,minT=.007-sv*.0006;
-    const voiced=rms>Math.max(minT,floor*k)||now()<srUntil;
-    st.level=Math.min(1,Math.max(0,(rms-floor)*(12+sv*3)));
+    const sv=+sensEl.value,k=3-sv*.18,minT=.007-sv*.0006,tn=now();
+    const voiced=rms>Math.max(minT,floor*k)||tn<srUntil;
+    st.level=clamp((rms-floor)*(12+sv*3),0,1);
     if(!bar.classList.contains('hide'))lvlEl.style.width=Math.round(st.level*100)+'%';
-    if(voiced){on++;off=0;st.lastVoice=now()}else{off++;on=Math.max(0,on-1)}
-    if(!speaking&&on>1){speaking=true;onSpeechStart()}
-    if(speaking&&off>18){speaking=false;onSpeechEnd()}
-    if(!speaking&&now()-st.lastVoice>6000)st.listening=false;
+    if(voiced){on++;off=0;st.lastVoice=tn}else{off++;on=Math.max(0,on-1)}
+    if(!speaking&&on>1){speaking=true;utt={start:tn,f:[]};onSpeechStart()}
+    if(speaking&&voiced&&utt){raw.getFloatTimeDomainData(rbuf);const f=pitchOf(rbuf,ac.sampleRate);if(f)utt.f.push([tn,f])}
     fast=fast*.6+rms*.4;slow=slow*.95+rms*.05;
-    if(speaking&&fast>slow*1.35&&now()-st.bounce>480)st.bounce=now();
-    // se o microfone ficar mudo (o reconhecimento de palavras pode tomá-lo no iPhone), desliga as palavras
-    zero=rms<1e-5?zero+1:0;if(zero===75&&rec){rec.onend=null;try{rec.stop()}catch(e){}rec=null;wordsBtn.setAttribute('aria-pressed','false');note.textContent='O reconhecimento de palavras estava bloqueando o som e foi desligado. Os olhos seguem reagindo ao volume.';showBar()}
+    if(speaking&&fast>slow*1.4&&tn-lastEmph>650){lastEmph=tn;onEmphasis()}
+    if(speaking&&off>17){
+      speaking=false;let q=false;
+      if(utt&&utt.f.length>=6&&st.lastVoice-utt.start>800){
+        const all=utt.f.map(p=>p[1]).sort((a,b)=>a-b),med=all[all.length>>1];
+        const tail=utt.f.filter(p=>p[0]>st.lastVoice-700).map(p=>p[1]);
+        q=tail.length>=2&&Math.max(...tail)>med*1.18;
+      }
+      utt=null;onSpeechEnd(q);
+    }
+    if(!speaking&&tn-st.lastVoice>5000)st.listening=false;
+    zero=rms<1e-5?zero+1:0;
+    if(zero===75&&rec){stopWords();note.textContent='O reconhecimento de palavras estava bloqueando o som e foi desligado. Os olhos seguem reagindo à voz.';showBar()}
     setTimeout(tick,40);
   };tick();
   startWords();
 };
 const startWords=()=>{
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(SR&&words){try{
+  if(!SR||!words||rec)return;
+  try{
     rec=new SR();rec.lang='pt-BR';rec.continuous=true;rec.interimResults=true;
-    rec.onresult=e=>{const txt=e.results[e.results.length-1][0].transcript;srUntil=now()+900;if(now()-st.bounce>600)st.bounce=now();onWords(txt.split(' ').slice(-6).join(' '))};
-    rec.onend=()=>{if(stream)setTimeout(()=>{try{rec.start()}catch(e){}},1000)};
-    rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')rec.onend=null};
+    const seen=[];
+    rec.onresult=e=>{
+      for(let i=e.resultIndex;i<e.results.length;i++){
+        const txt=e.results[i][0].transcript,prev=seen[i]||'';seen[i]=txt;
+        onWords(txt.slice(Math.max(0,prev.length-12)));
+        heard.textContent='Ouvi: '+txt.slice(-80);
+      }
+      srUntil=now()+900;
+    };
+    rec.onend=()=>{const r=rec;rec=null;if(stream&&words)setTimeout(()=>{if(rec||!stream)return;try{rec=r;r.start()}catch(e){rec=null;srNeedsTap=true}},1000)};
+    rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){srNeedsTap=true}};
     rec.start();
-  }catch(e){}}
+  }catch(e){rec=null;srNeedsTap=true}
 };
-const stopMic=()=>{if(stream)stream.getTracks().forEach(x=>x.stop());stream=null;ac&&ac.close();ac=null;if(rec){rec.onend=null;try{rec.stop()}catch(e){}}rec=null;st.listening=false;st.level=0;$('listen').setAttribute('aria-pressed','false')};
+const stopWords=()=>{if(rec){rec.onend=null;try{rec.stop()}catch(e){}}rec=null};
+wordsBtn.onclick=()=>{words=!words;wordsBtn.setAttribute('aria-pressed',words);try{localStorage.setItem('words',words?'1':'0')}catch(e){}if(!words)stopWords();else if(stream)startWords()};
+const stopMic=()=>{if(stream)stream.getTracks().forEach(x=>x.stop());stream=null;ac&&ac.close();ac=null;stopWords();st.listening=false;st.level=0;$('listen').setAttribute('aria-pressed','false')};
 const goListen=async()=>{
-  try{await startMic();keepAwake();$('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 11. Escutando. Toque nos olhos para mostrar ou esconder os controles.';return true}
+  try{await startMic();keepAwake();$('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 12. Escutando. Toque nos olhos para mostrar ou esconder os controles.';return true}
   catch(e){stopMic();return false}
 };
 const NOMIC='O microfone não foi liberado. Abra esta página pelo endereço dela no Safari e permita o microfone.';
 $('go').onclick=async()=>{if(!(await goListen()))$('startMsg').textContent=NOMIC};
 $('listen').onclick=async()=>{if(stream)stopMic();else if(!(await goListen())){note.textContent=NOMIC;showBar()}};
+if(navigator.standalone)$('warn').hidden=false;
 
-// --- demonstração ---
+// ---------- demonstração ----------
 let demoT=[];
-const DEMO=[[0,'fala',2600],[900,'palavras','me explica como'],[2600,'pausa'],[4200,'fala',3000],[5200,'palavras','haha adorei'],[7200,'pausa'],[9500,'fala',2400],[10200,'palavras','que absurdo'],[11800,'pausa']];
+const DEMO=[[0,'fala',2400],[700,'palavras','me explica como funciona'],[2400,'fim'],
+  [4000,'fala',2600],[5000,'palavras','haha adorei'],[6600,'fim'],
+  [8600,'fala',2200],[10800,'pergunta'],
+  [13600,'fala',2200],[14400,'palavras','que absurdo'],[15800,'fim'],
+  [18500,'fala',2000],[19000,'palavras','hum deixa eu ver'],[20500,'fim']];
 const stopDemo=()=>{demoT.forEach(clearTimeout);demoT=[];$('demo').setAttribute('aria-pressed','false');if(!stream){st.listening=false;st.level=0}};
 const runDemo=()=>{
   stopDemo();$('demo').setAttribute('aria-pressed','true');
   for(const [at,kind,arg] of DEMO)demoT.push(setTimeout(()=>{
-    if(kind==='fala'){onSpeechStart();const end=now()+arg;const lv=()=>{if(now()<end){st.level=.3+.3*Math.abs(Math.sin(now()/130));if(now()-st.bounce>600&&Math.random()<.12)st.bounce=now();setTimeout(lv,40)}else st.level=0};lv()}
-    if(kind==='palavras')onWords(arg);
-    if(kind==='pausa')onSpeechEnd();
+    if(kind==='fala'){onSpeechStart();const end=now()+arg;let le=0;const lv=()=>{if(now()<end){st.level=.35+.3*Math.abs(Math.sin(now()/140));if(now()-le>900&&Math.random()<.08){le=now();onEmphasis()}setTimeout(lv,40)}else st.level=0};lv()}
+    if(kind==='palavras'){heard.textContent='(simulado) '+arg;onWords(arg)}
+    if(kind==='fim')onSpeechEnd(false);
+    if(kind==='pergunta'){heard.textContent='(simulado) entonação de pergunta';onSpeechEnd(true)}
   },at));
-  demoT.push(setTimeout(()=>{st.listening=false;stopDemo();runDemo()},16500));
+  demoT.push(setTimeout(()=>{st.listening=false;stopDemo();runDemo()},24000));
 };
 $('demo').onclick=()=>{demoT.length?stopDemo():runDemo()};
 $('demoStart').onclick=()=>{$('start').hidden=true;runDemo();showBar()};
 
-// --- controles ---
+// ---------- controles ----------
 const moodsEl=$('moods');
 moodsEl.innerHTML=Object.entries(MOODS).map(([k,v])=>`<button data-m="${k}" aria-pressed="${k==='neutro'}">${v.n}</button>`).join('');
+function setMood(mo,fromAuto){if(!MOODS[mo])return;st.mood=mo;st.react='';moodsEl.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mo));if(!fromAuto)st.nextAuto=now()+120000}
 moodsEl.addEventListener('click',e=>{const mo=e.target.dataset?.m;if(mo)setMood(mo)});
 $('auto').onclick=e=>{st.auto=!st.auto;e.target.setAttribute('aria-pressed',st.auto)};
 let hideTimer;
-const showBar=()=>{bar.classList.remove('hide');clearTimeout(hideTimer);hideTimer=setTimeout(()=>bar.classList.add('hide'),10000)};
+function showBar(){bar.classList.remove('hide');clearTimeout(hideTimer);hideTimer=setTimeout(()=>bar.classList.add('hide'),10000)}
 $('hideBtn').onclick=()=>bar.classList.add('hide');
-cv.addEventListener('click',()=>{bar.classList.contains('hide')?showBar():bar.classList.add('hide')});
+cv.addEventListener('click',()=>{
+  if(srNeedsTap&&stream&&words){srNeedsTap=false;startWords()}
+  bar.classList.contains('hide')?showBar():bar.classList.add('hide');
+});
 requestAnimationFrame(loop);
 }
 </script>
