@@ -33,9 +33,13 @@ label,.lbl{font-size:13px;color:#9fc4e0}
 #lvl i{display:block;height:100%;width:0;background:#3cb4ff}
 #note,#heard,#who{font-size:12.5px;color:#7fa6c4}
 #heard{color:#a9d8ff;min-height:1.2em}
+#cap{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%);max-width:min(92vw,620px);padding:8px 14px;border-radius:14px;background:rgba(0,0,0,.45);color:#e6f4ff;font-size:15px;line-height:1.35;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#cap.on{opacity:1}
+#cap small{display:block;color:#9fc4e0;font-size:12.5px}
 </style>
 </head><body>
 <canvas id="face" aria-label="Olhos do robô"></canvas>
+<div id="cap" aria-live="polite"></div>
 <div id="start"><div class="card">
   <h1>Pixo</h1>
   <p>Deixe este iPhone perto do celular em que você conversa com a IA por voz. A tela principal é o relógio com clima. O Pixo só aparece quando chamado: diga "Pixo" ou toque na tela. Depois de uns segundos sem conversa, ele volta para o relógio.</p>
@@ -43,7 +47,7 @@ label,.lbl{font-size:13px;color:#9fc4e0}
   <button class="main" id="go">Começar a escutar</button>
   <button id="demoStart">Ver demonstração sem microfone</button>
   <p id="startMsg"></p>
-  <p style="font-size:12px;color:#5f86a5">Versão 18</p>
+  <p style="font-size:12px;color:#5f86a5">Versão 19</p>
 </div></div>
 <div id="bar" class="hide">
   <div class="row" id="moods"></div>
@@ -56,7 +60,7 @@ label,.lbl{font-size:13px;color:#9fc4e0}
   <div id="who">Nenhuma voz gravada: os olhos tratam toda fala como alguém conversando com eles.</div>
   <div class="row"><label for="sens">Sensibilidade</label><input id="sens" type="range" min="1" max="10" value="8"><div id="lvl"><i></i></div></div>
   <div id="heard"></div>
-  <div id="note">Versão 18. Toque nos olhos para mostrar ou esconder os controles.</div>
+  <div id="note">Versão 19. Toque nos olhos para mostrar ou esconder os controles.</div>
 </div>
 
 <script>
@@ -397,11 +401,11 @@ const startWords=()=>{
   if(!SR||!words||rec||!stream)return;
   try{
     const r=new SR();rec=r;r.lang='pt-BR';r.continuous=true;r.interimResults=true;
-    const seen=[];
+    const seen=[];resetCmd();
     r.onresult=e=>{
       for(let i=e.resultIndex;i<e.results.length;i++){
         const txt=e.results[i][0].transcript,prev=seen[i]||'';seen[i]=txt;
-        onWords(txt.slice(Math.max(0,prev.length-12)));onCommandText(txt,e.results[i].isFinal);heard.textContent='Ouvi: '+txt.slice(-80);
+        onWords(txt.slice(Math.max(0,prev.length-12)));feedCmd(i,txt,e.results[i].isFinal);heard.textContent='Ouvi: '+txt.slice(-80);
       }
       srUntil=now()+900;
     };
@@ -414,7 +418,7 @@ const stopWords=()=>{if(rec){const r=rec;rec=null;r.onend=null;try{r.stop()}catc
 wordsBtn.onclick=()=>{words=!words;wordsBtn.setAttribute('aria-pressed',words);store.set('words',words?'1':'0');if(!words)stopWords();else startWords()};
 const stopMic=keep=>{clearTimeout(tickT);if(stream)stream.getTracks().forEach(x=>x.stop());stream=null;ac&&ac.close().catch(()=>{});ac=null;stopWords();setMode('idle');st.level=0;if(!keep)$('listen').setAttribute('aria-pressed','false')};
 const goListen=async()=>{
-  try{await startMic();micNeedsTap=false;keepAwake();unlockAudio();st.lastActive=now();if(VIEW==='olhos'){st.awake=true;tone(SND.wake)}else{st.awake=false;tone(SND.ok)}$('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 18. Escutando. Toque nos olhos para mostrar ou esconder os controles.';return true}
+  try{await startMic();micNeedsTap=false;keepAwake();unlockAudio();st.lastActive=now();if(VIEW==='olhos'){st.awake=true;tone(SND.wake)}else{st.awake=false;tone(SND.ok)}$('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 19. Escutando. Toque nos olhos para mostrar ou esconder os controles.';return true}
   catch(e){stopMic();return false}
 };
 const NOMIC='O microfone não foi liberado. Abra esta página pelo endereço dela no Safari e permita o microfone.';
@@ -510,7 +514,7 @@ const say=(text,after)=>{
   st.lastActive=now();if(!('speechSynthesis' in window)){after&&after();return}
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';if(voice)u.voice=voice;u.rate=1.0;u.pitch=1.06;
     let fin=false;const done=()=>{if(fin)return;fin=true;st.selfTalk=false;ttsEnd=now();st.mode='idle';st.nextGaze=0;st.lastActive=now();after&&after()};
-    u.onboundary=()=>{st.ttsPulse=1};u.onend=done;u.onerror=done;st.selfTalk=true;st.mode='falando';st.nextGaze=0;speechSynthesis.speak(u);setTimeout(done,text.length*110+5000)}
+    let began=false;u.onstart=()=>{began=true};u.onboundary=()=>{st.ttsPulse=1;began=true};u.onend=done;u.onerror=done;setTimeout(()=>{if(!began)done()},2500);st.selfTalk=true;st.mode='falando';st.nextGaze=0;speechSynthesis.speak(u);setTimeout(done,text.length*110+5000)}
   catch(e){st.selfTalk=false;after&&after()}
 };
 // acordar e dormir
@@ -521,11 +525,13 @@ setInterval(()=>{if(st.timer&&Date.now()>=st.timer.end){st.timer=null;ringTimer(
   if(st.awake&&!st.selfTalk&&!timerRinging&&!demoT.length&&bar.classList.contains('hide')&&now()-st.lastActive>sleepMs())sleep()},1000);
 // comandos
 const NUM={um:1,uma:1,dois:2,duas:2,'três':3,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,quinze:15,vinte:20,trinta:30,quarenta:40,meia:.5};
-const WAKE=/\b(pixo|picho|pixu|pichu|pixô|pichô)\b/;
+const WAKE=/(^|\s)(pixo|picho|pixu|pichu|pixô|pichô|bixo|pixel|pichel|pincho|pinxo|piço|pisso)(?=\s|$|[,.!?])/;
 const horaTxt=()=>{const d=new Date(),h=d.getHours(),m=d.getMinutes();return (h===0?'É meia-noite':h===12?'É meio-dia':h===1||h===13?`É ${h===1?'uma':'treze'} hora`:`São ${h} horas`)+(m?` e ${m} minuto${m>1?'s':''}`:' em ponto')};
 const diaNome=i=>i===0?'Hoje':i===1?'Amanhã':new Date(wx.d.time[i]+'T12:00').toLocaleDateString('pt-BR',{weekday:'long'});
 const prevDia=i=>`${diaNome(i)}: ${WXT(wx.d.weather_code[i])}, entre ${Math.round(wx.d.temperature_2m_min[i])} e ${Math.round(wx.d.temperature_2m_max[i])} graus, chuva de ${wx.d.precipitation_probability_max[i]??0} por cento.`;
-const reply=(text,mood)=>{tone(SND.ok);if(mood)react(mood);setTimeout(()=>say(text),260)};
+let capT=0;const caption=(main,small)=>{const c=$('cap');c.innerHTML='';const m=document.createElement('div');m.textContent=main;c.appendChild(m);if(small){const sm=document.createElement('small');sm.textContent=small;c.appendChild(sm)}c.classList.add('on');clearTimeout(capT);capT=setTimeout(()=>c.classList.remove('on'),Math.max(5000,main.length*90))};
+let lastHeard='';
+const reply=(text,mood)=>{tone(SND.ok);if(mood)react(mood);caption(text,lastHeard?'Ouvi: '+lastHeard:'');st.addrUntil=now()+12000;setTimeout(()=>say(text),260)};
 const handleCmd=s=>{
   if(/(cancel|para |pare |desliga).*(timer|alarme|temporizador)/.test(s)){st.timer=null;return reply('Timer cancelado.')}
   const tm=s.match(/(timer|temporizador|cron[oô]metro|alarme|me avis\w*).*?(\d+|meia|um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|quinze|vinte|trinta|quarenta)\s*(minuto|segundo|hora)/);
@@ -544,14 +550,21 @@ const handleCmd=s=>{
   if(/(bom dia|boa tarde|\boi\b|ol[aá]|tudo bem|e a[ií])/.test(s)){const h=new Date().getHours();return reply((h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+'! Tô aqui.','feliz')}
   return false;
 };
+// recebe as frases do reconhecimento; processa quando o iPhone marca como final ou quando a frase fica parada por 0,9 s
+const pend={},doneIdx={};
+function feedCmd(i,txt,final){if(doneIdx[i])return;if(final){delete pend[i];if(onCommandText(txt,true))doneIdx[i]=1}else{pend[i]={txt,t:now()};onCommandText(txt,false)}}
+setInterval(()=>{for(const i in pend){if(now()-pend[i].t>900){const x=pend[i].txt;delete pend[i];if(!doneIdx[i]&&onCommandText(x,true))doneIdx[i]=1}}},200);
+const resetCmd=()=>{for(const k in pend)delete pend[k];for(const k in doneIdx)delete doneIdx[k]};
 function onCommandText(txt,final){
-  if(deaf())return;const s=txt.toLowerCase(),called=WAKE.test(s);
-  if(called){st.addrUntil=now()+8000;st.lastActive=now();if(!st.awake)wake('nome')}
-  if(!final||now()>st.addrUntil)return;
-  const rest=(called?s.split(WAKE).pop():s).trim();
-  if(called&&rest.length<3){tone(SND.ok);react('curioso',1.2,2400);return}
-  if(handleCmd(rest)===false){if(called){tone(SND.hum);react('curioso')}return}
-  st.addrUntil=0;
+  if(deaf())return;const s=txt.toLowerCase().replace(/[,.!?]/g,' ').replace(/\s+/g,' ').trim(),called=WAKE.test(s);
+  if(called){st.addrUntil=now()+12000;st.lastActive=now();if(!st.awake)wake('nome')}
+  if(!final)return;
+  // aceita o comando se disse o nome, ou logo depois de chamar/tocar (janela de 12 s, renovada a cada resposta)
+  if(!called&&now()>st.addrUntil)return;
+  const rest=(called?s.split(WAKE).pop():s).trim();lastHeard=s;
+  if(called&&rest.length<3){tone(SND.ok);react('curioso',1.2,2400);caption('Oi! Pode falar.','Ouvi: '+s);return false}
+  if(handleCmd(rest)===false){if(called){tone(SND.hum);react('curioso');caption('Não entendi esse pedido.','Ouvi: '+s);return true}return false}
+  return true;
 }
 $('sleepNow').onclick=()=>{bar.classList.add('hide');sleep()};
 const viewBtn=$('viewBtn'),viewTxt=()=>{viewBtn.textContent='Tela principal: '+(VIEW==='bloqueio'?'relógio':'olhos');$('sleepNow').textContent=VIEW==='bloqueio'?'Mostrar relógio agora':'Mostrar relógio'};viewTxt();
@@ -559,7 +572,7 @@ viewBtn.onclick=()=>{VIEW=VIEW==='bloqueio'?'olhos':'bloqueio';store.set('view',
 $('voiceSel').onchange=e=>{store.set('voz',e.target.value);pickVoice();say('Oi, eu sou o Pixo.')};
 const wvBtn=$('wakeVoice');wvBtn.setAttribute('aria-pressed',st.wakeOnVoice);
 wvBtn.onclick=()=>{st.wakeOnVoice=!st.wakeOnVoice;wvBtn.setAttribute('aria-pressed',st.wakeOnVoice);store.set('wakeVoice',st.wakeOnVoice?'1':'0')};
-$('testCmd').onclick=()=>{unlockAudio();bar.classList.add('hide');handleCmd('que horas são')};
+$('testCmd').onclick=()=>{unlockAudio();bar.classList.add('hide');lastHeard='(teste)';handleCmd('que horas são')};
 
 // ---------- demonstração ----------
 let demoT=[];
@@ -593,7 +606,7 @@ let hideTimer;
 function showBar(){bar.classList.remove('hide');clearTimeout(hideTimer);hideTimer=setTimeout(()=>{if(!cal)bar.classList.add('hide')},12000)}
 $('hideBtn').onclick=()=>bar.classList.add('hide');
 cv.addEventListener('click',()=>{
-  if(!st.awake){wake('toque');return}
+  if(!st.awake){wake('toque');st.addrUntil=now()+12000;return}
   st.lastActive=now();
   if(micNeedsTap){goListen();return}
   if(srNeedsTap&&stream&&words){srNeedsTap=false;startWords()}
