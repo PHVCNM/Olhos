@@ -14,13 +14,13 @@
 [hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;background:#000;color:#e6f4ff;overflow:hidden;font:16px/1.45 -apple-system,system-ui,sans-serif}
-#face{position:fixed;inset:0;width:100%;height:100%;display:block;-webkit-user-select:none;user-select:none;touch-action:manipulation}
-#start{position:fixed;inset:0;display:grid;place-items:center;padding:24px max(6vw,16px);background:rgba(0,0,0,.8);overflow:auto}
+#face{position:fixed;inset:0;z-index:1;width:100%;height:100%;display:block;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#start{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px max(6vw,16px);background:rgba(0,0,0,.8);overflow:auto}
 #start .card{max-width:460px;display:grid;gap:12px;text-align:center}
 #start h1{margin:0;font-size:26px;line-height:1.1;letter-spacing:-.02em}
 #start p{margin:0;color:#9fc4e0;font-size:15px}
 .warn{color:#ffd27a!important}
-#bar{position:fixed;left:0;right:0;bottom:0;max-height:70vh;overflow:auto;padding:10px max(4vw,16px) calc(env(safe-area-inset-bottom,0px) + 10px);background:rgba(4,12,22,.95);border-top:1px solid #12314d;display:grid;gap:8px;transition:transform .35s}
+#bar{position:fixed;z-index:6;left:0;right:0;bottom:0;max-height:70vh;overflow:auto;padding:10px max(4vw,16px) calc(env(safe-area-inset-bottom,0px) + 10px);background:rgba(4,12,22,.95);border-top:1px solid #12314d;display:grid;gap:8px;transition:transform .35s}
 #bar.hide{transform:translateY(110%)}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 button{font:inherit;font-size:14px;min-height:40px;padding:0 12px;border-radius:12px;border:1px solid #1d4a70;background:#081a2c;color:#cfe9ff;cursor:pointer}
@@ -33,21 +33,58 @@ label,.lbl{font-size:13px;color:#9fc4e0}
 #lvl i{display:block;height:100%;width:0;background:#3cb4ff}
 #note,#heard,#who{font-size:12.5px;color:#7fa6c4}
 #heard{color:#a9d8ff;min-height:1.2em}
-#cap{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%);max-width:min(92vw,620px);padding:8px 14px;border-radius:14px;background:rgba(0,0,0,.45);color:#e6f4ff;font-size:15px;line-height:1.35;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#cap{position:fixed;z-index:5;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%);max-width:min(92vw,620px);padding:8px 14px;border-radius:14px;background:rgba(0,0,0,.45);color:#e6f4ff;font-size:15px;line-height:1.35;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #cap.on{opacity:1}
+/* ---- tela de bloqueio: foto real + relógio de cabeceira ---- */
+#amb{position:fixed;inset:0;z-index:0;overflow:hidden;background:#04070d}
+#amb.off{visibility:hidden}
+#amb.off .ph,#amb.off #sleepy svg{animation-play-state:paused}
+.ph{position:absolute;inset:-4%;background:#04070d center/cover no-repeat;opacity:0;transition:opacity 3.2s ease;animation:kb 80s ease-in-out infinite alternate;will-change:transform,opacity}
+.ph.on{opacity:1}
+@keyframes kb{from{transform:scale(1) translate3d(0,0,0)}to{transform:scale(1.07) translate3d(-1.2%,-.8%,0)}}
+#shade{position:absolute;inset:0;background:radial-gradient(ellipse 80% 55% at 50% 46%,rgba(0,0,0,.28),rgba(0,0,0,0) 70%),linear-gradient(to bottom,rgba(0,0,0,.35),rgba(0,0,0,0) 28%,rgba(0,0,0,0) 62%,rgba(0,0,0,.6));transition:background-color 3s}
+#amb.night #shade{background-color:rgba(0,0,12,.38)}
+#clockWrap{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);width:min(86vw,120vh,1000px);text-align:center;transition:transform 3s ease}
+#clk{display:block;width:100%;height:auto;overflow:visible;--seg:#f2faff;--glow:rgba(140,215,255,.5);filter:drop-shadow(0 0 5px var(--glow)) drop-shadow(0 0 22px var(--glow)) drop-shadow(0 3px 10px rgba(0,0,0,.45))}
+#amb.night #clk{--seg:#ffb547;--glow:rgba(255,150,40,.55)}
+#clk .s{fill:var(--seg);transition:opacity .35s}
+#clk .s.off{opacity:.075}
+#clk .col{fill:var(--seg);animation:blink 2s steps(1) infinite}
+@keyframes blink{50%{opacity:.18}}
+#dateL{margin-top:clamp(6px,1.6vh,18px);font:500 clamp(14px,2.4vmin,24px)/1.2 -apple-system,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.9);text-shadow:0 1px 10px rgba(0,0,0,.55)}
+#wxL{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;justify-content:center;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:0 16px;font:400 clamp(12px,1.9vmin,16px)/1.3 -apple-system,system-ui,sans-serif;color:rgba(255,255,255,.88);text-shadow:0 1px 8px rgba(0,0,0,.7)}
+#wxL svg{width:1.35em;height:1.35em;flex:none;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 4px rgba(0,0,0,.5))}
+#wxL b{font-weight:600}
+#wxL .dim{opacity:.72}
+#sleepy{position:absolute;right:calc(env(safe-area-inset-right,0px) + 18px);top:calc(env(safe-area-inset-top,0px) + 16px);display:flex;align-items:center;gap:8px;opacity:.8}
+#sleepy svg{width:40px;height:14px;stroke:#fff;stroke-width:2.6;fill:none;stroke-linecap:round;animation:breathe 4.6s ease-in-out infinite;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
+@keyframes breathe{50%{transform:scaleX(.88)}}
+#earDot{display:block;width:7px;height:7px;border-radius:50%;background:#5fe3a1;box-shadow:0 0 8px #5fe3a1;opacity:0;transition:opacity .4s}
+#earDot.on{opacity:1}
+#menuBtn{position:fixed;z-index:7;left:calc(env(safe-area-inset-left,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 8px);min-height:36px;padding:0 13px;border-radius:18px;border:0;background:rgba(0,0,0,.28);color:rgba(255,255,255,.7);font-size:15px;letter-spacing:2px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+@media (prefers-reduced-motion:reduce){.ph{animation:none}#clk .col{animation:none}}
+
 #cap small{display:block;color:#9fc4e0;font-size:12.5px}
 </style>
 </head><body>
+<div id="amb" aria-hidden="true">
+  <div class="ph" id="phA"></div><div class="ph" id="phB"></div>
+  <div id="shade"></div>
+  <div id="clockWrap"><svg id="clk" viewBox="-16 -10 368 122" role="img" aria-label="Relógio"></svg><div id="dateL"></div></div>
+  <div id="wxL"></div>
+  <div id="sleepy"><i id="earDot"></i><svg viewBox="0 0 60 20"><path d="M5 8q8 8 16 0M39 8q8 8 16 0"/></svg></div>
+</div>
 <canvas id="face" aria-label="Olhos do robô"></canvas>
+<button id="menuBtn" aria-label="Abrir menu">•••</button>
 <div id="cap" aria-live="polite"></div>
 <div id="start"><div class="card">
   <h1>Pixo</h1>
-  <p>Deixe este iPhone perto do celular em que você conversa com a IA por voz. A tela principal é o relógio com clima. O Pixo só aparece quando chamado: diga "Pixo" ou toque na tela. Depois de uns segundos sem conversa, ele volta para o relógio.</p>
+  <p>Deixe este iPhone perto do celular em que você conversa com a IA por voz. A tela principal é o relógio. Para falar com o Pixo, toque na tela e fale (o jeito mais confiável) ou diga "Pixo" seguido do pedido. Ex.: "que horas são", "vai chover", "timer de 5 minutos". O menu fica no botão ••• no canto.</p>
   <p class="warn" id="warn" hidden>Você abriu pelo atalho da Tela de Início. Aqui o iPhone não libera o reconhecimento de palavras: para cores e reações a palavras, abra pelo Safari.</p>
   <button class="main" id="go">Começar a escutar</button>
   <button id="demoStart">Ver demonstração sem microfone</button>
   <p id="startMsg"></p>
-  <p style="font-size:12px;color:#5f86a5">Versão 21</p>
+  <p style="font-size:12px;color:#5f86a5">Versão 22</p>
 </div></div>
 <div id="bar" class="hide">
   <div class="row" id="moods"></div>
@@ -60,7 +97,8 @@ label,.lbl{font-size:13px;color:#9fc4e0}
   <div id="who">Nenhuma voz gravada: os olhos tratam toda fala como alguém conversando com eles.</div>
   <div class="row"><label for="sens">Sensibilidade</label><input id="sens" type="range" min="1" max="10" value="8"><div id="lvl"><i></i></div></div>
   <div id="heard"></div>
-  <div id="note">Versão 21. Toque nos olhos para mostrar ou esconder os controles.</div>
+  <div style="font-size:11.5px;color:#5f86a5">Fotos de praia: Unsplash (licença livre). Clima: Open-Meteo.</div>
+  <div id="note">Versão 22. Toque na tela para falar com o Pixo. O menu fica no botão •••.</div>
 </div>
 
 <script>
@@ -200,7 +238,8 @@ const frame=t=>{
   const b=blinkCurve(t),col=`rgb(${P.r|0},${P.g|0},${P.b|0})`;
   st.wakeK+=((st.awake?1:0)-st.wakeK)*(st.awake?.09:.04);if(Math.abs(st.wakeK-(st.awake?1:0))<.004)st.wakeK=st.awake?1:0;
   const wk=st.wakeK;
-  if(wk<1){drawAmbient(t);if(wk>0){ctx.globalAlpha=smooth(0,.5,wk);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}if(wk<=.5)return}
+  if(wk<1!==ambShown){ambShown=wk<1;ambEl.classList.toggle('off',!ambShown);if(ambShown)ambTick(true)}
+  if(wk<1){ctx.clearRect(0,0,W,H);drawRain(t,1-smooth(0,.5,wk));if(wk>0){ctx.globalAlpha=smooth(0,.5,wk);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}if(wk<=.5)return}
   else{ctx.fillStyle='#000';ctx.fillRect(0,0,W,H)}
   const lidForce=1-smooth(.5,1,wk);
   const M=Math.min(W,H)*.09;
@@ -232,7 +271,7 @@ const frame=t=>{
   ctx.restore();
   if(st.timer){ctx.fillStyle='rgba(255,255,255,.75)';ctx.font=`300 ${Math.max(14,ew*.13)}px -apple-system,system-ui,sans-serif`;ctx.textAlign='center';ctx.fillText('Timer '+fmtT(st.timer.end-Date.now()),W/2,Math.max(30,H*.08))}
 };
-let lastDraw=0;const loop=t=>{requestAnimationFrame(loop);if(document.hidden)return;const iv=(!st.awake&&st.wakeK===0)?100:31;if(t-lastDraw<iv)return;lastDraw=t;frame(t)};
+let lastDraw=0;const loop=t=>{requestAnimationFrame(loop);if(document.hidden)return;const iv=(!st.awake&&st.wakeK===0)?(rainNow()?50:250):31;if(t-lastDraw<iv)return;lastDraw=t;frame(t)};
 
 // ---------- eventos da conversa ----------
 const setMode=m=>{if(st.selfTalk&&m!=='falando')return;if(st.mode===m)return;st.mode=m;st.nextGaze=0};
@@ -386,20 +425,20 @@ const restartMic=async()=>{
   const tn=now();stopMic(true);if(tn-lastRestart<5000){micNeedsTap=true;note.textContent='O microfone foi interrompido. Toque nos olhos para religar.';showBar();return}
   lastRestart=tn;try{await startMic();$('listen').setAttribute('aria-pressed','true')}catch(e){micNeedsTap=true;note.textContent='O microfone foi interrompido. Toque nos olhos para religar.';showBar()}
 };
+const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
+const earDot=on=>{const e=$('earDot');if(e)e.classList.toggle('on',!!on)};
+// escuta contínua: serve para ouvir "Pixo ..." sem tocar na tela. Cada reinício cria uma sessão nova (o iPhone encerra as antigas).
 const startWords=()=>{
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR||!words||rec||!stream)return;
+  if(!SRC||!words||rec||ptt.active||st.selfTalk||!st.listenOn)return;
   try{
-    const r=new SR();rec=r;r.lang='pt-BR';r.continuous=true;r.interimResults=true;
+    const r=new SRC();rec=r;r.lang='pt-BR';r.continuous=true;r.interimResults=true;r.maxAlternatives=2;
     const seen=[];resetCmd();
-    r.onresult=e=>{
-      for(let i=e.resultIndex;i<e.results.length;i++){
-        const txt=e.results[i][0].transcript,prev=seen[i]||'';seen[i]=txt;
-        onWords(txt.slice(Math.max(0,prev.length-12)));feedCmd(i,txt,e.results[i].isFinal);heard.textContent='Ouvi: '+txt.slice(-80);
-      }
-      srUntil=now()+900;
-    };
-    r.onend=()=>{if(rec===r)rec=null;if(stream&&words)setTimeout(()=>{if(rec||!stream||!words)return;try{rec=r;r.start()}catch(e){rec=null;srNeedsTap=true}},1000)};
+    r.onstart=()=>earDot(true);
+    r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const res=e.results[i],txt=res[0].transcript,prev=seen[i]||'';seen[i]=txt;
+        onWords(txt.slice(Math.max(0,prev.length-12)));const alts=[];for(let k=1;k<res.length;k++)alts.push(res[k].transcript);
+        feedCmd(i,txt,res.isFinal,alts);heard.textContent='Ouvi: '+txt.slice(-80)}
+      srUntil=now()+900};
+    r.onend=()=>{earDot(false);if(rec===r)rec=null;setTimeout(()=>{if(!rec&&words&&!ptt.active&&!st.selfTalk&&st.listenOn)startWords()},700)};
     r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')srNeedsTap=true};
     r.start();
   }catch(e){rec=null;srNeedsTap=true}
@@ -408,12 +447,16 @@ const stopWords=()=>{if(rec){const r=rec;rec=null;r.onend=null;try{r.stop()}catc
 wordsBtn.onclick=()=>{words=!words;wordsBtn.setAttribute('aria-pressed',words);store.set('words',words?'1':'0');if(!words)stopWords();else startWords()};
 const stopMic=keep=>{clearTimeout(tickT);if(stream)stream.getTracks().forEach(x=>x.stop());stream=null;ac&&ac.close().catch(()=>{});ac=null;stopWords();setMode('idle');st.level=0;if(!keep)$('listen').setAttribute('aria-pressed','false')};
 const goListen=async()=>{
-  try{await startMic();micNeedsTap=false;keepAwake();unlockAudio();st.lastActive=now();if(VIEW==='olhos'){st.awake=true;tone(SND.wake)}else{st.awake=false;tone(SND.ok)}$('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 21. Escutando. Toque nos olhos para mostrar ou esconder os controles.';return true}
+  try{await startMic();st.listenOn=true;micNeedsTap=false;keepAwake();st.lastActive=now();
+    if(VIEW==='olhos'){st.awake=true;tone(SND.wake)}else{st.awake=false;tone(SND.ok)}
+    $('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 22. Toque na tela para falar com o Pixo. O menu fica no botão •••.';
+    setTimeout(restoreEars,600);return true}
   catch(e){stopMic();return false}
 };
 const NOMIC='O microfone não foi liberado. Abra esta página pelo endereço dela no Safari e permita o microfone.';
 $('go').onclick=async()=>{unlockAudio();if(!(await goListen()))$('startMsg').textContent=NOMIC};
-$('listen').onclick=async()=>{unlockAudio();if(stream)stopMic();else if(!(await goListen())){note.textContent=NOMIC;showBar()}};
+$('menuBtn').onclick=e=>{e.stopPropagation();bar.classList.contains('hide')?showBar():bar.classList.add('hide')};
+$('listen').onclick=async()=>{unlockAudio();if(st.listenOn){st.listenOn=false;stopMic();stopWords();earDot(false)}else if(!(await goListen())){note.textContent=NOMIC;showBar()}};
 if(navigator.standalone)$('warn').hidden=false;
 
 // ---------- Pixo: modo descanso, clima, sons, voz e comandos ----------
@@ -421,70 +464,101 @@ const CITY='Belo Horizonte',LAT=-19.92,LON=-43.94;
 // no modo relógio, o Pixo volta a dormir 25 s depois da última fala; no modo olhos, só dorme quando pedirem
 const sleepMs=()=>VIEW==='bloqueio'?25000:Infinity;
 let VIEW=store.get('view')==='olhos'?'olhos':'bloqueio';
-Object.assign(st,{awake:VIEW==='olhos',wakeK:VIEW==='olhos'?1:0,lastActive:now(),wakeOnVoice:store.get('wakeVoice')==='1',speechAt:0,addrUntil:0,selfTalk:false,ttsPulse:0,timer:null});
+Object.assign(st,{awake:VIEW==='olhos',wakeK:VIEW==='olhos'?1:0,lastActive:now(),wakeOnVoice:store.get('wakeVoice')==='1',speechAt:0,addrUntil:0,listenOn:false,selfTalk:false,ttsPulse:0,timer:null});
 let ttsEnd=0,timerRinging=false;
 function deaf(){return st.selfTalk||now()-ttsEnd<800}
 const fakeH=(()=>{const m=location.hash.match(/h=([\d.]+)/);return m?+m[1]:null})();
+const fakeW=(()=>{const m=location.hash.match(/w=(\d+)/);return m?+m[1]:null})();
 const hourNow=()=>{if(fakeH!=null)return fakeH;const d=new Date();return d.getHours()+d.getMinutes()/60};
-// clima (Open-Meteo, gratuito)
-let wx=null;try{wx=JSON.parse(store.get('wx')||'null')}catch(e){wx=null}
-const WXT=c=>c===0?'céu limpo':c===1?'quase limpo':c===2?'parcialmente nublado':c===3?'nublado':c<=48?'neblina':c<=57?'garoa':c<=67?'chuva':c<=77?'neve':c<=82?'pancadas de chuva':'trovoadas';
+// ---- clima (Open-Meteo, gratuito, sem chave) ----
+let wx=null;try{wx=JSON.parse(store.get('wx2')||'null')}catch(e){wx=null}
+const WXT=c=>c===0?'Céu limpo':c===1?'Quase limpo':c===2?'Parcialmente nublado':c===3?'Nublado':c<=48?'Neblina':c<=57?'Garoa':c<=67?'Chuva':c<=77?'Neve':c<=82?'Pancadas de chuva':'Trovoadas';
 const rainy=c=>(c>=51&&c<=67)||c>=80;
-const getWx=async()=>{try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,apparent_temperature,weather_code,cloud_cover,precipitation&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FSao_Paulo&forecast_days=7`);if(!r.ok)return;const j=await r.json();if(j&&j.current&&j.daily){wx={at:Date.now(),cur:j.current,d:j.daily};store.set('wx',JSON.stringify(wx))}}catch(e){}};
+const wcode=()=>fakeW!=null?fakeW:(wx&&wx.cur?wx.cur.weather_code:-1);
+const rainNow=()=>rainy(wcode());
+const getWx=async()=>{try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,apparent_temperature,weather_code,cloud_cover,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=America%2FSao_Paulo&forecast_days=7`);
+  if(!r.ok)return;const j=await r.json();if(j&&j.current&&j.daily){wx={at:Date.now(),cur:j.current,d:j.daily};store.set('wx2',JSON.stringify(wx));ambTick(true)}}catch(e){}};
 getWx();setInterval(getWx,15*60000);
-// paisagem: céu interpolado entre momentos do dia e serras em camadas atmosféricas
-const KEYS=[[0,'#050a1a','#13203d','#1c2a4a','#070c1b',1],[4.8,'#0a1430','#2e2d55','#363a63','#0f1630',.7],[6,'#3d5d9c','#f3a47c','#8b80a9','#2a2f50',0],[7.5,'#5ea6e6','#cfe5f4','#a0bfd6','#3b6878',0],[12,'#3c93e5','#c0e0f7','#8eb7cf','#2e5c69',0],[16,'#5a9be0','#f2d8ae','#b0a8b8','#4a5368',0],[18,'#3a4d8e','#f49a6a','#8b6f90','#2b2741',0],[19.3,'#1c2550','#79598a','#403c66','#151630',.35],[20.6,'#050a1a','#13203d','#1c2a4a','#070c1b',1],[24.01,'#050a1a','#13203d','#1c2a4a','#070c1b',1]];
-const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-const mixc=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));
-const rgb=c=>`rgb(${c[0]},${c[1]},${c[2]})`;
-const palette=h=>{let i=0;while(i<KEYS.length-2&&KEYS[i+1][0]<=h)i++;const A=KEYS[i],B=KEYS[i+1],k=smooth(0,1,(h-A[0])/(B[0]-A[0]));return {top:mixc(hx(A[1]),hx(B[1]),k),bot:mixc(hx(A[2]),hx(B[2]),k),far:mixc(hx(A[3]),hx(B[3]),k),near:mixc(hx(A[4]),hx(B[4]),k),stars:A[5]+(B[5]-A[5])*k}};
-let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
-const RIDGES=[0,1,2,3,4].map(i=>({ph:[rnd()*6.28,rnd()*6.28,rnd()*6.28],f:[1.1+rnd(),2.8+rnd()*2,6+rnd()*4],base:.58+i*.075,amp:.1-i*.013}));
-const STARS=Array.from({length:90},()=>({x:rnd(),y:rnd()*.55,r:.6+rnd()*1.1,p:rnd()*6.28,s:.5+rnd()*1.2}));
-const CLOUDS=Array.from({length:6},()=>({x:rnd(),y:.08+rnd()*.28,w:.18+rnd()*.2,s:.4+rnd()*.8}));
-const land=document.createElement('canvas'),lctx=land.getContext('2d');let landKey='';
-const sunPos=h=>{if(h>=5.8&&h<=18.4){const u=(h-5.8)/12.6;return {sun:true,x:.12+.76*u,y:.6-.48*Math.sin(Math.PI*u)}}const hh=h<5.8?h+24:h,u=(hh-18.4)/11.4;return {sun:false,x:.12+.76*u,y:.55-.4*Math.sin(Math.PI*u)}};
-const drawLand=h=>{
-  const d=Math.min(1.25,window.devicePixelRatio||1),key=W+'x'+H+':'+Math.round(h*30);if(key===landKey)return;landKey=key;
-  land.width=W*d;land.height=H*d;const c=lctx;c.setTransform(d,0,0,d,0,0);
-  const p=palette(h),g=c.createLinearGradient(0,0,0,H*.75);g.addColorStop(0,rgb(p.top));g.addColorStop(1,rgb(p.bot));c.fillStyle=g;c.fillRect(0,0,W,H);
-  const s=sunPos(h);if(H>W)s.y=.38+(s.y-.12)/.48*.17;const sx=s.x*W,sy=s.y*H,R=Math.min(W,H)*(s.sun?.055:.04);
-  const sc=s.sun?(h<8||h>16.5?[255,196,140]:[255,243,210]):[226,234,255];
-  const gl=c.createRadialGradient(sx,sy,R*.4,sx,sy,R*5);gl.addColorStop(0,`rgba(${sc},.42)`);gl.addColorStop(1,`rgba(${sc},0)`);c.fillStyle=gl;c.fillRect(sx-R*5,sy-R*5,R*10,R*10);
-  c.fillStyle=rgb(sc);c.beginPath();c.arc(sx,sy,R,0,7);c.fill();
-  if(!s.sun){c.fillStyle=rgb(mixc(p.top,p.bot,clamp(sy/(H*.75),0,1)));c.beginPath();c.arc(sx+R*.42,sy-R*.22,R*.86,0,7);c.fill()}
-  RIDGES.forEach((r,i)=>{c.fillStyle=rgb(mixc(p.far,p.near,i/4));c.beginPath();c.moveTo(0,H);
-    for(let x=0;x<=W+4;x+=4){const u=x/W,y=H*(r.base-r.amp*(.55*Math.sin(u*r.f[0]*3.14+r.ph[0])+.3*Math.sin(u*r.f[1]*3.14+r.ph[1])+.15*Math.sin(u*r.f[2]*3.14+r.ph[2])));c.lineTo(x,y)}
-    c.lineTo(W,H);c.closePath();c.fill()});
-};
 const fmtT=ms=>{const s=Math.max(0,Math.round(ms/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
-const FONT='-apple-system,system-ui,"Helvetica Neue",sans-serif';
-function drawAmbient(t){
-  const h=hourNow();drawLand(h);ctx.drawImage(land,0,0,W,H);
-  const p=palette(h);
-  if(p.stars>.02){ctx.fillStyle='#fff';for(const s of STARS){ctx.globalAlpha=p.stars*(.3+.5*(.5+.5*Math.sin(t/1000*s.s+s.p)));ctx.fillRect(s.x*W,s.y*H,s.r,s.r)}ctx.globalAlpha=1}
-  const code=wx&&wx.cur?wx.cur.weather_code:-1,cover=wx&&wx.cur?wx.cur.cloud_cover:0;
-  if(cover>25){const n=Math.min(6,Math.round(cover/16)),day=h>6&&h<19;ctx.fillStyle=rgb(mixc(p.bot,[255,255,255],day?.5:.12));
-    for(let i=0;i<n;i++){const cl=CLOUDS[i],x=(((cl.x+t/1000*cl.s*.004)%1.3)-.15)*W,y=(H>W?.34+cl.y*.45:cl.y)*H,w=cl.w*W;ctx.globalAlpha=.3+.3*(cover/100);
-      ctx.beginPath();ctx.ellipse(x,y,w*.5,w*.11,0,0,7);ctx.ellipse(x-w*.18,y+w*.03,w*.28,w*.09,0,0,7);ctx.ellipse(x+w*.2,y-w*.035,w*.24,w*.1,0,0,7);ctx.fill()}ctx.globalAlpha=1}
-  if(code>=0&&rainy(code)){ctx.strokeStyle='rgba(220,235,255,.22)';ctx.lineWidth=1;ctx.beginPath();for(let i=0;i<70;i++){const x=(i*97.3+t*.02*(1+i%3))%W,y=((i*53.1+t*.45*(1+(i%5)*.15))%(H+40))-20;ctx.moveTo(x,y);ctx.lineTo(x-3,y+14)}ctx.stroke()}
-  // textos (deslocam alguns pixels a cada minuto para não marcar a tela)
-  const d=new Date(),mn=Math.floor(Date.now()/60000),ox=Math.round(Math.sin(mn/7)*6),oy=Math.round(Math.cos(mn/5)*5);
-  const portrait=H>W,cs=clamp(Math.min(W*(portrait?.24:.15),H*.22),54,170),x0=(portrait?W/2:W*.08)+ox,y0=H*(portrait?.16:.14)+oy;
-  ctx.textAlign=portrait?'center':'left';ctx.textBaseline='alphabetic';ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.22)';ctx.shadowBlur=14;
-  ctx.font=`200 ${cs}px ${FONT}`;ctx.fillText(String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),x0,y0+cs*.8);
-  const fs=cs*.17;let y=y0+cs*.8+fs*1.9;
-  ctx.font=`400 ${fs}px ${FONT}`;ctx.globalAlpha=.92;ctx.fillText(d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}),x0,y);
-  if(wx&&wx.cur){const c=wx.cur,dd=wx.d;ctx.font=`300 ${fs}px ${FONT}`;ctx.globalAlpha=.85;
-    const a=`${Math.round(c.temperature_2m)}° · ${WXT(c.weather_code)}`,b=`máx ${Math.round(dd.temperature_2m_max[0])}°  mín ${Math.round(dd.temperature_2m_min[0])}°  ·  chuva ${dd.precipitation_probability_max[0]??0}%`;
-    if(portrait){y+=fs*1.5;ctx.fillText(a,x0,y);y+=fs*1.35;ctx.globalAlpha=.7;ctx.fillText(b,x0,y)}else{y+=fs*1.5;ctx.fillText(a+'   ·   '+b,x0,y)}}
-  if(st.timer){y+=fs*1.5;ctx.globalAlpha=.92;ctx.font=`400 ${fs}px ${FONT}`;ctx.fillText('Timer '+fmtT(st.timer.end-Date.now()),x0,y)}
-  ctx.globalAlpha=1;ctx.shadowBlur=0;
-  // Pixo dormindo
-  const bx=W/2+ox,by=H*.9+oy,br=1+.08*Math.sin(t/1600);ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=2.4;ctx.lineCap='round';
-  for(const sd of [-1,1]){const cx=bx+sd*15;ctx.beginPath();ctx.moveTo(cx-8*br,by);ctx.quadraticCurveTo(cx,by+5*br,cx+8*br,by);ctx.stroke()}
-  const zt=(t/2800)%1;ctx.globalAlpha=Math.sin(zt*Math.PI)*.6;ctx.fillStyle='#fff';ctx.textAlign='left';ctx.font=`500 ${11+zt*6}px ${FONT}`;ctx.fillText('z',bx+28+zt*10,by-8-zt*18);ctx.globalAlpha=1;
-  if(h>=22||h<6){ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,W,H)}
+// ---- fotos reais de praia (Unsplash, licença livre). Cada cena tem reserva; sem internet, cai num degradê ----
+const SCENES={
+  amanhecer:['1638290224681-f76b2c2348cd','1743364883057-e4713a9cc707'],
+  manha:['1764319088750-149fb68b9df1','1491378630646-3440efa57c3b'],
+  tarde:['1491378630646-3440efa57c3b','1764319088750-149fb68b9df1'],
+  nublado:['1557034509-b5b3d2635f5b','1709227009692-51bab2984ea2'],
+  chuva:['1644365241090-75e9b52755d0','1557034509-b5b3d2635f5b'],
+  por:['1743364883057-e4713a9cc707','1709227009692-51bab2984ea2'],
+  porNublado:['1709227009692-51bab2984ea2','1644365241090-75e9b52755d0'],
+  noite:['1674718061623-2d1902f6889d','1501765380340-a6fa50aa63b0'],
+  noiteNublada:['1501765380340-a6fa50aa63b0','1674718061623-2d1902f6889d']
+};
+const FALLBACK={amanhecer:'linear-gradient(#3d5d9c,#f3a47c 60%,#c98a6a)',manha:'linear-gradient(#4f9fe6,#bfe3f5 60%,#e8d9b5)',tarde:'linear-gradient(#3f8fe0,#cfe8f7 60%,#e6d3a8)',nublado:'linear-gradient(#7d8a99,#b9c2cc 60%,#a89f8c)',chuva:'linear-gradient(#4a5563,#7d8794 60%,#5f6468)',por:'linear-gradient(#2f3f80,#f2905f 55%,#6b4a5a)',porNublado:'linear-gradient(#3d4660,#b07b6b 55%,#4c4650)',noite:'linear-gradient(#050a1a,#13203d 60%,#0a0f1c)',noiteNublada:'linear-gradient(#0b0f18,#1f2633 60%,#0b0e14)'};
+const FILTER={chuva:'saturate(.8) brightness(.82)',noiteNublada:'brightness(.7) saturate(.8)',noite:'brightness(.9)'};
+const PHOTO=id=>{const d=Math.min(2,window.devicePixelRatio||1),w=Math.min(2400,Math.round(innerWidth*d)),h=Math.min(2400,Math.round(innerHeight*d));return `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&crop=entropy&w=${w}&h=${h}&q=78`};
+const hm=s=>{const m=String(s||'').match(/T(\d\d):(\d\d)/);return m?+m[1]+(+m[2])/60:null};
+const sunTimes=()=>{const sr=wx&&wx.d&&hm(wx.d.sunrise&&wx.d.sunrise[0]),ss=wx&&wx.d&&hm(wx.d.sunset&&wx.d.sunset[0]);return [sr??5.3,ss??18.7]};
+const period=()=>{const h=hourNow(),[sr,ss]=sunTimes();if(h>=sr-.6&&h<sr+1.4)return 'amanhecer';if(h>=sr+1.4&&h<12.5)return 'manha';if(h>=12.5&&h<ss-1.1)return 'tarde';if(h>=ss-1.1&&h<ss+.5)return 'por';return 'noite'};
+const sky=()=>{const c=wcode(),cc=wx&&wx.cur?wx.cur.cloud_cover:0;if(c<0)return 'limpo';if(rainy(c)||c>=95)return 'chuva';if(c>=3||c===45||c===48||cc>75)return 'nublado';return 'limpo'};
+const sceneKey=()=>{const p=period(),k=sky();
+  if(p==='noite')return k==='limpo'?'noite':'noiteNublada';
+  if(p==='por')return k==='limpo'?'por':'porNublado';
+  if(k==='chuva')return 'chuva';if(k==='nublado')return 'nublado';return p};
+const ambEl=$('amb');let ambShown=false,curKey='',curLayer=0,lastMin=-1;
+const loadImg=url=>new Promise((res,rej)=>{const im=new Image();let ok=false;im.onload=()=>{ok=true;res(url)};im.onerror=()=>rej();im.src=url;setTimeout(()=>{if(!ok)rej()},25000)});
+const swapBg=(bg,key)=>{const L=[$('phA'),$('phB')],nx=L[1-curLayer];nx.style.backgroundImage=bg;nx.style.filter=FILTER[key]||'';
+  requestAnimationFrame(()=>{nx.classList.add('on');L[curLayer].classList.remove('on');curLayer=1-curLayer})};
+async function showScene(key){if(key===curKey)return;curKey=key;
+  for(const id of SCENES[key]){const url=PHOTO(id);try{await loadImg(url);if(curKey!==key)return;return swapBg(`url("${url}")`,key)}catch(e){}}
+  if(curKey===key)swapBg(FALLBACK[key],key)}
+// ---- relógio de segmentos (como os de cabeceira) ----
+const DIG={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg'};
+(()=>{const T=11,G=1.6,Wd=60,Hd=100,xs=[0,76,180,256],svg=$('clk');let h='<g transform="skewX(-6) translate(8 0)">';
+  const hz=(x0,y)=>{const x1=x0+T/2+G,x2=x0+Wd-T/2-G;return `${x1},${y} ${x1+T/2},${y-T/2} ${x2-T/2},${y-T/2} ${x2},${y} ${x2-T/2},${y+T/2} ${x1+T/2},${y+T/2}`};
+  const vt=(x,y1,y2)=>`${x},${y1} ${x+T/2},${y1+T/2} ${x+T/2},${y2-T/2} ${x},${y2} ${x-T/2},${y2-T/2} ${x-T/2},${y1+T/2}`;
+  xs.forEach((x0,d)=>{const P={a:hz(x0,T/2),g:hz(x0,Hd/2),d:hz(x0,Hd-T/2),f:vt(x0+T/2,T/2+G,Hd/2-G),b:vt(x0+Wd-T/2,T/2+G,Hd/2-G),e:vt(x0+T/2,Hd/2+G,Hd-T/2-G),c:vt(x0+Wd-T/2,Hd/2+G,Hd-T/2-G)};
+    for(const k in P)h+=`<polygon class="s off" data-d="${d}" data-s="${k}" points="${P[k]}"/>`});
+  h+='<circle class="col" cx="158" cy="31" r="6.5"/><circle class="col" cx="152" cy="69" r="6.5"/></g>';svg.innerHTML=h})();
+const SEGS=[...document.querySelectorAll('#clk .s')];
+const setClock=(hh,mm)=>{const dg=[hh>=10?Math.floor(hh/10):-1,hh%10,Math.floor(mm/10),mm%10];
+  for(const el of SEGS){const v=dg[+el.dataset.d];el.classList.toggle('off',!(v>=0&&DIG[v].includes(el.dataset.s)))}
+  $('clk').setAttribute('aria-label',`${hh}:${String(mm).padStart(2,'0')}`)};
+// ---- linha de clima, pequena, embaixo ----
+const ICON={sol:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>',
+  lua:'<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+  nuvem:'<path d="M7 18.5h10.5a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6-1.2A4.6 4.6 0 0 0 7 18.5z"/>',
+  chuva:'<path d="M7 15h10.5a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6-1.2A4.6 4.6 0 0 0 7 15z"/><path d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5"/>',
+  raio:'<path d="M7 14h10.5a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6-1.2A4.6 4.6 0 0 0 7 14z"/><path d="M12.5 15l-2 3.5h3l-2 3.5"/>'};
+const icoFor=(c,night)=>c>=95?'raio':rainy(c)?'chuva':c>=2?'nuvem':night?'lua':'sol';
+const renderWx=()=>{const el=$('wxL');let h='';
+  if(wx&&wx.cur){const c=wx.cur,d=wx.d,code=wcode(),night=period()==='noite';
+    h+=`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[icoFor(code,night)]}</svg><span><b>${Math.round(c.temperature_2m)}°</b> ${WXT(code)}</span>`;
+    h+=`<span class="dim">máx ${Math.round(d.temperature_2m_max[0])}° · mín ${Math.round(d.temperature_2m_min[0])}° · chuva ${d.precipitation_probability_max[0]??0}%</span>`}
+  else h+='<span class="dim">Buscando o clima…</span>';
+  h+=`<span class="dim">${CITY}</span>`;
+  if(st.timer)h+=`<span><b>Timer ${fmtT(st.timer.end-Date.now())}</b></span>`;
+  el.innerHTML=h};
+function ambTick(force){
+  if(!ambShown&&!force)return;
+  const d=new Date(),mn=d.getHours()*60+d.getMinutes();
+  if(force||mn!==lastMin){lastMin=mn;setClock(d.getHours(),d.getMinutes());
+    const ds=d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});$('dateL').textContent=ds;
+    const dx=Math.round(Math.sin(mn/7)*7),dy=Math.round(Math.cos(mn/5)*6);$('clockWrap').style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`;
+    ambEl.classList.toggle('night',period()==='noite');showScene(sceneKey())}
+  renderWx();
+}
+setInterval(()=>ambTick(false),1000);
+// ---- chuva e relâmpago sobre a foto ----
+const DROPS=Array.from({length:140},()=>({x:Math.random(),y:Math.random(),z:.35+Math.random()*.65}));
+let flash=0,nextFlash=0;
+function drawRain(t,alpha){
+  const c=wcode();if(!rainy(c)||alpha<=0)return;
+  const n=c>=95||c===65||c===82?140:c>=61?95:50;
+  ctx.lineCap='round';
+  for(const layer of [0,1]){ctx.strokeStyle=`rgba(215,228,255,${(layer?.42:.22)*alpha})`;ctx.lineWidth=layer?1.3:.8;ctx.beginPath();
+    for(let i=layer;i<n;i+=2){const r=DROPS[i],sp=(.55+r.z)*H*.0011,y=((r.y*H+t*sp)%(H+60))-30,x=((r.x*W+y*.18)%W+W)%W,len=8+r.z*18;ctx.moveTo(x,y);ctx.lineTo(x-len*.18,y+len)}
+    ctx.stroke()}
+  if(c>=95){if(t>nextFlash){flash=1;nextFlash=t+7000+Math.random()*15000}
+    if(flash>.02){ctx.fillStyle=`rgba(235,240,255,${flash*.5*alpha})`;ctx.fillRect(0,0,W,H);flash*=.8}}
 }
 // sons sintetizados
 let sfx=null;
@@ -504,9 +578,16 @@ let audioUnlocked=false;
 const unlockAudio=()=>{try{tone([[20,.02,.0002]])}catch(e){}try{const u=new SpeechSynthesisUtterance(' ');u.lang='pt-BR';u.volume=.05;if(voice)u.voice=voice;speechSynthesis.speak(u);audioUnlocked=true}catch(e){}};
 const setSession=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}};
 // Enquanto o Pixo fala, microfone e reconhecimento ficam totalmente desligados (senão o iPhone corta ou abafa a fala).
-let wasListening=false;
-const pauseEars=async()=>{wasListening=!!stream||wasListening&&!!st.selfTalk;stopWords();if(stream)stopMic(true);setSession('playback');await new Promise(r=>setTimeout(r,220))};
-const resumeEars=async()=>{setSession('play-and-record');if(wasListening&&!stream){wasListening=false;try{await startMic()}catch(e){micNeedsTap=true;note.textContent='Toque nos olhos para religar o microfone.';showBar()}}};
+const pauseEars=async()=>{stopWords();if(stream)stopMic(true);setSession('playback');await new Promise(r=>setTimeout(r,220))};
+const resumeEars=()=>{setSession('play-and-record');setTimeout(restoreEars,250)};
+// decide o que deve estar ligado: acordado = microfone (olhos reagem) + escuta; dormindo = só a escuta do nome (mais leve e mais precisa)
+async function restoreEars(){
+  if(!st.listenOn||st.selfTalk||ptt.active)return;
+  const wantMic=st.awake||st.wakeOnVoice;
+  if(wantMic&&!stream){try{await startMic();micNeedsTap=false}catch(e){micNeedsTap=true;note.textContent='Toque na tela para religar o microfone.'}}
+  else if(!wantMic&&stream)stopMic(true);
+  if(!rec)startWords();
+}
 const speakOnce=(text,cb)=>{
   const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';if(voice)u.voice=voice;u.rate=1.0;u.pitch=1.06;u.volume=1;
   let fin=false,began=false;const end=ok=>{if(fin)return;fin=true;cb(ok)};
@@ -525,53 +606,98 @@ const say=async(text,after)=>{
   });
 };
 // acordar e dormir
-function wake(why){st.lastActive=now();if(st.awake)return;st.awake=true;tone(SND.wake);blink(now()+450,true);react(why==='nome'?'curioso':'feliz',1.2,2000)}
-function sleep(){if(!st.awake)return;st.awake=false;tone(SND.sleep);st.mode='idle'}
+function wake(why){st.lastActive=now();if(st.awake)return;st.awake=true;tone(SND.wake);blink(now()+450,true);react(why==='nome'?'curioso':'feliz',1.2,2000);setTimeout(restoreEars,why==='nome'?9000:400)}
+function sleep(){if(!st.awake)return;st.awake=false;tone(SND.sleep);st.mode='idle';setTimeout(restoreEars,300)}
 const ringTimer=()=>{timerRinging=true;wake('timer');react('surpreso');let n=0;const r=()=>{tone(SND.alarm);if(++n<3)setTimeout(r,900);else{say('O tempo acabou!',()=>{timerRinging=false})}};r()};
 setInterval(()=>{if(st.timer&&Date.now()>=st.timer.end){st.timer=null;ringTimer()}
   if(st.awake&&!st.selfTalk&&!timerRinging&&!demoT.length&&bar.classList.contains('hide')&&now()-st.lastActive>sleepMs())sleep()},1000);
 // comandos
-const NUM={um:1,uma:1,dois:2,duas:2,'três':3,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,quinze:15,vinte:20,trinta:30,quarenta:40,meia:.5};
-const WAKE=/(^|\s)(pixo|picho|pixu|pichu|pixô|pichô|bixo|pixel|pichel|pincho|pinxo|piço|pisso)(?=\s|$|[,.!?])/;
-const horaTxt=()=>{const d=new Date(),h=d.getHours(),m=d.getMinutes();return (h===0?'É meia-noite':h===12?'É meio-dia':h===1||h===13?`É ${h===1?'uma':'treze'} hora`:`São ${h} horas`)+(m?` e ${m} minuto${m>1?'s':''}`:' em ponto')};
+// ---- entendimento dos pedidos: texto normalizado (sem acento), intenções por palavras-chave, várias transcrições alternativas ----
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+const WAKES=new Set(['pixo','picho','pixu','pichu','bixo','pixel','pichel','pincho','pinxo','pisso','peixo','pixa','pishu','pixxo','pichou','pixou','pixe']);
+const NOTWAKE=new Set(['pico','piso','pato','paio','bico','peso','pais','papo','pira','pipa','peixe','pena','pino','bom','boa']);
+const lev=(a,b)=>{const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]};
+const isWake=w=>WAKES.has(w)||(!NOTWAKE.has(w)&&w.length>=4&&w.length<=6&&/^[pb]/.test(w)&&(lev(w,'pixo')<=1||lev(w,'picho')<=1));
+const splitWake=c=>{const t=c.split(' '),i=t.findIndex(isWake);return i<0?null:t.slice(i+1).join(' ')};
+const NUMW={zero:0,um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,quatorze:14,catorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,noventa:90,cem:100};
+const NW=Object.keys(NUMW).sort((a,b)=>b.length-a.length).join('|');
+const DUR_RE=new RegExp(`(\\d+|(?:${NW})(?: e (?:${NW}))?)\\s*(horas?|h|minutos?|min|segundos?|seg)\\b( e mei[ao])?`,'g');
+const numOf=x=>/^\d+$/.test(x)?+x:x.split(' e ').reduce((a,w)=>a+(NUMW[w]??0),0);
+const parseDur=c=>{let ms=0,m;DUR_RE.lastIndex=0;
+  while((m=DUR_RE.exec(c))){const n=numOf(m[1]),u=m[2][0]==='h'?3600000:m[2].startsWith('m')?60000:1000;ms+=n*u+(m[3]?u/2:0)}
+  if(!ms){if(/\bmeia hora\b/.test(c))ms=1800000;else if(/\bmeio minuto\b/.test(c))ms=30000}
+  return Math.min(ms,24*3600000)};
+const fmtDur=ms=>{const s=Math.max(1,Math.round(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=[];if(h)p.push(h+(h>1?' horas':' hora'));if(m)p.push(m+(m>1?' minutos':' minuto'));if(x)p.push(x+(x>1?' segundos':' segundo'));return p.length>1?p.slice(0,-1).join(', ')+' e '+p[p.length-1]:p[0]};
+const horaTxt=()=>{const d=new Date(),h=d.getHours(),m=d.getMinutes();return (h===0?'É meia-noite':h===12?'É meio-dia':h===1?'É uma hora':`São ${h} horas`)+(m?` e ${m} minuto${m>1?'s':''}`:' em ponto')};
 const diaNome=i=>i===0?'Hoje':i===1?'Amanhã':new Date(wx.d.time[i]+'T12:00').toLocaleDateString('pt-BR',{weekday:'long'});
-const prevDia=i=>`${diaNome(i)}: ${WXT(wx.d.weather_code[i])}, entre ${Math.round(wx.d.temperature_2m_min[i])} e ${Math.round(wx.d.temperature_2m_max[i])} graus, chuva de ${wx.d.precipitation_probability_max[i]??0} por cento.`;
+const prevDia=i=>`${diaNome(i)}: ${WXT(wx.d.weather_code[i]).toLowerCase()}, entre ${Math.round(wx.d.temperature_2m_min[i])} e ${Math.round(wx.d.temperature_2m_max[i])} graus, chuva de ${wx.d.precipitation_probability_max[i]??0} por cento.`;
 let capT=0;const caption=(main,small)=>{const c=$('cap');c.innerHTML='';const m=document.createElement('div');m.textContent=main;c.appendChild(m);if(small){const sm=document.createElement('small');sm.textContent=small;c.appendChild(sm)}c.classList.add('on');clearTimeout(capT);capT=setTimeout(()=>c.classList.remove('on'),Math.max(5000,main.length*90))};
 let lastHeard='';
 const reply=(text,mood)=>{tone(SND.ok);if(mood)react(mood);caption(text,lastHeard?'Ouvi: '+lastHeard:'');st.addrUntil=now()+12000;setTimeout(()=>say(text),260)};
-const handleCmd=s=>{
-  if(/(cancel|para |pare |desliga).*(timer|alarme|temporizador)/.test(s)){st.timer=null;return reply('Timer cancelado.')}
-  const tm=s.match(/(timer|temporizador|cron[oô]metro|alarme|me avis\w*).*?(\d+|meia|um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|quinze|vinte|trinta|quarenta)\s*(minuto|segundo|hora)/);
-  if(tm){const n=/\d/.test(tm[2])?+tm[2]:(NUM[tm[2]]||1),mult=tm[3].startsWith('seg')?1000:tm[3].startsWith('hora')?3600000:60000;st.timer={end:Date.now()+n*mult};return reply(`Timer de ${tm[2]} ${tm[3]}${n>1?'s':''}, começando agora.`,'feliz')}
-  if(/(que horas|horas s[aã]o|que hora|me diz a hora)/.test(s))return reply(horaTxt()+'.');
-  if(/(que dia|qual (a |é a )?data|dia [eé] hoje)/.test(s))return reply('Hoje é '+new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})+'.');
-  const wxq=/(tempo|clima|chov|chuva|temperatura|graus|previs|amanh|semana|calor|frio|quente)/.test(s);
-  if(wxq&&!(wx&&wx.cur))return reply('Ainda não consegui buscar a previsão do tempo.','triste');
-  if(/semana/.test(s))return reply([1,2,3,4,5].map(prevDia).join(' '));
-  if(/amanh/.test(s))return reply(prevDia(1));
-  if(/(chov|chuva)/.test(s)){const p=wx.d.precipitation_probability_max[0]??0;return reply(p>=60?`Sim, a chance de chuva hoje é de ${p} por cento. Leva guarda-chuva!`:p>=30?`Talvez. A chance de chuva hoje é de ${p} por cento.`:`Acho que não, a chance é de só ${p} por cento.`,p>=60?'pensativo':'feliz')}
-  if(/(temperatura|graus|calor|frio|quente)/.test(s))return reply(`Agora faz ${Math.round(wx.cur.temperature_2m)} graus, com sensação de ${Math.round(wx.cur.apparent_temperature)}. Máxima de ${Math.round(wx.d.temperature_2m_max[0])} e mínima de ${Math.round(wx.d.temperature_2m_min[0])}.`);
-  if(/(tempo|clima|previs)/.test(s))return reply(`Agora em ${CITY} faz ${Math.round(wx.cur.temperature_2m)} graus, com ${WXT(wx.cur.weather_code)}. `+prevDia(0));
-  if(/(rel[oó]gio|tela de descanso|bloqueio|some|pode sair)/.test(s)){tone(SND.ok);return sleep()}
-  if(/(dormir|descansar|boa noite|pode ir|tchau)/.test(s)){tone(SND.ok);return say(/boa noite/.test(s)?'Boa noite! Dorme bem.':'Tá bom, vou descansar.',()=>sleep())}
-  if(/(bom dia|boa tarde|\boi\b|ol[aá]|tudo bem|e a[ií])/.test(s)){const h=new Date().getHours();return reply((h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+'! Tô aqui.','feliz')}
+const needWx=()=>{if(wx&&wx.cur&&wx.d)return false;reply('Ainda não consegui buscar a previsão do tempo. Confira a internet do iPhone.','triste');return true};
+const handleCmd=c=>{
+  if(!c)return false;
+  if(/\b(cancel\w*|para|pare|parar|deslig\w*|tira|apaga)\b.*\b(timer|alarme|temporizador|cronometro)\b/.test(c)){if(!st.timer)return reply('Não tem nenhum timer ligado.');st.timer=null;return reply('Timer cancelado.')}
+  if(/\b(quanto tempo falta|quanto falta|tempo restante)\b/.test(c))return reply(st.timer?`Faltam ${fmtDur(st.timer.end-Date.now())}.`:'Não tem nenhum timer ligado.');
+  if(/\b(timer|temporizador|cronometro|alarme|despertador|contagem|me avis\w*|me lembr\w*|me cham\w*)\b/.test(c)){const ms=parseDur(c);if(!ms)return reply('De quanto tempo? Por exemplo: timer de 5 minutos.');st.timer={end:Date.now()+ms};return reply(`Timer de ${fmtDur(ms)}, começando agora.`,'feliz')}
+  if(/\bhoras?\b/.test(c))return reply(horaTxt()+'.');
+  if(/\b(que dia|qual (e )?(a )?data|data de hoje|dia e hoje|dia de hoje|que data)\b/.test(c))return reply('Hoje é '+new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})+'.');
+  if(/\b(tempo|clima|previsao|chov\w*|chuva|guarda chuva|temperatura|graus|calor|frio|quente|esquent\w*|esfri\w*|sol|nublado|ceu|la fora|semana|amanha)\b/.test(c)){
+    if(needWx())return;const d=wx.d,day=/\bdepois de amanha\b/.test(c)?2:/\bamanha\b/.test(c)?1:0;
+    if(/\b(semana|proximos dias)\b/.test(c))return reply('Previsão: '+[1,2,3,4,5].map(prevDia).join(' '));
+    if(/\b(chov\w*|chuva|guarda chuva|molhar)\b/.test(c)){const pr=d.precipitation_probability_max[day]??0,q=day===2?'depois de amanhã':day?'amanhã':'hoje';
+      return reply(pr>=60?`Sim, a chance de chuva ${q} é de ${pr} por cento. Leva guarda-chuva!`:pr>=30?`Talvez. A chance de chuva ${q} é de ${pr} por cento.`:`Acho que não. A chance de chuva ${q} é de só ${pr} por cento.`,pr>=60?'pensativo':'feliz')}
+    if(day)return reply(prevDia(day));
+    if(/\b(temperatura|graus|calor|frio|quente|esquent\w*|esfri\w*)\b/.test(c))return reply(`Agora faz ${Math.round(wx.cur.temperature_2m)} graus, com sensação de ${Math.round(wx.cur.apparent_temperature)}. Máxima de ${Math.round(d.temperature_2m_max[0])} e mínima de ${Math.round(d.temperature_2m_min[0])}.`);
+    return reply(`Agora em ${CITY}: ${Math.round(wx.cur.temperature_2m)} graus, ${WXT(wx.cur.weather_code).toLowerCase()}. `+prevDia(0))}
+  if(/\b(relogio|tela de descanso|bloqueio|pode sair|some)\b/.test(c)){tone(SND.ok);caption('Tá bom.');sleep();return true}
+  if(/\b(dormir|dorme|descansar|descansa|pode ir|tchau|ate mais|ate logo|boa noite)\b/.test(c)){const t=/boa noite/.test(c)?'Boa noite! Dorme bem.':'Tá bom, vou descansar.';tone(SND.ok);caption(t);say(t,()=>sleep());return true}
+  if(/\b(obrigad\w*|valeu|brigad\w*)\b/.test(c))return reply('De nada!','feliz');
+  if(/\b(quem e voce|seu nome|como voce se chama|o que voce faz|o que voce sabe|ajuda|comandos)\b/.test(c))return reply('Eu sou o Pixo! Posso dizer as horas, a data, o clima, se vai chover, a previsão de amanhã e da semana, e marcar timers.','feliz');
+  if(/\b(bom dia|boa tarde|oi|ola|e ai|tudo bem|tudo bom|opa)\b/.test(c)){const h=new Date().getHours();return reply((h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+'! Tô aqui, pode pedir.','feliz')}
   return false;
 };
-// recebe as frases do reconhecimento; processa quando o iPhone marca como final ou quando a frase fica parada por 0,9 s
+// tenta a transcrição principal e as alternativas; direct = veio do "tocar e falar"
+function runCommand(text,alts,direct){
+  const cands=[text,...(alts||[])].map(norm).filter(Boolean);if(!cands.length)return false;
+  let named=false,nameOnly=true;
+  for(const c of cands){const after=splitWake(c),called=after!==null;if(called){named=true;markHuman()}const body=called?after:c;
+    if(body)nameOnly=false;else continue;
+    lastHeard=c;if((direct||called||now()<st.addrUntil)&&handleCmd(body)!==false)return true}
+  if(named&&nameOnly){tone(SND.ok);react('curioso',1.2,2400);caption('Oi! Pode falar.','Ouvi: '+cands[0]);st.addrUntil=now()+12000;return false}
+  if(direct||named){tone(SND.hum);react('curioso');caption('Não entendi esse pedido.','Ouvi: "'+cands[0]+'". Tente: que horas são, vai chover, timer de 5 minutos.');st.addrUntil=now()+12000;return true}
+  return false;
+}
+// escuta contínua: processa quando o iPhone marca a frase como final ou quando ela fica parada por 0,9 s
 const pend={},doneIdx={};
-function feedCmd(i,txt,final){if(doneIdx[i])return;if(final){delete pend[i];if(onCommandText(txt,true))doneIdx[i]=1}else{pend[i]={txt,t:now()};onCommandText(txt,false)}}
-setInterval(()=>{for(const i in pend){if(now()-pend[i].t>900){const x=pend[i].txt;delete pend[i];if(!doneIdx[i]&&onCommandText(x,true))doneIdx[i]=1}}},200);
+function feedCmd(i,txt,final,alts){if(doneIdx[i])return;if(final){delete pend[i];if(onCommandText(txt,true,alts))doneIdx[i]=1}else{pend[i]={txt,alts,t:now()};onCommandText(txt,false)}}
+setInterval(()=>{for(const i in pend){if(now()-pend[i].t>900){const x=pend[i];delete pend[i];if(!doneIdx[i]&&onCommandText(x.txt,true,x.alts))doneIdx[i]=1}}},200);
 const resetCmd=()=>{for(const k in pend)delete pend[k];for(const k in doneIdx)delete doneIdx[k]};
-function onCommandText(txt,final){
-  if(deaf())return;const s=txt.toLowerCase().replace(/[,.!?]/g,' ').replace(/\s+/g,' ').trim(),called=WAKE.test(s);
-  if(called){st.addrUntil=now()+12000;st.lastActive=now();markHuman();if(!st.awake)wake('nome')}
-  if(!final)return;
-  // aceita o comando se disse o nome, ou logo depois de chamar/tocar (janela de 12 s, renovada a cada resposta)
-  if(!called&&now()>st.addrUntil)return;
-  const rest=(called?s.split(WAKE).pop():s).trim();lastHeard=s;
-  if(called&&rest.length<3){tone(SND.ok);react('curioso',1.2,2400);caption('Oi! Pode falar.','Ouvi: '+s);return false}
-  if(handleCmd(rest)===false){if(called){tone(SND.hum);react('curioso');caption('Não entendi esse pedido.','Ouvi: '+s);return true}return false}
-  return true;
+function onCommandText(txt,final,alts){
+  if(deaf()||ptt.active)return false;const c=norm(txt),called=splitWake(c)!==null;
+  if(called){st.addrUntil=now()+12000;st.lastActive=now();if(!st.awake)wake('nome')}
+  if(!final)return false;
+  if(!called&&now()>st.addrUntil)return false;
+  return runCommand(txt,alts,false);
+}
+// ---- tocar e falar: sessão única de reconhecimento, iniciada dentro do toque, com o microfone só para ela (o jeito mais confiável no iPhone) ----
+const ptt={active:false,r:null};
+function startPTT(){
+  if(!SRC){caption('Este navegador não reconhece voz.','Abra pelo Safari do iPhone.');return}
+  if(st.selfTalk){try{speechSynthesis.cancel()}catch(e){}st.selfTalk=false;ttsEnd=now()}
+  stopWords();if(stream)stopMic(true);setSession('play-and-record');
+  const r=new SRC();ptt.active=true;ptt.r=r;r.lang='pt-BR';r.continuous=false;r.interimResults=true;r.maxAlternatives=3;
+  let best='',alts=[],done=false;
+  const finish=()=>{if(done)return;done=true;ptt.active=false;ptt.r=null;earDot(false);
+    if(best){heard.textContent='Ouvi: '+best;runCommand(best,alts,true)}else{caption('Não ouvi nada.','Toque na tela e fale logo em seguida.')}
+    setTimeout(restoreEars,700)};
+  r.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;best=t.trim();
+    const last=e.results[e.results.length-1];alts=[];for(let k=1;k<last.length;k++)alts.push(last[k].transcript);
+    caption(best||'…','Ouvindo');if(last.isFinal){try{r.stop()}catch(_){}finish()}};
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')caption('O iPhone bloqueou o reconhecimento de voz.','Ajustes › Apps › Safari: permita Microfone e Reconhecimento de Fala.');finish()};
+  r.onend=finish;
+  try{r.start();earDot(true);react('curioso',1,2600);caption('Pode falar…','Ouvindo')}catch(e){ptt.active=false;caption('Não consegui abrir o microfone.','Toque de novo.');setTimeout(restoreEars,500);return}
+  setTimeout(()=>{if(!done)try{r.stop()}catch(_){}},7000);
 }
 $('sleepNow').onclick=()=>{bar.classList.add('hide');sleep()};
 const viewBtn=$('viewBtn'),viewTxt=()=>{viewBtn.textContent='Tela principal: '+(VIEW==='bloqueio'?'relógio':'olhos');$('sleepNow').textContent=VIEW==='bloqueio'?'Mostrar relógio agora':'Mostrar relógio'};viewTxt();
@@ -614,11 +740,12 @@ function showBar(){bar.classList.remove('hide');clearTimeout(hideTimer);hideTime
 $('hideBtn').onclick=()=>bar.classList.add('hide');
 cv.addEventListener('click',()=>{
   if(!audioUnlocked)unlockAudio();
-  if(!st.awake){wake('toque');st.addrUntil=now()+12000;return}
+  if(!bar.classList.contains('hide')){bar.classList.add('hide');return}
   st.lastActive=now();
-  if(micNeedsTap){goListen();return}
-  if(srNeedsTap&&stream&&words){srNeedsTap=false;startWords()}
-  bar.classList.contains('hide')?showBar():bar.classList.add('hide');
+  if(!st.listenOn){caption('Toque no menu ••• e depois em "Escutar".');return}
+  if(ptt.active){try{ptt.r.stop()}catch(e){}return}
+  if(!st.awake)wake('toque');
+  startPTT();
 });
 requestAnimationFrame(loop);
 }
