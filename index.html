@@ -47,7 +47,7 @@ label,.lbl{font-size:13px;color:#9fc4e0}
   <button class="main" id="go">Começar a escutar</button>
   <button id="demoStart">Ver demonstração sem microfone</button>
   <p id="startMsg"></p>
-  <p style="font-size:12px;color:#5f86a5">Versão 19</p>
+  <p style="font-size:12px;color:#5f86a5">Versão 20</p>
 </div></div>
 <div id="bar" class="hide">
   <div class="row" id="moods"></div>
@@ -60,7 +60,7 @@ label,.lbl{font-size:13px;color:#9fc4e0}
   <div id="who">Nenhuma voz gravada: os olhos tratam toda fala como alguém conversando com eles.</div>
   <div class="row"><label for="sens">Sensibilidade</label><input id="sens" type="range" min="1" max="10" value="8"><div id="lvl"><i></i></div></div>
   <div id="heard"></div>
-  <div id="note">Versão 19. Toque nos olhos para mostrar ou esconder os controles.</div>
+  <div id="note">Versão 20. Toque nos olhos para mostrar ou esconder os controles.</div>
 </div>
 
 <script>
@@ -418,7 +418,7 @@ const stopWords=()=>{if(rec){const r=rec;rec=null;r.onend=null;try{r.stop()}catc
 wordsBtn.onclick=()=>{words=!words;wordsBtn.setAttribute('aria-pressed',words);store.set('words',words?'1':'0');if(!words)stopWords();else startWords()};
 const stopMic=keep=>{clearTimeout(tickT);if(stream)stream.getTracks().forEach(x=>x.stop());stream=null;ac&&ac.close().catch(()=>{});ac=null;stopWords();setMode('idle');st.level=0;if(!keep)$('listen').setAttribute('aria-pressed','false')};
 const goListen=async()=>{
-  try{await startMic();micNeedsTap=false;keepAwake();unlockAudio();st.lastActive=now();if(VIEW==='olhos'){st.awake=true;tone(SND.wake)}else{st.awake=false;tone(SND.ok)}$('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 19. Escutando. Toque nos olhos para mostrar ou esconder os controles.';return true}
+  try{await startMic();micNeedsTap=false;keepAwake();unlockAudio();st.lastActive=now();if(VIEW==='olhos'){st.awake=true;tone(SND.wake)}else{st.awake=false;tone(SND.ok)}$('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 20. Escutando. Toque nos olhos para mostrar ou esconder os controles.';return true}
   catch(e){stopMic();return false}
 };
 const NOMIC='O microfone não foi liberado. Abra esta página pelo endereço dela no Safari e permita o microfone.';
@@ -509,13 +509,34 @@ const pickVoice=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^pt/i.t
   const sel=$('voiceSel');sel.innerHTML='';for(const v of vs){const o=document.createElement('option');o.value=v.name;o.textContent=v.name+(/premium|enhanced|aprimorad|melhorad/i.test(v.name)?' ★':'');if(v===voice)o.selected=true;sel.appendChild(o)}
   $('voiceTip').textContent=vs.some(v=>/premium|enhanced|aprimorad|melhorad/i.test(v.name))?'Usando a voz mais natural instalada.':'Para uma voz mais natural, baixe no iPhone: Ajustes › Acessibilidade › Conteúdo Falado › Vozes › Português (Brasil) › Luciana ou Felipe (Aprimorada ou Premium). Depois recarregue a página.'}catch(e){}};
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-const unlockAudio=()=>{tone([[20,.02,.0002]]);try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}};
-const say=(text,after)=>{
-  st.lastActive=now();if(!('speechSynthesis' in window)){after&&after();return}
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';if(voice)u.voice=voice;u.rate=1.0;u.pitch=1.06;
-    let fin=false;const done=()=>{if(fin)return;fin=true;st.selfTalk=false;ttsEnd=now();st.mode='idle';st.nextGaze=0;st.lastActive=now();after&&after()};
-    let began=false;u.onstart=()=>{began=true};u.onboundary=()=>{st.ttsPulse=1;began=true};u.onend=done;u.onerror=done;setTimeout(()=>{if(!began)done()},2500);st.selfTalk=true;st.mode='falando';st.nextGaze=0;speechSynthesis.speak(u);setTimeout(done,text.length*110+5000)}
-  catch(e){st.selfTalk=false;after&&after()}
+const unlockAudio=()=>{try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}tone([[20,.02,.0002]]);try{const u=new SpeechSynthesisUtterance('.');u.volume=.01;u.lang='pt-BR';speechSynthesis.speak(u)}catch(e){}};
+// No iPhone, o reconhecimento de voz ligado "segura" o áudio e a fala sai muda.
+// Por isso o Pixo pausa a escuta enquanto fala. Se mesmo assim a voz não sair, passa a desligar o microfone por completo durante a fala.
+let fullStop=store.get('fullStop')==='1';
+const pauseEars=async()=>{stopWords();if(stream)stream.getAudioTracks().forEach(t=>t.enabled=false);if(fullStop&&stream){stopMic(true);await new Promise(r=>setTimeout(r,250))}};
+const resumeEars=async()=>{if(fullStop&&!stream&&$('listen').getAttribute('aria-pressed')==='true'){try{await startMic()}catch(e){micNeedsTap=true}}
+  if(stream){stream.getAudioTracks().forEach(t=>t.enabled=true);if(words)setTimeout(startWords,400)}};
+const speakOnce=(text,cb)=>{
+  const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';if(voice)u.voice=voice;u.rate=1.0;u.pitch=1.06;u.volume=1;
+  let fin=false,began=false;const end=ok=>{if(fin)return;fin=true;cb(ok)};
+  u.onstart=()=>{began=true};u.onboundary=()=>{st.ttsPulse=1;began=true};u.onend=()=>end(began);u.onerror=()=>end(false);
+  setTimeout(()=>{if(!began)end(false)},2500);setTimeout(()=>end(began),text.length*110+5000);
+  try{speechSynthesis.cancel();speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){end(false)}
+};
+const say=async(text,after)=>{
+  st.lastActive=now();
+  const finish=()=>{st.selfTalk=false;ttsEnd=now();st.mode='idle';st.nextGaze=0;st.lastActive=now();resumeEars();after&&after()};
+  if(!('speechSynthesis' in window)){after&&after();return}
+  st.selfTalk=true;st.mode='falando';st.nextGaze=0;
+  await pauseEars();
+  speakOnce(text,async ok=>{
+    if(ok){if(fullStop)store.set('fullStop','1');return finish()}
+    if(!fullStop){ // segunda tentativa: desliga o microfone por completo e fala de novo
+      fullStop=true;if(stream){stopMic(true);await new Promise(r=>setTimeout(r,300))}
+      return speakOnce(text,ok2=>{if(ok2)store.set('fullStop','1');else{fullStop=false;caption(text,'A voz do iPhone não respondeu. Confira o volume e a chave de silencioso.')}finish()});
+    }
+    caption(text,'A voz do iPhone não respondeu. Confira o volume e a chave de silencioso.');finish();
+  });
 };
 // acordar e dormir
 function wake(why){st.lastActive=now();if(st.awake)return;st.awake=true;tone(SND.wake);blink(now()+450,true);react(why==='nome'?'curioso':'feliz',1.2,2000)}
