@@ -38,23 +38,25 @@ label,.lbl{font-size:13px;color:#9fc4e0}
 <canvas id="face" aria-label="Olhos do robô"></canvas>
 <div id="start"><div class="card">
   <h1>Pixo</h1>
-  <p>Deixe este iPhone perto do celular em que você conversa com a IA por voz. O Pixo escuta, pensa e, quando a IA fala, parece falar ele mesmo. Quando ninguém fala, ele dorme e vira um relógio com clima. Para chamar: "Pixo, que horas são?"</p>
+  <p>Deixe este iPhone perto do celular em que você conversa com a IA por voz. A tela principal é o relógio com clima. O Pixo só aparece quando chamado: diga "Pixo" ou toque na tela. Depois de uns segundos sem conversa, ele volta para o relógio.</p>
   <p class="warn" id="warn" hidden>Você abriu pelo atalho da Tela de Início. Aqui o iPhone não libera o reconhecimento de palavras: para cores e reações a palavras, abra pelo Safari.</p>
   <button class="main" id="go">Começar a escutar</button>
   <button id="demoStart">Ver demonstração sem microfone</button>
   <p id="startMsg"></p>
-  <p style="font-size:12px;color:#5f86a5">Versão 17</p>
+  <p style="font-size:12px;color:#5f86a5">Versão 18</p>
 </div></div>
 <div id="bar" class="hide">
   <div class="row" id="moods"></div>
   <div class="row"><button id="listen" aria-pressed="false">Escutar</button><button id="words" aria-pressed="true">Entender palavras</button><button id="auto" aria-pressed="true">Humor automático</button><button id="demo" aria-pressed="false">Demonstração</button><button id="hideBtn">Esconder</button></div>
-  <div class="row"><button id="sleepNow">Dormir agora</button><button id="wakeVoice" aria-pressed="true">Acordar com voz</button><button id="testCmd">Testar: que horas são</button></div>
+  <div class="row"><button id="viewBtn">Tela principal: relógio</button><button id="sleepNow">Mostrar relógio agora</button><button id="wakeVoice" aria-pressed="false">Acordar com qualquer voz</button></div>
+  <div class="row"><label for="voiceSel">Voz</label><select id="voiceSel" style="flex:1 1 160px;min-height:40px;font:inherit;font-size:14px;border-radius:12px;background:#081a2c;color:#cfe9ff;border:1px solid #1d4a70;padding:0 8px"></select><button id="testCmd">Ouvir</button></div>
+  <div id="voiceTip" style="font-size:12.5px;color:#7fa6c4"></div>
   <div class="row"><span class="lbl">Quem fala (opcional):</span><button id="calIA">Gravar voz da IA</button><button id="calEu">Gravar minha voz</button><button id="calClear">Apagar gravações</button><button id="relearn">Reaprender</button></div>
   <div id="det" style="font-size:12.5px;color:#a9d8ff"></div>
   <div id="who">Nenhuma voz gravada: os olhos tratam toda fala como alguém conversando com eles.</div>
   <div class="row"><label for="sens">Sensibilidade</label><input id="sens" type="range" min="1" max="10" value="8"><div id="lvl"><i></i></div></div>
   <div id="heard"></div>
-  <div id="note">Versão 17. Toque nos olhos para mostrar ou esconder os controles.</div>
+  <div id="note">Versão 18. Toque nos olhos para mostrar ou esconder os controles.</div>
 </div>
 
 <script>
@@ -412,7 +414,7 @@ const stopWords=()=>{if(rec){const r=rec;rec=null;r.onend=null;try{r.stop()}catc
 wordsBtn.onclick=()=>{words=!words;wordsBtn.setAttribute('aria-pressed',words);store.set('words',words?'1':'0');if(!words)stopWords();else startWords()};
 const stopMic=keep=>{clearTimeout(tickT);if(stream)stream.getTracks().forEach(x=>x.stop());stream=null;ac&&ac.close().catch(()=>{});ac=null;stopWords();setMode('idle');st.level=0;if(!keep)$('listen').setAttribute('aria-pressed','false')};
 const goListen=async()=>{
-  try{await startMic();micNeedsTap=false;keepAwake();unlockAudio();st.awake=true;st.lastActive=now();tone(SND.wake);$('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 17. Escutando. Toque nos olhos para mostrar ou esconder os controles.';return true}
+  try{await startMic();micNeedsTap=false;keepAwake();unlockAudio();st.lastActive=now();if(VIEW==='olhos'){st.awake=true;tone(SND.wake)}else{st.awake=false;tone(SND.ok)}$('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 18. Escutando. Toque nos olhos para mostrar ou esconder os controles.';return true}
   catch(e){stopMic();return false}
 };
 const NOMIC='O microfone não foi liberado. Abra esta página pelo endereço dela no Safari e permita o microfone.';
@@ -421,8 +423,11 @@ $('listen').onclick=async()=>{if(stream)stopMic();else if(!(await goListen())){n
 if(navigator.standalone)$('warn').hidden=false;
 
 // ---------- Pixo: modo descanso, clima, sons, voz e comandos ----------
-const CITY='Belo Horizonte',LAT=-19.92,LON=-43.94,SLEEP_MS=120000;
-Object.assign(st,{awake:true,wakeK:1,lastActive:now(),wakeOnVoice:store.get('wakeVoice')!=='0',speechAt:0,addrUntil:0,selfTalk:false,ttsPulse:0,timer:null});
+const CITY='Belo Horizonte',LAT=-19.92,LON=-43.94;
+// no modo relógio, o Pixo volta a dormir 25 s depois da última fala; no modo olhos, só dorme quando pedirem
+const sleepMs=()=>VIEW==='bloqueio'?25000:Infinity;
+let VIEW=store.get('view')==='olhos'?'olhos':'bloqueio';
+Object.assign(st,{awake:VIEW==='olhos',wakeK:VIEW==='olhos'?1:0,lastActive:now(),wakeOnVoice:store.get('wakeVoice')==='1',speechAt:0,addrUntil:0,selfTalk:false,ttsPulse:0,timer:null});
 let ttsEnd=0,timerRinging=false;
 function deaf(){return st.selfTalk||now()-ttsEnd<800}
 const fakeH=(()=>{const m=location.hash.match(/h=([\d.]+)/);return m?+m[1]:null})();
@@ -449,7 +454,7 @@ const drawLand=h=>{
   const d=Math.min(1.25,window.devicePixelRatio||1),key=W+'x'+H+':'+Math.round(h*30);if(key===landKey)return;landKey=key;
   land.width=W*d;land.height=H*d;const c=lctx;c.setTransform(d,0,0,d,0,0);
   const p=palette(h),g=c.createLinearGradient(0,0,0,H*.75);g.addColorStop(0,rgb(p.top));g.addColorStop(1,rgb(p.bot));c.fillStyle=g;c.fillRect(0,0,W,H);
-  const s=sunPos(h),sx=s.x*W,sy=s.y*H,R=Math.min(W,H)*(s.sun?.055:.04);
+  const s=sunPos(h);if(H>W)s.y=.38+(s.y-.12)/.48*.17;const sx=s.x*W,sy=s.y*H,R=Math.min(W,H)*(s.sun?.055:.04);
   const sc=s.sun?(h<8||h>16.5?[255,196,140]:[255,243,210]):[226,234,255];
   const gl=c.createRadialGradient(sx,sy,R*.4,sx,sy,R*5);gl.addColorStop(0,`rgba(${sc},.42)`);gl.addColorStop(1,`rgba(${sc},0)`);c.fillStyle=gl;c.fillRect(sx-R*5,sy-R*5,R*10,R*10);
   c.fillStyle=rgb(sc);c.beginPath();c.arc(sx,sy,R,0,7);c.fill();
@@ -466,7 +471,7 @@ function drawAmbient(t){
   if(p.stars>.02){ctx.fillStyle='#fff';for(const s of STARS){ctx.globalAlpha=p.stars*(.3+.5*(.5+.5*Math.sin(t/1000*s.s+s.p)));ctx.fillRect(s.x*W,s.y*H,s.r,s.r)}ctx.globalAlpha=1}
   const code=wx&&wx.cur?wx.cur.weather_code:-1,cover=wx&&wx.cur?wx.cur.cloud_cover:0;
   if(cover>25){const n=Math.min(6,Math.round(cover/16)),day=h>6&&h<19;ctx.fillStyle=rgb(mixc(p.bot,[255,255,255],day?.5:.12));
-    for(let i=0;i<n;i++){const cl=CLOUDS[i],x=(((cl.x+t/1000*cl.s*.004)%1.3)-.15)*W,y=cl.y*H,w=cl.w*W;ctx.globalAlpha=.3+.3*(cover/100);
+    for(let i=0;i<n;i++){const cl=CLOUDS[i],x=(((cl.x+t/1000*cl.s*.004)%1.3)-.15)*W,y=(H>W?.34+cl.y*.45:cl.y)*H,w=cl.w*W;ctx.globalAlpha=.3+.3*(cover/100);
       ctx.beginPath();ctx.ellipse(x,y,w*.5,w*.11,0,0,7);ctx.ellipse(x-w*.18,y+w*.03,w*.28,w*.09,0,0,7);ctx.ellipse(x+w*.2,y-w*.035,w*.24,w*.1,0,0,7);ctx.fill()}ctx.globalAlpha=1}
   if(code>=0&&rainy(code)){ctx.strokeStyle='rgba(220,235,255,.22)';ctx.lineWidth=1;ctx.beginPath();for(let i=0;i<70;i++){const x=(i*97.3+t*.02*(1+i%3))%W,y=((i*53.1+t*.45*(1+(i%5)*.15))%(H+40))-20;ctx.moveTo(x,y);ctx.lineTo(x-3,y+14)}ctx.stroke()}
   // textos (deslocam alguns pixels a cada minuto para não marcar a tela)
@@ -494,12 +499,16 @@ const tone=seq=>{try{sfx=sfx||new (window.AudioContext||window.webkitAudioContex
 const SND={wake:[[660,.16],[988,.28]],ok:[[880,.12,.12]],hum:[[520,.14],[640,.22]],sleep:[[740,.2],[494,.34]],alarm:[[880,.2],[880,.2],[1175,.38]]};
 // voz do Pixo
 let voice=null;
-const pickVoice=()=>{try{const vs=speechSynthesis.getVoices();voice=vs.find(v=>/pt-BR/i.test(v.lang)&&/Luciana|Felipe/i.test(v.name))||vs.find(v=>/pt-BR/i.test(v.lang))||vs.find(v=>/^pt/i.test(v.lang))||null}catch(e){}};
+const vScore=v=>(/pt-BR/i.test(v.lang)?10:/^pt/i.test(v.lang)?5:0)+(/premium|enhanced|aprimorad|melhorad|neural|natural|siri/i.test(v.name)?8:0)+(/Luciana|Felipe|Fernanda|Francisca|Thiago/i.test(v.name)?2:0)+(/eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|bad|bells|bubbles|jester|organ|trinoids|whisper|zarvox|superstar|wobble|boing|albert|cellos/i.test(v.name)?-20:0);
+const pickVoice=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^pt/i.test(v.lang)).sort((a,b)=>vScore(b)-vScore(a));if(!vs.length)return;
+  const saved=store.get('voz');voice=vs.find(v=>v.name===saved)||vs[0];
+  const sel=$('voiceSel');sel.innerHTML='';for(const v of vs){const o=document.createElement('option');o.value=v.name;o.textContent=v.name+(/premium|enhanced|aprimorad|melhorad/i.test(v.name)?' ★':'');if(v===voice)o.selected=true;sel.appendChild(o)}
+  $('voiceTip').textContent=vs.some(v=>/premium|enhanced|aprimorad|melhorad/i.test(v.name))?'Usando a voz mais natural instalada.':'Para uma voz mais natural, baixe no iPhone: Ajustes › Acessibilidade › Conteúdo Falado › Vozes › Português (Brasil) › Luciana ou Felipe (Aprimorada ou Premium). Depois recarregue a página.'}catch(e){}};
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 const unlockAudio=()=>{tone([[20,.02,.0002]]);try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}};
 const say=(text,after)=>{
   st.lastActive=now();if(!('speechSynthesis' in window)){after&&after();return}
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';if(voice)u.voice=voice;u.rate=1.03;u.pitch=1.15;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';if(voice)u.voice=voice;u.rate=1.0;u.pitch=1.06;
     let fin=false;const done=()=>{if(fin)return;fin=true;st.selfTalk=false;ttsEnd=now();st.mode='idle';st.nextGaze=0;st.lastActive=now();after&&after()};
     u.onboundary=()=>{st.ttsPulse=1};u.onend=done;u.onerror=done;st.selfTalk=true;st.mode='falando';st.nextGaze=0;speechSynthesis.speak(u);setTimeout(done,text.length*110+5000)}
   catch(e){st.selfTalk=false;after&&after()}
@@ -509,7 +518,7 @@ function wake(why){st.lastActive=now();if(st.awake)return;st.awake=true;tone(SND
 function sleep(){if(!st.awake)return;st.awake=false;tone(SND.sleep);st.mode='idle'}
 const ringTimer=()=>{timerRinging=true;wake('timer');react('surpreso');let n=0;const r=()=>{tone(SND.alarm);if(++n<3)setTimeout(r,900);else{say('O tempo acabou!',()=>{timerRinging=false})}};r()};
 setInterval(()=>{if(st.timer&&Date.now()>=st.timer.end){st.timer=null;ringTimer()}
-  if(st.awake&&!st.selfTalk&&!timerRinging&&!demoT.length&&now()-st.lastActive>SLEEP_MS)sleep()},1000);
+  if(st.awake&&!st.selfTalk&&!timerRinging&&!demoT.length&&bar.classList.contains('hide')&&now()-st.lastActive>sleepMs())sleep()},1000);
 // comandos
 const NUM={um:1,uma:1,dois:2,duas:2,'três':3,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,quinze:15,vinte:20,trinta:30,quarenta:40,meia:.5};
 const WAKE=/\b(pixo|picho|pixu|pichu|pixô|pichô)\b/;
@@ -530,6 +539,7 @@ const handleCmd=s=>{
   if(/(chov|chuva)/.test(s)){const p=wx.d.precipitation_probability_max[0]??0;return reply(p>=60?`Sim, a chance de chuva hoje é de ${p} por cento. Leva guarda-chuva!`:p>=30?`Talvez. A chance de chuva hoje é de ${p} por cento.`:`Acho que não, a chance é de só ${p} por cento.`,p>=60?'pensativo':'feliz')}
   if(/(temperatura|graus|calor|frio|quente)/.test(s))return reply(`Agora faz ${Math.round(wx.cur.temperature_2m)} graus, com sensação de ${Math.round(wx.cur.apparent_temperature)}. Máxima de ${Math.round(wx.d.temperature_2m_max[0])} e mínima de ${Math.round(wx.d.temperature_2m_min[0])}.`);
   if(/(tempo|clima|previs)/.test(s))return reply(`Agora em ${CITY} faz ${Math.round(wx.cur.temperature_2m)} graus, com ${WXT(wx.cur.weather_code)}. `+prevDia(0));
+  if(/(rel[oó]gio|tela de descanso|bloqueio|some|pode sair)/.test(s)){tone(SND.ok);return sleep()}
   if(/(dormir|descansar|boa noite|pode ir|tchau)/.test(s)){tone(SND.ok);return say(/boa noite/.test(s)?'Boa noite! Dorme bem.':'Tá bom, vou descansar.',()=>sleep())}
   if(/(bom dia|boa tarde|\boi\b|ol[aá]|tudo bem|e a[ií])/.test(s)){const h=new Date().getHours();return reply((h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+'! Tô aqui.','feliz')}
   return false;
@@ -544,6 +554,9 @@ function onCommandText(txt,final){
   st.addrUntil=0;
 }
 $('sleepNow').onclick=()=>{bar.classList.add('hide');sleep()};
+const viewBtn=$('viewBtn'),viewTxt=()=>{viewBtn.textContent='Tela principal: '+(VIEW==='bloqueio'?'relógio':'olhos');$('sleepNow').textContent=VIEW==='bloqueio'?'Mostrar relógio agora':'Mostrar relógio'};viewTxt();
+viewBtn.onclick=()=>{VIEW=VIEW==='bloqueio'?'olhos':'bloqueio';store.set('view',VIEW);viewTxt();bar.classList.add('hide');if(VIEW==='bloqueio')sleep();else wake('toque')};
+$('voiceSel').onchange=e=>{store.set('voz',e.target.value);pickVoice();say('Oi, eu sou o Pixo.')};
 const wvBtn=$('wakeVoice');wvBtn.setAttribute('aria-pressed',st.wakeOnVoice);
 wvBtn.onclick=()=>{st.wakeOnVoice=!st.wakeOnVoice;wvBtn.setAttribute('aria-pressed',st.wakeOnVoice);store.set('wakeVoice',st.wakeOnVoice?'1':'0')};
 $('testCmd').onclick=()=>{unlockAudio();bar.classList.add('hide');handleCmd('que horas são')};
