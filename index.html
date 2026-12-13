@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#000000">
-<title>Olhos do Claude</title>
+<title>Pixo</title>
 <style>
 /* VOICE everyday, calm desk object
    IDEA a quiet desk robot's emissive eyes that listens, thinks and speaks
@@ -37,23 +37,24 @@ label,.lbl{font-size:13px;color:#9fc4e0}
 </head><body>
 <canvas id="face" aria-label="Olhos do robô"></canvas>
 <div id="start"><div class="card">
-  <h1>Olhos do Claude</h1>
-  <p>Deixe este iPhone perto do celular em que você conversa com a IA por voz. Os olhos escutam, pensam e, quando a IA fala, parecem falar eles mesmos.</p>
+  <h1>Pixo</h1>
+  <p>Deixe este iPhone perto do celular em que você conversa com a IA por voz. O Pixo escuta, pensa e, quando a IA fala, parece falar ele mesmo. Quando ninguém fala, ele dorme e vira um relógio com clima. Para chamar: "Pixo, que horas são?"</p>
   <p class="warn" id="warn" hidden>Você abriu pelo atalho da Tela de Início. Aqui o iPhone não libera o reconhecimento de palavras: para cores e reações a palavras, abra pelo Safari.</p>
   <button class="main" id="go">Começar a escutar</button>
   <button id="demoStart">Ver demonstração sem microfone</button>
   <p id="startMsg"></p>
-  <p style="font-size:12px;color:#5f86a5">Versão 15</p>
+  <p style="font-size:12px;color:#5f86a5">Versão 17</p>
 </div></div>
 <div id="bar" class="hide">
   <div class="row" id="moods"></div>
   <div class="row"><button id="listen" aria-pressed="false">Escutar</button><button id="words" aria-pressed="true">Entender palavras</button><button id="auto" aria-pressed="true">Humor automático</button><button id="demo" aria-pressed="false">Demonstração</button><button id="hideBtn">Esconder</button></div>
-  <div class="row"><span class="lbl">Reconhecer quem fala:</span><button id="calIA">Gravar voz da IA</button><button id="calEu">Gravar minha voz</button><button id="calClear">Apagar</button></div>
+  <div class="row"><button id="sleepNow">Dormir agora</button><button id="wakeVoice" aria-pressed="true">Acordar com voz</button><button id="testCmd">Testar: que horas são</button></div>
+  <div class="row"><span class="lbl">Quem fala (opcional):</span><button id="calIA">Gravar voz da IA</button><button id="calEu">Gravar minha voz</button><button id="calClear">Apagar gravações</button><button id="relearn">Reaprender</button></div>
   <div id="det" style="font-size:12.5px;color:#a9d8ff"></div>
   <div id="who">Nenhuma voz gravada: os olhos tratam toda fala como alguém conversando com eles.</div>
   <div class="row"><label for="sens">Sensibilidade</label><input id="sens" type="range" min="1" max="10" value="8"><div id="lvl"><i></i></div></div>
   <div id="heard"></div>
-  <div id="note">Versão 15. Toque nos olhos para mostrar ou esconder os controles.</div>
+  <div id="note">Versão 17. Toque nos olhos para mostrar ou esconder os controles.</div>
 </div>
 
 <script>
@@ -154,7 +155,7 @@ const pickGaze=t=>{
   st.gaze=g;st.nextGaze=t+hold;
 };
 
-const mouth=new Float32Array(11),peaks=new Float32Array(11);
+const mT=new Float32Array(17),mP=new Float32Array(17),mV=new Float32Array(17);
 let last=0;
 const frame=t=>{
   const dt=Math.min(.05,(t-(last||t))/1000);last=t;
@@ -183,12 +184,19 @@ const frame=t=>{
   const g=st.ovGaze?st.ovGaze.g:st.gaze;T.gx=g[0];T.gy=g[1];
   T.halo=st.mode!=='idle'?.75+.25*st.level:.6;
   for(let s=0;s<2;s++)for(const k in T)spring(k,T[k],dt/2);
+  if(st.selfTalk){st.mode='falando';st.ttsPulse*=.88;st.level=clamp(.38+.22*Math.sin(t/83)*Math.sin(t/131)+.3*st.ttsPulse,0,1);for(let k=0;k<6;k++)st.bands[k]=clamp(.5+.4*Math.sin(t/(80+k*19)+k*1.7)+.2*st.ttsPulse-k*.05,0,1)}
+  if(st.mode!=='idle')st.lastActive=t;
+  if(!st.awake&&st.wakeOnVoice&&st.mode!=='idle'&&!st.selfTalk&&t-st.speechAt>600)wake('voz');
   st.speakW+=((st.mode==='falando'?1:0)-st.speakW)*.12;
   st.talk+=((st.mode==='falando'?st.level:0)-st.talk)*.45;
   // vida contínua
   const breath=Math.sin(t/4600*6.283),lidMicro=.025*Math.sin(t/6100*6.283)+.012*Math.sin(t/2700*6.283+1);
   const b=blinkCurve(t),col=`rgb(${P.r|0},${P.g|0},${P.b|0})`;
-  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  st.wakeK+=((st.awake?1:0)-st.wakeK)*(st.awake?.09:.04);if(Math.abs(st.wakeK-(st.awake?1:0))<.004)st.wakeK=st.awake?1:0;
+  const wk=st.wakeK;
+  if(wk<1){drawAmbient(t);if(wk>0){ctx.globalAlpha=smooth(0,.5,wk);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}if(wk<=.5)return}
+  else{ctx.fillStyle='#000';ctx.fillRect(0,0,W,H)}
+  const lidForce=1-smooth(.5,1,wk);
   const M=Math.min(W,H)*.09;
   const sq=st.talk*st.speakW;
   const ew=Math.min(W*.24,H*.34)*P.scale*(1+.012*breath)*(1-.012*sq),eh=ew*1.3*(1+.04*sq),gap=ew*.48;
@@ -198,36 +206,31 @@ const frame=t=>{
     const persp=1+side*clamp(P.gx,-1,1)*.035;
     // pálpebra acompanha o olhar: olhando para cima ela sobe, para baixo ela desce
     let lid=clamp(P.lid+lidMicro+P.gy*.07,0,1);if(side<0)lid=Math.max(0,lid-P.asym);
-    lid=lid+(1-lid)*b;
+    lid=lid+(1-lid)*Math.max(b,lidForce);
     drawEye(side*(gap/2+ew/2),0,ew*persp,eh*persp,lid,side,col);
   }
-  // boca-espectro: barras espelhadas a partir do centro, desenhadas sobre uma curva que sorri ou franze com o humor
+  // boca de barras harmônica: espectro real + duas ondas lentas, janela de cosseno, suavização entre vizinhas e molas por barra
   if(st.speakW>.02){
-    const half=5,bw=ew*.075,sp=bw*1.7,y0=eh*.5+ew*.42,maxH=ew*.5;
-    const curve=ew*(.05+P.smile*.34-Math.max(0,-P.ang)*.3);
+    const NB=17,half=8,bw=ew*.046,sp=bw*1.95,y0=eh*.5+ew*.42,maxH=ew*.46;
+    const curve=ew*(.05+P.smile*.34-Math.max(0,-P.ang)*.3),en=Math.min(1,st.talk*1.8)*st.speakW;
+    for(let j=-half;j<=half;j++){const i=j+half,u=j/half,win=.5*(1+Math.cos(Math.PI*u)),bi=Math.abs(u)*5,b0=Math.floor(bi),fr=bi-b0;
+      const band=(st.bands[b0]||0)*(1-fr)+(st.bands[Math.min(5,b0+1)]||0)*fr,harm=.55+.25*Math.sin(t*.006+u*2.2)+.2*Math.sin(t*.0093-u*3.1);
+      mT[i]=en*win*(.4*harm+.6*band)}
+    const dtm=Math.min(.05,dt),kk=260,cc=2*Math.sqrt(kk)*.9;
+    for(let i=0;i<NB;i++){const tg=(mT[Math.max(0,i-1)]+2*mT[i]+mT[Math.min(NB-1,i+1)])/4;mV[i]+=(kk*(tg-mP[i])-cc*mV[i])*dtm;mP[i]+=mV[i]*dtm}
     ctx.fillStyle=col;
-    for(let j=-half;j<=half;j++){
-      const i=j+half,band=st.bands[Math.abs(j)]||0;
-      // barra sobe rápido e desce devagar; marcador de pico cai lentamente (equalizador clássico)
-      const tgt=Math.min(1,st.talk*1.7)*st.speakW*(.3+.7*band)*(1-Math.abs(j)/(half+2.5));
-      mouth[i]+=(tgt-mouth[i])*(tgt>mouth[i]?.55:.18);
-      peaks[i]=Math.max(peaks[i]-.012,mouth[i]);
-      const x=j*sp,yc=y0+curve*(1-(j/half)**2),h=bw+maxH*mouth[i],ph=maxH*peaks[i];
-      ctx.globalAlpha=st.speakW;
-      ctx.beginPath();ctx.roundRect?ctx.roundRect(x-bw/2,yc-h/2,bw,h,bw/2):ctx.rect(x-bw/2,yc-h/2,bw,h);ctx.fill();
-      if(peaks[i]>mouth[i]+.03){ctx.globalAlpha=st.speakW*.55;const ch=bw*.42;
-        ctx.beginPath();ctx.roundRect?ctx.roundRect(x-bw/2,yc-(bw+ph)/2-ch*1.6,bw,ch,ch/2):ctx.rect(x-bw/2,yc-(bw+ph)/2-ch*1.6,bw,ch);
-        ctx.roundRect?ctx.roundRect(x-bw/2,yc+(bw+ph)/2+ch*.6,bw,ch,ch/2):ctx.rect(x-bw/2,yc+(bw+ph)/2+ch*.6,bw,ch);ctx.fill()}
-    }
+    for(let j=-half;j<=half;j++){const i=j+half,v=clamp(mP[i],0,1),x=j*sp,yc=y0+curve*(1-(j/half)**2),h=bw+maxH*v;
+      ctx.globalAlpha=st.speakW*(.45+.55*Math.min(1,v*2.2));ctx.beginPath();ctx.roundRect?ctx.roundRect(x-bw/2,yc-h/2,bw,h,bw/2):ctx.rect(x-bw/2,yc-h/2,bw,h);ctx.fill()}
     ctx.globalAlpha=1;
   }
   ctx.restore();
+  if(st.timer){ctx.fillStyle='rgba(255,255,255,.75)';ctx.font=`300 ${Math.max(14,ew*.13)}px -apple-system,system-ui,sans-serif`;ctx.textAlign='center';ctx.fillText('Timer '+fmtT(st.timer.end-Date.now()),W/2,Math.max(30,H*.08))}
 };
-let lastDraw=0;const loop=t=>{requestAnimationFrame(loop);if(document.hidden||t-lastDraw<31)return;lastDraw=t;frame(t)};
+let lastDraw=0;const loop=t=>{requestAnimationFrame(loop);if(document.hidden)return;const iv=(!st.awake&&st.wakeK===0)?100:31;if(t-lastDraw<iv)return;lastDraw=t;frame(t)};
 
 // ---------- eventos da conversa ----------
-const setMode=m=>{if(st.mode===m)return;st.mode=m;st.nextGaze=0};
-const onSpeechStart=()=>{setMode('ouvindo');if(Math.random()<.3)blink(now()+120)};
+const setMode=m=>{if(st.selfTalk&&m!=='falando')return;if(st.mode===m)return;st.mode=m;st.nextGaze=0};
+const onSpeechStart=()=>{if(deaf())return;st.speechAt=now();st.lastActive=now();setMode('ouvindo');if(Math.random()<.3)blink(now()+120)};
 const onEmphasis=()=>{if(st.mode==='falando'){V.gy-=6;if(Math.random()<.3)V.lid-=1}else if(Math.random()<.5)V.lid-=1.1;else V.gy-=6};
 const onSpeechEnd=(who,isQ)=>{
   const t=now();
@@ -247,12 +250,11 @@ const WORDS=[
   ['feliz',/(legal|[oó]tim|obrigad|bacana|show|gostei|beleza)/]
 ];
 const lastHit={};
-const onWords=txt=>{const s=txt.toLowerCase();for(const [m,re] of WORDS)if(re.test(s)){if(now()-(lastHit[m]||0)>2500){lastHit[m]=now();react(m)}return}};
+const onWords=txt=>{if(deaf())return;const s=txt.toLowerCase();for(const [m,re] of WORDS)if(re.test(s)){if(now()-(lastHit[m]||0)>2500){lastHit[m]=now();react(m)}return}};
 
 // ---------- reconhecer quem fala: perfis de voz ----------
 let prof={};try{prof=JSON.parse(store.get('perfis2')||'{}')||{}}catch(e){prof={}}
-const showWho=()=>{const a=!!prof.ia,b=!!prof.eu;whoEl.textContent=a&&b?'Vozes gravadas: os olhos "falam" quando a voz é da IA e escutam quando é a sua.':a?'Voz da IA gravada. Gravar a sua também deixa a separação mais precisa.':b?'Sua voz gravada. Grave também a voz da IA para os olhos "falarem" com ela.':'Nenhuma voz gravada: os olhos tratam toda fala como alguém conversando com eles.'};
-showWho();
+const showWho=()=>{whoEl.textContent=(prof.ia&&prof.eu)?'Usando as vozes gravadas. Toque em "Apagar gravações" para usar só o modo automático.':'Automático: voz digital (alto-falante) faz os olhos falarem; voz humana faz os olhos escutarem. '+(lowHist.length<6?'Aprendendo as duas vozes ('+lowHist.length+'/6 falas).':'Ajustado às vozes ouvidas (limite '+limite.toFixed(1)+' dB).')};
 const FLOOR=[.1,1.5,.1,1.5];
 const stats=fr=>{const d=fr[0].length,m=Array(d).fill(0),s=Array(d).fill(0),n=Array(d).fill(0);
   for(const f of fr)for(let i=0;i<d;i++)if(isFinite(f[i])){m[i]+=f[i];n[i]++}
@@ -263,16 +265,36 @@ const stats=fr=>{const d=fr[0].length,m=Array(d).fill(0),s=Array(d).fill(0),n=Ar
 const sepW=()=>{const a=prof.ia,e=prof.eu,w=[];for(let i=0;i<a.m.length;i++){const dp=Math.abs(a.m[i]-e.m[i])/Math.sqrt((a.s[i]**2+e.s[i]**2)/2);w.push(isFinite(dp)?dp*dp:0)}const t=w.reduce((x,y)=>x+y,0)||1;return w.map(x=>x/t)};
 const wdist=(x,p,w)=>{let d=0,n=0;for(let i=0;i<x.length;i++)if(isFinite(x[i])&&isFinite(p.m[i])){d+=w[i]*((x[i]-p.m[i])/p.s[i])**2;n+=w[i]}return n?Math.sqrt(d/n):9};
 let lastTurn='ouvindo',lastRatio=0;
-// decisão com margem: na dúvida, continua no que estava (de início, "ouvindo")
+// ---- voz digital (alto-falante) x voz humana: regra fixa no código ----
+// O alto-falante de celular quase não reproduz graves (abaixo de ~300 Hz); a voz humana ao vivo, perto do microfone, tem graves fortes.
+// Medida: energia de 80–300 Hz em relação a 300–3000 Hz (dB). Abaixo do limite = voz digital; acima = voz humana.
+// O limite começa num valor fixo e se ajusta sozinho às duas vozes que a página vai ouvindo (agrupamento em dois grupos).
+const LIMITE_PADRAO=-11,MARGEM=1.5;
+let lowHist=[];try{lowHist=JSON.parse(store.get('graves')||'[]')||[]}catch(e){lowHist=[]}
+const calcLimite=()=>{
+  if(lowHist.length<6)return LIMITE_PADRAO;
+  let c1=Math.min(...lowHist),c2=Math.max(...lowHist);
+  for(let it=0;it<12;it++){const a=[],b=[];for(const v of lowHist)(Math.abs(v-c1)<=Math.abs(v-c2)?a:b).push(v);
+    if(!a.length||!b.length)break;c1=a.reduce((x,y)=>x+y)/a.length;c2=b.reduce((x,y)=>x+y)/b.length}
+  const na=lowHist.filter(v=>Math.abs(v-c1)<=Math.abs(v-c2)).length,nb=lowHist.length-na;
+  if(Math.abs(c2-c1)<4||na<3||nb<3)return LIMITE_PADRAO;
+  return (c1+c2)/2;
+};
+let limite=calcLimite();
+showWho();
+const aprender=v=>{if(!isFinite(v))return;lowHist.push(+v.toFixed(1));if(lowHist.length>60)lowHist.shift();store.set('graves',JSON.stringify(lowHist));limite=calcLimite();showWho()};
 const classify=(win,cur)=>{
-  if(!prof.ia)return 'ouvindo';
   const x=stats(win).m;
-  if(!prof.eu){const d=wdist(x,prof.ia,[.25,.25,.25,.25]);lastRatio=d;return d<1.1?'falando':'ouvindo'}
-  const w=sepW(),r=wdist(x,prof.ia,w)/Math.max(.05,wdist(x,prof.eu,w));lastRatio=r;
-  // numa conversa as vozes se alternam: depois da IA, exige mais certeza para achar que é a IA de novo
-  const toIA=lastTurn==='falando'?.6:.78;
-  if(r<toIA)return 'falando';
-  if(r>1/.85)return 'ouvindo';
+  if(prof.ia&&prof.eu){ // vozes gravadas (opcional) têm prioridade
+    const w=sepW(),r=wdist(x,prof.ia,w)/Math.max(.05,wdist(x,prof.eu,w));lastRatio=r;
+    const toIA=lastTurn==='falando'?.6:.78;
+    if(r<toIA)return 'falando';if(r>1/.85)return 'ouvindo';return cur==='falando'?'falando':'ouvindo';
+  }
+  const g=x[1];lastRatio=g;if(!isFinite(g))return cur;
+  // depois da IA, exige um pouco mais de certeza para achar que é a IA de novo (as vozes se alternam)
+  const m=lastTurn==='falando'?MARGEM+1:MARGEM;
+  if(g<limite-m)return 'falando';
+  if(g>limite+MARGEM)return 'ouvindo';
   return cur==='falando'?'falando':'ouvindo';
 };
 let cal=null;
@@ -286,6 +308,7 @@ const endCal=()=>{const c=cal;cal=null;c.btn.classList.remove('rec');c.btn.textC
 $('calIA').onclick=e=>calBtn('ia',e.currentTarget);
 $('calEu').onclick=e=>calBtn('eu',e.currentTarget);
 $('calClear').onclick=()=>{prof={};store.set('perfis2','{}');showWho()};
+$('relearn').onclick=()=>{lowHist=[];store.set('graves','[]');limite=calcLimite();showWho()};
 
 // ---------- microfone ----------
 const sensEl=$('sens'),lvlEl=document.querySelector('#lvl i');
@@ -342,7 +365,7 @@ const startMic=async()=>{
       const x=feat();
       if(cal)cal.fr.push(x);
       if(utt){utt.win.push(x);if(utt.win.length>20)utt.win.shift();if(isFinite(x[0]))utt.f.push([tn,2**x[0]]);
-        if(!cal&&utt.win.length>=10&&utt.win.length%5===0){setMode(classify(utt.win,st.mode));detEl.textContent='Detectado agora: '+(st.mode==='falando'?'IA':'você')+(prof.ia&&prof.eu?' (índice '+lastRatio.toFixed(2)+')':'')}}
+        if(!cal&&utt.win.length>=10&&utt.win.length%5===0){setMode(classify(utt.win,st.mode));detEl.textContent='Detectado agora: '+(st.mode==='falando'?'voz digital (IA)':'voz humana')+(prof.ia&&prof.eu?' (índice '+lastRatio.toFixed(2)+')':' (graves '+(isFinite(lastRatio)?lastRatio.toFixed(1):'?')+' dB, limite '+limite.toFixed(1)+')')}}
     }
     if(cal&&tn>cal.until)endCal();
     fast=fast*.6+rms*.4;slow=slow*.95+rms*.05;
@@ -355,7 +378,7 @@ const startMic=async()=>{
         const tail=utt.f.filter(p=>p[0]>st.lastVoice-700).map(p=>p[1]);
         q=tail.length>=2&&Math.max(...tail)>med*1.18;
       }
-      utt=null;if(who==='falando'||who==='ouvindo')lastTurn=who;onSpeechEnd(who,q);
+      if(utt&&utt.win.length>=10)aprender(stats(utt.win).m[1]);utt=null;if(who==='falando'||who==='ouvindo')lastTurn=who;onSpeechEnd(who,q);
     }
     zero=rms<1e-5?zero+1:0;
     if(zero===75&&rec){stopWords();note.textContent='O reconhecimento de palavras estava bloqueando o som e foi desligado. Os olhos seguem reagindo à voz.';showBar()}
@@ -376,7 +399,7 @@ const startWords=()=>{
     r.onresult=e=>{
       for(let i=e.resultIndex;i<e.results.length;i++){
         const txt=e.results[i][0].transcript,prev=seen[i]||'';seen[i]=txt;
-        onWords(txt.slice(Math.max(0,prev.length-12)));heard.textContent='Ouvi: '+txt.slice(-80);
+        onWords(txt.slice(Math.max(0,prev.length-12)));onCommandText(txt,e.results[i].isFinal);heard.textContent='Ouvi: '+txt.slice(-80);
       }
       srUntil=now()+900;
     };
@@ -389,13 +412,141 @@ const stopWords=()=>{if(rec){const r=rec;rec=null;r.onend=null;try{r.stop()}catc
 wordsBtn.onclick=()=>{words=!words;wordsBtn.setAttribute('aria-pressed',words);store.set('words',words?'1':'0');if(!words)stopWords();else startWords()};
 const stopMic=keep=>{clearTimeout(tickT);if(stream)stream.getTracks().forEach(x=>x.stop());stream=null;ac&&ac.close().catch(()=>{});ac=null;stopWords();setMode('idle');st.level=0;if(!keep)$('listen').setAttribute('aria-pressed','false')};
 const goListen=async()=>{
-  try{await startMic();micNeedsTap=false;keepAwake();$('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 15. Escutando. Toque nos olhos para mostrar ou esconder os controles.';return true}
+  try{await startMic();micNeedsTap=false;keepAwake();unlockAudio();st.awake=true;st.lastActive=now();tone(SND.wake);$('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 17. Escutando. Toque nos olhos para mostrar ou esconder os controles.';return true}
   catch(e){stopMic();return false}
 };
 const NOMIC='O microfone não foi liberado. Abra esta página pelo endereço dela no Safari e permita o microfone.';
 $('go').onclick=async()=>{if(!(await goListen()))$('startMsg').textContent=NOMIC};
 $('listen').onclick=async()=>{if(stream)stopMic();else if(!(await goListen())){note.textContent=NOMIC;showBar()}};
 if(navigator.standalone)$('warn').hidden=false;
+
+// ---------- Pixo: modo descanso, clima, sons, voz e comandos ----------
+const CITY='Belo Horizonte',LAT=-19.92,LON=-43.94,SLEEP_MS=120000;
+Object.assign(st,{awake:true,wakeK:1,lastActive:now(),wakeOnVoice:store.get('wakeVoice')!=='0',speechAt:0,addrUntil:0,selfTalk:false,ttsPulse:0,timer:null});
+let ttsEnd=0,timerRinging=false;
+function deaf(){return st.selfTalk||now()-ttsEnd<800}
+const fakeH=(()=>{const m=location.hash.match(/h=([\d.]+)/);return m?+m[1]:null})();
+const hourNow=()=>{if(fakeH!=null)return fakeH;const d=new Date();return d.getHours()+d.getMinutes()/60};
+// clima (Open-Meteo, gratuito)
+let wx=null;try{wx=JSON.parse(store.get('wx')||'null')}catch(e){wx=null}
+const WXT=c=>c===0?'céu limpo':c===1?'quase limpo':c===2?'parcialmente nublado':c===3?'nublado':c<=48?'neblina':c<=57?'garoa':c<=67?'chuva':c<=77?'neve':c<=82?'pancadas de chuva':'trovoadas';
+const rainy=c=>(c>=51&&c<=67)||c>=80;
+const getWx=async()=>{try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,apparent_temperature,weather_code,cloud_cover,precipitation&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FSao_Paulo&forecast_days=7`);if(!r.ok)return;const j=await r.json();if(j&&j.current&&j.daily){wx={at:Date.now(),cur:j.current,d:j.daily};store.set('wx',JSON.stringify(wx))}}catch(e){}};
+getWx();setInterval(getWx,15*60000);
+// paisagem: céu interpolado entre momentos do dia e serras em camadas atmosféricas
+const KEYS=[[0,'#050a1a','#13203d','#1c2a4a','#070c1b',1],[4.8,'#0a1430','#2e2d55','#363a63','#0f1630',.7],[6,'#3d5d9c','#f3a47c','#8b80a9','#2a2f50',0],[7.5,'#5ea6e6','#cfe5f4','#a0bfd6','#3b6878',0],[12,'#3c93e5','#c0e0f7','#8eb7cf','#2e5c69',0],[16,'#5a9be0','#f2d8ae','#b0a8b8','#4a5368',0],[18,'#3a4d8e','#f49a6a','#8b6f90','#2b2741',0],[19.3,'#1c2550','#79598a','#403c66','#151630',.35],[20.6,'#050a1a','#13203d','#1c2a4a','#070c1b',1],[24.01,'#050a1a','#13203d','#1c2a4a','#070c1b',1]];
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mixc=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));
+const rgb=c=>`rgb(${c[0]},${c[1]},${c[2]})`;
+const palette=h=>{let i=0;while(i<KEYS.length-2&&KEYS[i+1][0]<=h)i++;const A=KEYS[i],B=KEYS[i+1],k=smooth(0,1,(h-A[0])/(B[0]-A[0]));return {top:mixc(hx(A[1]),hx(B[1]),k),bot:mixc(hx(A[2]),hx(B[2]),k),far:mixc(hx(A[3]),hx(B[3]),k),near:mixc(hx(A[4]),hx(B[4]),k),stars:A[5]+(B[5]-A[5])*k}};
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const RIDGES=[0,1,2,3,4].map(i=>({ph:[rnd()*6.28,rnd()*6.28,rnd()*6.28],f:[1.1+rnd(),2.8+rnd()*2,6+rnd()*4],base:.58+i*.075,amp:.1-i*.013}));
+const STARS=Array.from({length:90},()=>({x:rnd(),y:rnd()*.55,r:.6+rnd()*1.1,p:rnd()*6.28,s:.5+rnd()*1.2}));
+const CLOUDS=Array.from({length:6},()=>({x:rnd(),y:.08+rnd()*.28,w:.18+rnd()*.2,s:.4+rnd()*.8}));
+const land=document.createElement('canvas'),lctx=land.getContext('2d');let landKey='';
+const sunPos=h=>{if(h>=5.8&&h<=18.4){const u=(h-5.8)/12.6;return {sun:true,x:.12+.76*u,y:.6-.48*Math.sin(Math.PI*u)}}const hh=h<5.8?h+24:h,u=(hh-18.4)/11.4;return {sun:false,x:.12+.76*u,y:.55-.4*Math.sin(Math.PI*u)}};
+const drawLand=h=>{
+  const d=Math.min(1.25,window.devicePixelRatio||1),key=W+'x'+H+':'+Math.round(h*30);if(key===landKey)return;landKey=key;
+  land.width=W*d;land.height=H*d;const c=lctx;c.setTransform(d,0,0,d,0,0);
+  const p=palette(h),g=c.createLinearGradient(0,0,0,H*.75);g.addColorStop(0,rgb(p.top));g.addColorStop(1,rgb(p.bot));c.fillStyle=g;c.fillRect(0,0,W,H);
+  const s=sunPos(h),sx=s.x*W,sy=s.y*H,R=Math.min(W,H)*(s.sun?.055:.04);
+  const sc=s.sun?(h<8||h>16.5?[255,196,140]:[255,243,210]):[226,234,255];
+  const gl=c.createRadialGradient(sx,sy,R*.4,sx,sy,R*5);gl.addColorStop(0,`rgba(${sc},.42)`);gl.addColorStop(1,`rgba(${sc},0)`);c.fillStyle=gl;c.fillRect(sx-R*5,sy-R*5,R*10,R*10);
+  c.fillStyle=rgb(sc);c.beginPath();c.arc(sx,sy,R,0,7);c.fill();
+  if(!s.sun){c.fillStyle=rgb(mixc(p.top,p.bot,clamp(sy/(H*.75),0,1)));c.beginPath();c.arc(sx+R*.42,sy-R*.22,R*.86,0,7);c.fill()}
+  RIDGES.forEach((r,i)=>{c.fillStyle=rgb(mixc(p.far,p.near,i/4));c.beginPath();c.moveTo(0,H);
+    for(let x=0;x<=W+4;x+=4){const u=x/W,y=H*(r.base-r.amp*(.55*Math.sin(u*r.f[0]*3.14+r.ph[0])+.3*Math.sin(u*r.f[1]*3.14+r.ph[1])+.15*Math.sin(u*r.f[2]*3.14+r.ph[2])));c.lineTo(x,y)}
+    c.lineTo(W,H);c.closePath();c.fill()});
+};
+const fmtT=ms=>{const s=Math.max(0,Math.round(ms/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+const FONT='-apple-system,system-ui,"Helvetica Neue",sans-serif';
+function drawAmbient(t){
+  const h=hourNow();drawLand(h);ctx.drawImage(land,0,0,W,H);
+  const p=palette(h);
+  if(p.stars>.02){ctx.fillStyle='#fff';for(const s of STARS){ctx.globalAlpha=p.stars*(.3+.5*(.5+.5*Math.sin(t/1000*s.s+s.p)));ctx.fillRect(s.x*W,s.y*H,s.r,s.r)}ctx.globalAlpha=1}
+  const code=wx&&wx.cur?wx.cur.weather_code:-1,cover=wx&&wx.cur?wx.cur.cloud_cover:0;
+  if(cover>25){const n=Math.min(6,Math.round(cover/16)),day=h>6&&h<19;ctx.fillStyle=rgb(mixc(p.bot,[255,255,255],day?.5:.12));
+    for(let i=0;i<n;i++){const cl=CLOUDS[i],x=(((cl.x+t/1000*cl.s*.004)%1.3)-.15)*W,y=cl.y*H,w=cl.w*W;ctx.globalAlpha=.3+.3*(cover/100);
+      ctx.beginPath();ctx.ellipse(x,y,w*.5,w*.11,0,0,7);ctx.ellipse(x-w*.18,y+w*.03,w*.28,w*.09,0,0,7);ctx.ellipse(x+w*.2,y-w*.035,w*.24,w*.1,0,0,7);ctx.fill()}ctx.globalAlpha=1}
+  if(code>=0&&rainy(code)){ctx.strokeStyle='rgba(220,235,255,.22)';ctx.lineWidth=1;ctx.beginPath();for(let i=0;i<70;i++){const x=(i*97.3+t*.02*(1+i%3))%W,y=((i*53.1+t*.45*(1+(i%5)*.15))%(H+40))-20;ctx.moveTo(x,y);ctx.lineTo(x-3,y+14)}ctx.stroke()}
+  // textos (deslocam alguns pixels a cada minuto para não marcar a tela)
+  const d=new Date(),mn=Math.floor(Date.now()/60000),ox=Math.round(Math.sin(mn/7)*6),oy=Math.round(Math.cos(mn/5)*5);
+  const portrait=H>W,cs=clamp(Math.min(W*(portrait?.24:.15),H*.22),54,170),x0=(portrait?W/2:W*.08)+ox,y0=H*(portrait?.16:.14)+oy;
+  ctx.textAlign=portrait?'center':'left';ctx.textBaseline='alphabetic';ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.22)';ctx.shadowBlur=14;
+  ctx.font=`200 ${cs}px ${FONT}`;ctx.fillText(String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),x0,y0+cs*.8);
+  const fs=cs*.17;let y=y0+cs*.8+fs*1.9;
+  ctx.font=`400 ${fs}px ${FONT}`;ctx.globalAlpha=.92;ctx.fillText(d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}),x0,y);
+  if(wx&&wx.cur){const c=wx.cur,dd=wx.d;ctx.font=`300 ${fs}px ${FONT}`;ctx.globalAlpha=.85;
+    const a=`${Math.round(c.temperature_2m)}° · ${WXT(c.weather_code)}`,b=`máx ${Math.round(dd.temperature_2m_max[0])}°  mín ${Math.round(dd.temperature_2m_min[0])}°  ·  chuva ${dd.precipitation_probability_max[0]??0}%`;
+    if(portrait){y+=fs*1.5;ctx.fillText(a,x0,y);y+=fs*1.35;ctx.globalAlpha=.7;ctx.fillText(b,x0,y)}else{y+=fs*1.5;ctx.fillText(a+'   ·   '+b,x0,y)}}
+  if(st.timer){y+=fs*1.5;ctx.globalAlpha=.92;ctx.font=`400 ${fs}px ${FONT}`;ctx.fillText('Timer '+fmtT(st.timer.end-Date.now()),x0,y)}
+  ctx.globalAlpha=1;ctx.shadowBlur=0;
+  // Pixo dormindo
+  const bx=W/2+ox,by=H*.9+oy,br=1+.08*Math.sin(t/1600);ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=2.4;ctx.lineCap='round';
+  for(const sd of [-1,1]){const cx=bx+sd*15;ctx.beginPath();ctx.moveTo(cx-8*br,by);ctx.quadraticCurveTo(cx,by+5*br,cx+8*br,by);ctx.stroke()}
+  const zt=(t/2800)%1;ctx.globalAlpha=Math.sin(zt*Math.PI)*.6;ctx.fillStyle='#fff';ctx.textAlign='left';ctx.font=`500 ${11+zt*6}px ${FONT}`;ctx.fillText('z',bx+28+zt*10,by-8-zt*18);ctx.globalAlpha=1;
+  if(h>=22||h<6){ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,W,H)}
+}
+// sons sintetizados
+let sfx=null;
+const tone=seq=>{try{sfx=sfx||new (window.AudioContext||window.webkitAudioContext)();sfx.resume();let t0=sfx.currentTime+.02;
+  for(const [f,d,v] of seq){const o=sfx.createOscillator(),g=sfx.createGain();o.type='sine';o.frequency.setValueAtTime(f,t0);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v||.16,t0+.015);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(sfx.destination);o.start(t0);o.stop(t0+d+.05);t0+=d*.7}}catch(e){}};
+const SND={wake:[[660,.16],[988,.28]],ok:[[880,.12,.12]],hum:[[520,.14],[640,.22]],sleep:[[740,.2],[494,.34]],alarm:[[880,.2],[880,.2],[1175,.38]]};
+// voz do Pixo
+let voice=null;
+const pickVoice=()=>{try{const vs=speechSynthesis.getVoices();voice=vs.find(v=>/pt-BR/i.test(v.lang)&&/Luciana|Felipe/i.test(v.name))||vs.find(v=>/pt-BR/i.test(v.lang))||vs.find(v=>/^pt/i.test(v.lang))||null}catch(e){}};
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+const unlockAudio=()=>{tone([[20,.02,.0002]]);try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}};
+const say=(text,after)=>{
+  st.lastActive=now();if(!('speechSynthesis' in window)){after&&after();return}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';if(voice)u.voice=voice;u.rate=1.03;u.pitch=1.15;
+    let fin=false;const done=()=>{if(fin)return;fin=true;st.selfTalk=false;ttsEnd=now();st.mode='idle';st.nextGaze=0;st.lastActive=now();after&&after()};
+    u.onboundary=()=>{st.ttsPulse=1};u.onend=done;u.onerror=done;st.selfTalk=true;st.mode='falando';st.nextGaze=0;speechSynthesis.speak(u);setTimeout(done,text.length*110+5000)}
+  catch(e){st.selfTalk=false;after&&after()}
+};
+// acordar e dormir
+function wake(why){st.lastActive=now();if(st.awake)return;st.awake=true;tone(SND.wake);blink(now()+450,true);react(why==='nome'?'curioso':'feliz',1.2,2000)}
+function sleep(){if(!st.awake)return;st.awake=false;tone(SND.sleep);st.mode='idle'}
+const ringTimer=()=>{timerRinging=true;wake('timer');react('surpreso');let n=0;const r=()=>{tone(SND.alarm);if(++n<3)setTimeout(r,900);else{say('O tempo acabou!',()=>{timerRinging=false})}};r()};
+setInterval(()=>{if(st.timer&&Date.now()>=st.timer.end){st.timer=null;ringTimer()}
+  if(st.awake&&!st.selfTalk&&!timerRinging&&!demoT.length&&now()-st.lastActive>SLEEP_MS)sleep()},1000);
+// comandos
+const NUM={um:1,uma:1,dois:2,duas:2,'três':3,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,quinze:15,vinte:20,trinta:30,quarenta:40,meia:.5};
+const WAKE=/\b(pixo|picho|pixu|pichu|pixô|pichô)\b/;
+const horaTxt=()=>{const d=new Date(),h=d.getHours(),m=d.getMinutes();return (h===0?'É meia-noite':h===12?'É meio-dia':h===1||h===13?`É ${h===1?'uma':'treze'} hora`:`São ${h} horas`)+(m?` e ${m} minuto${m>1?'s':''}`:' em ponto')};
+const diaNome=i=>i===0?'Hoje':i===1?'Amanhã':new Date(wx.d.time[i]+'T12:00').toLocaleDateString('pt-BR',{weekday:'long'});
+const prevDia=i=>`${diaNome(i)}: ${WXT(wx.d.weather_code[i])}, entre ${Math.round(wx.d.temperature_2m_min[i])} e ${Math.round(wx.d.temperature_2m_max[i])} graus, chuva de ${wx.d.precipitation_probability_max[i]??0} por cento.`;
+const reply=(text,mood)=>{tone(SND.ok);if(mood)react(mood);setTimeout(()=>say(text),260)};
+const handleCmd=s=>{
+  if(/(cancel|para |pare |desliga).*(timer|alarme|temporizador)/.test(s)){st.timer=null;return reply('Timer cancelado.')}
+  const tm=s.match(/(timer|temporizador|cron[oô]metro|alarme|me avis\w*).*?(\d+|meia|um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|quinze|vinte|trinta|quarenta)\s*(minuto|segundo|hora)/);
+  if(tm){const n=/\d/.test(tm[2])?+tm[2]:(NUM[tm[2]]||1),mult=tm[3].startsWith('seg')?1000:tm[3].startsWith('hora')?3600000:60000;st.timer={end:Date.now()+n*mult};return reply(`Timer de ${tm[2]} ${tm[3]}${n>1?'s':''}, começando agora.`,'feliz')}
+  if(/(que horas|horas s[aã]o|que hora|me diz a hora)/.test(s))return reply(horaTxt()+'.');
+  if(/(que dia|qual (a |é a )?data|dia [eé] hoje)/.test(s))return reply('Hoje é '+new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})+'.');
+  const wxq=/(tempo|clima|chov|chuva|temperatura|graus|previs|amanh|semana|calor|frio|quente)/.test(s);
+  if(wxq&&!(wx&&wx.cur))return reply('Ainda não consegui buscar a previsão do tempo.','triste');
+  if(/semana/.test(s))return reply([1,2,3,4,5].map(prevDia).join(' '));
+  if(/amanh/.test(s))return reply(prevDia(1));
+  if(/(chov|chuva)/.test(s)){const p=wx.d.precipitation_probability_max[0]??0;return reply(p>=60?`Sim, a chance de chuva hoje é de ${p} por cento. Leva guarda-chuva!`:p>=30?`Talvez. A chance de chuva hoje é de ${p} por cento.`:`Acho que não, a chance é de só ${p} por cento.`,p>=60?'pensativo':'feliz')}
+  if(/(temperatura|graus|calor|frio|quente)/.test(s))return reply(`Agora faz ${Math.round(wx.cur.temperature_2m)} graus, com sensação de ${Math.round(wx.cur.apparent_temperature)}. Máxima de ${Math.round(wx.d.temperature_2m_max[0])} e mínima de ${Math.round(wx.d.temperature_2m_min[0])}.`);
+  if(/(tempo|clima|previs)/.test(s))return reply(`Agora em ${CITY} faz ${Math.round(wx.cur.temperature_2m)} graus, com ${WXT(wx.cur.weather_code)}. `+prevDia(0));
+  if(/(dormir|descansar|boa noite|pode ir|tchau)/.test(s)){tone(SND.ok);return say(/boa noite/.test(s)?'Boa noite! Dorme bem.':'Tá bom, vou descansar.',()=>sleep())}
+  if(/(bom dia|boa tarde|\boi\b|ol[aá]|tudo bem|e a[ií])/.test(s)){const h=new Date().getHours();return reply((h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+'! Tô aqui.','feliz')}
+  return false;
+};
+function onCommandText(txt,final){
+  if(deaf())return;const s=txt.toLowerCase(),called=WAKE.test(s);
+  if(called){st.addrUntil=now()+8000;st.lastActive=now();if(!st.awake)wake('nome')}
+  if(!final||now()>st.addrUntil)return;
+  const rest=(called?s.split(WAKE).pop():s).trim();
+  if(called&&rest.length<3){tone(SND.ok);react('curioso',1.2,2400);return}
+  if(handleCmd(rest)===false){if(called){tone(SND.hum);react('curioso')}return}
+  st.addrUntil=0;
+}
+$('sleepNow').onclick=()=>{bar.classList.add('hide');sleep()};
+const wvBtn=$('wakeVoice');wvBtn.setAttribute('aria-pressed',st.wakeOnVoice);
+wvBtn.onclick=()=>{st.wakeOnVoice=!st.wakeOnVoice;wvBtn.setAttribute('aria-pressed',st.wakeOnVoice);store.set('wakeVoice',st.wakeOnVoice?'1':'0')};
+$('testCmd').onclick=()=>{unlockAudio();bar.classList.add('hide');handleCmd('que horas são')};
 
 // ---------- demonstração ----------
 let demoT=[];
@@ -417,7 +568,7 @@ const runDemo=()=>{
   demoT.push(setTimeout(()=>{setMode('idle');stopDemo();runDemo()},28000));
 };
 $('demo').onclick=()=>{demoT.length?stopDemo():runDemo()};
-$('demoStart').onclick=()=>{$('start').hidden=true;runDemo();showBar()};
+$('demoStart').onclick=()=>{unlockAudio();$('start').hidden=true;runDemo();showBar()};
 
 // ---------- controles ----------
 const moodsEl=$('moods');
@@ -429,6 +580,8 @@ let hideTimer;
 function showBar(){bar.classList.remove('hide');clearTimeout(hideTimer);hideTimer=setTimeout(()=>{if(!cal)bar.classList.add('hide')},12000)}
 $('hideBtn').onclick=()=>bar.classList.add('hide');
 cv.addEventListener('click',()=>{
+  if(!st.awake){wake('toque');return}
+  st.lastActive=now();
   if(micNeedsTap){goListen();return}
   if(srNeedsTap&&stream&&words){srNeedsTap=false;startWords()}
   bar.classList.contains('hide')?showBar():bar.classList.add('hide');
