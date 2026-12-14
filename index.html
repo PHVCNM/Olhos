@@ -120,7 +120,8 @@ label,.lbl{font-size:13px;color:#9fc4e0}
 #earDot{display:block;width:7px;height:7px;border-radius:50%;background:#5fe3a1;box-shadow:0 0 8px #5fe3a1;opacity:0;transition:opacity .4s}
 #earDot.on{opacity:1}
 #earBtn{position:fixed;z-index:7;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;align-items:center;gap:8px;padding:4px;border:0;background:transparent;color:#1a2016;-webkit-tap-highlight-color:transparent;font:800 clamp(11px,3vmin,14px)/1 ui-monospace,Menlo,"Courier New",monospace;letter-spacing:.06em}
-body.eco #earBtn{color:#e2f3d6}
+body.eco #earBtn{color:#4b5a50}
+body.eco #menuBtn{color:#4b5a50;background:transparent}
 #earBtn svg{width:clamp(20px,5.4vmin,26px);height:clamp(20px,5.4vmin,26px);fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 #earBtn .sw{position:relative;display:block;width:clamp(64px,17vmin,78px);height:clamp(30px,8vmin,36px);border-radius:999px;border:2.5px solid currentColor;box-sizing:border-box;transition:background .25s}
 #earBtn .sw b{position:absolute;top:3px;left:3px;bottom:3px;aspect-ratio:1;border-radius:50%;background:currentColor;transition:transform .25s cubic-bezier(.3,.7,.2,1)}
@@ -131,7 +132,7 @@ body.eco #earBtn{color:#e2f3d6}
 body.eco #earBtn{--swk:#000}
 #earBtn[aria-pressed="true"] .sw .on{display:block;color:var(--swk,#a3ad92)}#earBtn[aria-pressed="true"] .sw .off{display:none}
 #earBtn[aria-pressed="true"] .x{display:none}
-#earBtn[aria-pressed="false"]{opacity:.7}
+#earBtn[aria-pressed="false"]{opacity:.7}body.eco #earBtn[aria-pressed="false"]{opacity:1}
 #menuBtn{opacity:.55;min-width:52px;min-height:44px!important;font-size:18px}
 #menuBtn{position:fixed;z-index:7;left:calc(env(safe-area-inset-left,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 8px);min-height:36px;padding:0 13px;border-radius:18px;border:0;background:rgba(0,0,0,.28);color:rgba(255,255,255,.7);font-size:15px;letter-spacing:2px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 @media (prefers-reduced-motion:reduce){#clk .col{animation:none}}
@@ -159,7 +160,7 @@ body.eco #earBtn{--swk:#000}
   <button class="main" id="go">Começar</button>
   <button id="demoStart">Ver demonstração sem microfone</button>
   <p id="startMsg"></p>
-  <p style="font-size:13px;color:#5f86a5">Versão 40 (IA direta pela Gemini)</p>
+  <p style="font-size:13px;color:#5f86a5">Versão 41 (IA direta pela Gemini)</p>
 </div></div>
 <div id="bar" class="hide">
   <div class="row" id="moods"></div>
@@ -176,6 +177,8 @@ body.eco #earBtn{--swk:#000}
     <input id="geminiKey" type="password" placeholder="Cole a chave de aistudio.google.com" style="flex:1 1 180px;min-height:36px;font:inherit;font-size:13px;border-radius:10px;background:#081a2c;color:#cfe9ff;border:1px solid #1d4a70;padding:0 10px">
     <button id="saveKey">Salvar</button>
   </div>
+  <div class="row"><span class="lbl">Jeito:</span><button id="pCalmo" aria-pressed="false">Calmo</button><button id="pBrinc" aria-pressed="true">Brincalhão</button><button id="sonsBtn" aria-pressed="true">Sons do robô</button></div>
+  <div class="row"><label for="userIn">Seu nome:</label><input id="userIn" style="flex:1 1 140px;min-height:36px;font:inherit;font-size:13px;border-radius:10px;background:#081a2c;color:#cfe9ff;border:1px solid #1d4a70;padding:0 10px"><button id="saveUser">Salvar</button><button id="forget">Apagar memória</button></div>
   <div class="row"><label for="nameIn">Nome do robô:</label><input id="nameIn" style="flex:1 1 140px;min-height:36px;font:inherit;font-size:13px;border-radius:10px;background:#081a2c;color:#cfe9ff;border:1px solid #1d4a70;padding:0 10px"><button id="saveName">Salvar nome</button></div>
   <div class="row"><label for="cityIn">Cidade (clima):</label><input id="cityIn" placeholder="Ex.: Curitiba" style="flex:1 1 160px;min-height:36px;font:inherit;font-size:13px;border-radius:10px;background:#081a2c;color:#cfe9ff;border:1px solid #1d4a70;padding:0 10px"><button id="saveCity">Salvar cidade</button></div>
   <div id="keyStatus" style="font-size:14px;color:#7fa6c4;margin-top:-4px"></div>
@@ -185,7 +188,7 @@ body.eco #earBtn{--swk:#000}
   <div class="row"><label for="sens">Sensibilidade</label><input id="sens" type="range" min="1" max="10" value="8"><div id="lvl"><i></i></div></div>
   <div id="heard"></div>
   <div style="font-size:13px;color:#5f86a5">Clima: Open-Meteo.</div>
-  <div id="note">Versão 40. Chame o robô pelo nome ou toque na tela. O menu fica no botão •••.</div>
+  <div id="note">Versão 41. Chame o robô pelo nome ou toque na tela. O menu fica no botão •••.</div>
 </div>
 
 <script>
@@ -207,11 +210,18 @@ let GEMINI_KEY = cleanKey(store.get('geminiKey'));
 // o gemini-2.0-flash foi desligado pelo Google em 01/06/2026; tenta os modelos atuais em ordem
 const GEMINI_MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash', 'gemini-flash-latest'];
 let geminiModel = store.get('geminiModel') || GEMINI_MODELS[0];
-const AI_MOODS = ['neutro','feliz','alegre','curioso','pensativo','surpreso','sereno','triste','bravo','sonolento'];
+const AI_MOODS = ['neutro','feliz','alegre','curioso','pensativo','surpreso','sereno','triste','bravo','sonolento','confuso'];
+const AI_GESTS = ['nenhum','piscar','rir','revirar','pulo','coracao','brilho','bocejo','aceno','susto'];
+let PERSO = store.get('perso') || 'brincalhao';
+const MEM = (()=>{ try{ return JSON.parse(store.get('memFacts')||'[]') }catch(e){ return [] } })();
+let USER = store.get('userName') || '';
 const AI_ACTIONS = ['nenhuma','timer','cancelar_timer','dormir'];
 const SYSTEM_PROMPT = `Você é o NOME, um pequeno robô de mesa com dois olhos luminosos numa tela. Você é uma inteligência artificial de verdade e esse rosto é o seu: o humor que você escolher aparece nos seus olhos.
 Fale em português brasileiro, curto e natural (1 a 3 frases curtas), porque sua resposta é falada em voz alta. Nada de markdown, listas, emojis ou símbolos. Escreva números e siglas como se fala. Seja útil, calmo, curioso e um pouco engraçado quando couber. Pode falar de qualquer assunto.
-FORMATO OBRIGATÓRIO: a primeira linha tem só humor|acao|segundos (exemplo: feliz|nenhuma|0). Da segunda linha em diante, só o que você vai falar.
+FORMATO OBRIGATÓRIO: a primeira linha tem só humor|acao|segundos|gesto (exemplo: feliz|nenhuma|0|piscar). Da segunda linha em diante, só o que você vai falar.
+gesto: um de ${AI_GESTS.join(', ')}. Use para dar vida: piscar em piadas ou cumplicidade, rir quando algo for engraçado, revirar em ironia leve, pulo em empolgação, coracao em carinho ou elogio, brilho quando algo for incrível, bocejo se falarem de sono, aceno para concordar, susto para surpresa forte. Na dúvida, nenhum.
+PERSONALIDADE
+MEMÓRIA: se o usuário contar algo pessoal e duradouro (nome, gostos, rotina, família, trabalho), acrescente no fim uma última linha começando com MEMO: e o fato bem curto (exemplo: MEMO: o nome dele é Pedro). Se não houver fato novo, não escreva MEMO.
 humor: um de ${AI_MOODS.join(', ')} (o normal é feliz ou curioso; triste para notícia ruim; surpreso para algo inesperado; bravo só de brincadeira).
 Tempo e clima: responda como um meteorologista simpático, usando só os dados do contexto: como está agora, o que muda nas próximas horas e uma dica prática (guarda-chuva, casaco, protetor solar, beber água). Fale a chance de chuva em porcentagem só se for relevante.
 acao: "timer" (com segundos) quando pedirem timer, alarme ou lembrete de tempo; "cancelar_timer"; "dormir" quando se despedirem ou mandarem descansar; senão "nenhuma".`;
@@ -220,7 +230,7 @@ const wxCtx = () => { try{ if(!wx||!wx.cur||!wx.d) return 'Clima: indisponível 
   const nh = nextHours().map(x=>`${x.hr}h ${Math.round(x.t)} graus, ${WXT(x.c).toLowerCase()}, chuva ${x.p}%`).join('; ');
   return `Clima em ${CITY} (fonte Open-Meteo): agora ${Math.round(wx.cur.temperature_2m)} graus (sensação ${Math.round(wx.cur.apparent_temperature)}), ${WXT(wx.cur.weather_code).toLowerCase()}. Próximas horas: ${nh||'sem dados'}. ` + [0,1,2,3,4].map(prevDia).join(' ');
   }catch(e){ return ''; } };
-const ctxNow = () => `\nContexto: agora é ${new Date().toLocaleString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}. ${wxCtx()} ${st.timer ? 'Timer ligado, faltam '+fmtDur(st.timer.end-Date.now())+'.' : 'Nenhum timer ligado.'}`;
+const ctxNow = () => (USER||MEM.length ? `\nO que você já sabe do usuário: ${USER?'o nome dele é '+USER+'. ':''}${MEM.slice(-12).join('; ')}.` : '') + `\nContexto: agora é ${new Date().toLocaleString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}. ${wxCtx()} ${st.timer ? 'Timer ligado, faltam '+fmtDur(st.timer.end-Date.now())+'.' : 'Nenhum timer ligado.'}`;
 
 let noThink = store.get('noThink') === '1';
 // pede a resposta em fluxo (streaming): o robô começa a falar na primeira frase, sem esperar o resto
@@ -247,7 +257,7 @@ async function streamGemini(userText, onRaw){
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
         method:'POST', signal:ctl.signal, cache:'no-store',
         headers:{ 'Content-Type':'application/json', 'x-goog-api-key':GEMINI_KEY },
-        body: JSON.stringify({ systemInstruction:{ parts:[{ text: SYSTEM_PROMPT.replace('NOME', BOT) + ctxNow() }] }, contents, generationConfig: gc })
+        body: JSON.stringify({ systemInstruction:{ parts:[{ text: SYSTEM_PROMPT.replace('NOME', BOT).replace('PERSONALIDADE', PERSO==='calmo' ? 'Personalidade: calmo, gentil e tranquilo; gestos discretos; só faça pergunta de volta quando ajudar de verdade.' : 'Personalidade: brincalhão, expressivo e curioso; use gestos com frequência e piadas leves; em mais ou menos metade das respostas termine com uma pergunta curta para puxar conversa.') + (isNight() ? ' É noite: fale baixo, curto e calmo.' : '') + ctxNow() }] }, contents, generationConfig: gc })
       });
       if(!r.ok){
         clearTimeout(to); const err = await r.text(); console.warn('Gemini', model, r.status, err); lastErr = r.status + ' ' + (err.match(/"message":\s*"([^"]{0,90})/)||[])[1];
@@ -287,10 +297,10 @@ async function streamGemini(userText, onRaw){
 // separa a primeira linha (humor|acao|segundos) do texto falado
 const splitHead = raw => {
   const nl = raw.indexOf('\n'), first = (nl < 0 ? raw : raw.slice(0, nl)).trim();
-  const m = first.match(/^\W*([a-zçãé]+)\s*[|;,]\s*([a-z_]+)\s*(?:[|;,]\s*(\d+))?\W*$/i);
-  if(m) return { head:{ humor: AI_MOODS.includes(m[1].toLowerCase()) ? m[1].toLowerCase() : 'feliz', acao: AI_ACTIONS.includes(m[2].toLowerCase()) ? m[2].toLowerCase() : 'nenhuma', segundos: +(m[3]||0) }, body: nl < 0 ? '' : raw.slice(nl + 1), ready: nl >= 0 };
+  const m = first.match(/^\W*([a-zçãé]+)\s*[|;,]\s*([a-z_]+)\s*(?:[|;,]\s*(\d+))?\s*(?:[|;,]\s*([a-zçãé_]+))?\W*$/i);
+  if(m) return { head:{ humor: AI_MOODS.includes(m[1].toLowerCase()) ? m[1].toLowerCase() : 'feliz', acao: AI_ACTIONS.includes(m[2].toLowerCase()) ? m[2].toLowerCase() : 'nenhuma', segundos: +(m[3]||0), gesto: AI_GESTS.includes((m[4]||'').toLowerCase().replace('ç','c')) ? m[4].toLowerCase().replace('ç','c') : 'nenhum' }, body: nl < 0 ? '' : raw.slice(nl + 1), ready: nl >= 0 };
   if(nl < 0 && raw.length < 40) return { head:null, body:'', ready:false }; // ainda chegando
-  return { head:{ humor:'feliz', acao:'nenhuma', segundos:0 }, body: raw, ready:true };
+  return { head:{ humor:'feliz', acao:'nenhuma', segundos:0, gesto:'nenhum' }, body: raw, ready:true };
 };
 const cleanSpeech = t => t.replace(/[*#_`>\[\]{}]/g,' ').replace(/\s+/g,' ').trim();
 
@@ -323,7 +333,8 @@ const MOODS={
   surpreso: {n:'Surpreso',   lid:0,  ang:0,   smile:0,  asym:0,  tilt:0,   scale:1.16,hue:'',w:0},
   bravo:    {n:'Bravo',      lid:.26,ang:-.55,smile:0,  asym:0,  tilt:0,   scale:.99, hue:'r',w:0},
   sonolento:{n:'Sonolento',  lid:.66,ang:.12, smile:0,  asym:0,  tilt:0,   scale:.99, hue:'',w:0},
-  triste:   {n:'Triste',     lid:.2, ang:.5,  smile:0,  asym:0,  tilt:-.02,scale:.94, hue:'',w:0}
+  triste:   {n:'Triste',     lid:.2, ang:.5,  smile:0,  asym:0,  tilt:-.02,scale:.94, hue:'',w:0},
+  confuso:  {n:'Confuso',    lid:.06,ang:-.22,smile:0,  asym:.22,tilt:-.1, scale:1,   hue:'',w:0}
 };
 const PK=['lid','ang','smile','asym','tilt','scale'];
 // mistura: recebe {humor: peso} e devolve os parâmetros ponderados, mais a cor
@@ -338,8 +349,37 @@ const blend=w=>{
   out.r=A[0]+(B[0]-A[0])*kk;out.g=A[1]+(B[1]-A[1])*kk;out.b=A[2]+(B[2]-A[2])*kk;
   return out;
 };
+// ---- noite: 22h às 7h ----
+const isNight=()=>{const h=new Date().getHours();return h>=22||h<7};
+// ---- sons curtos de robô (desligáveis; mudos à noite) ----
+let SONS=store.get('sons')!=='0';
+const CHIRP={curioso:[[700,.08,.08],[1050,.12,.08]],feliz:[[880,.07,.08],[1175,.07,.08],[1568,.13,.08]],alegre:[[988,.06,.08],[1319,.06,.08],[1760,.14,.08]],
+  susto:[[1500,.05,.12],[620,.2,.1]],rir:[[1200,.05,.07],[980,.05,.07],[1250,.05,.07],[1000,.05,.07],[1320,.09,.07]],carinho:[[440,.2,.05],[554,.3,.05]],
+  bocejo:[[620,.35,.05],[392,.55,.05]],triste:[[660,.16,.06],[494,.3,.06]],confuso:[[800,.08,.07],[600,.08,.07],[900,.14,.07]],pulo:[[660,.05,.08],[1320,.1,.08]],
+  coracao:[[784,.1,.07],[1047,.18,.07]],brilho:[[1760,.05,.05],[2093,.05,.05],[2637,.12,.05]],piscar:[[1320,.06,.06]],aceno:[[660,.06,.06],[660,.06,.06]],revirar:[[900,.1,.06],[700,.16,.06]]};
+const chirp=k=>{if(SONS&&!isNight()&&CHIRP[k])tone(CHIRP[k])};
+const chirpMood=m=>{if(['alegre','surpreso','triste','confuso','curioso'].includes(m))chirp(m==='surpreso'?'susto':m)};
+// ---- gestos (o rosto "faz" algo, além do humor) ----
+const gesture=k=>{const t0=now();chirp(k);
+  if(k==='piscar')st.wink={t0,side:1};
+  else if(k==='rir'){react('alegre',2.6,2600);for(let i=0;i<5;i++)setTimeout(()=>{V.gy-=4.5;V.scale+=.6},i*170)}
+  else if(k==='revirar'){const p=[[-.6,-.5],[0,-.75],[.6,-.5],[0,0]];p.forEach((g,i)=>setTimeout(()=>{st.ovGaze={g,until:now()+320}},i*230))}
+  else if(k==='pulo'){V.gy-=11;V.scale+=2.2}
+  else if(k==='coracao'){st.heart=t0+2400;react('alegre',1.4,2400)}
+  else if(k==='brilho'){st.spark=t0+2000;V.scale+=1.5}
+  else if(k==='bocejo'){st.yawn=t0;react('sonolento',1.6,2200)}
+  else if(k==='aceno'){V.gy+=5;setTimeout(()=>{V.gy+=5},300)}
+  else if(k==='susto'){react('surpreso',2.6,1600);V.scale+=4;V.gy-=7;blink(t0,true)}
+  else if(k==='confuso')react('confuso')
+  else if(k==='carinho'){react('alegre',3,2600);st.ovGaze={g:[0,0],until:t0+2600}}
+  st.lastActive=now()};
+const nod=()=>{if(now()-(st.lastNod||0)<500)return;st.lastNod=now();V.gy+=3.2;V.scale+=.4};
+// ---- memória curta (só neste iPhone) ----
+const saveMemo=raw=>{const ms=[...raw.matchAll(/^\s*MEMO:\s*(.+)$/gim)].map(m=>m[1].trim().replace(/[.]+$/,''));
+  for(const f of ms){if(!f||MEM.some(x=>x.toLowerCase()===f.toLowerCase()))continue;MEM.push(f);const n=f.match(/\bnome (?:dele |dela |do usu[aá]rio )?[ée]\s+([A-ZÁ-Úa-zá-ú]+)/i);if(n){USER=n[1][0].toUpperCase()+n[1].slice(1);store.set('userName',USER)}}
+  while(MEM.length>15)MEM.shift();store.set('memFacts',JSON.stringify(MEM))};
 // reações: pesos que sobem rápido, seguram e somem devagar
-const REACT={triste:[2,4200],sereno:[1.4,3000],sonolento:[1.4,3000],alegre:[2.4,3800],bravo:[2.4,3800],surpreso:[1.6,1400],curioso:[1.8,2600],pensativo:[1.2,2200],feliz:[1.2,3000]};
+const REACT={confuso:[2.2,3200],triste:[2,4200],sereno:[1.4,3000],sonolento:[1.4,3000],alegre:[2.4,3800],bravo:[2.4,3800],surpreso:[1.6,1400],curioso:[1.8,2600],pensativo:[1.2,2200],feliz:[1.2,3000]};
 const st={base:'neutro',prev:'neutro',baseAt:-1e5,auto:true,nextAuto:now()+rand(60000,120000),reacts:[],
   mode:'idle',lastVoice:0,level:0,bands:[0,0,0,0,0,0],talk:0,speakW:0,
   gaze:[0,0],nextGaze:now()+3000,ovGaze:null,ovTilt:null,
@@ -435,7 +475,12 @@ const frame=t=>{
   if(t>(st.nextMicro||0)){st.micro=[rand(-.07,.07),rand(-.05,.05)];st.nextMicro=t+rand(350,1300)}
   if(st.micro&&!geminiBusy){T.gx+=st.micro[0];T.gy+=st.micro[1]}
   if(geminiBusy&&!st.selfTalk){T.gx=.6*Math.sin(t/650);T.gy=-.42+.1*Math.sin(t/325);T.lid=Math.max(T.lid,.14)}
-  if(ptt.active||(st.mode==='ouvindo'&&!st.selfTalk))T.scale*=1.05;
+  if(ptt.active||(st.mode==='ouvindo'&&!st.selfTalk))T.scale*=1.05+.07*st.level;
+  // esperando você continuar (modo conversa): olhar atento, pulsando de leve
+  if(st.awake&&!st.selfTalk&&!geminiBusy&&ttsEnd>(st.wokeAt||0)&&now()<st.addrUntil){T.gx*=.3;T.gy=T.gy*.3-.05;T.scale*=1.02+.015*Math.sin(t/260)}
+  if(isNight())T.lid=Math.max(T.lid,.24);
+  if(st.yawn){const e=t-st.yawn;if(e>1700)st.yawn=0;else{const k=e<500?e/500:e<1200?1:1-(e-1200)/500;T.lid=Math.max(T.lid,.82*k);T.scale*=1+.06*k}}
+  if(PERSO==='brincalhao'&&st.micro)T.gx+=st.micro[0]*.4;
   T.halo=st.mode!=='idle'?.75+.25*st.level:.6;
   for(let s=0;s<2;s++)for(const k in T)spring(k,T[k],dt/2);
   if(st.selfTalk){st.mode='falando';st.ttsPulse*=.88;st.level=clamp(.38+.22*Math.sin(t/83)*Math.sin(t/131)+.3*st.ttsPulse,0,1);for(let k=0;k<6;k++)st.bands[k]=clamp(.5+.4*Math.sin(t/(80+k*19)+k*1.7)+.2*st.ttsPulse-k*.05,0,1)}
@@ -450,29 +495,49 @@ const frame=t=>{
   const wk=st.wakeK;
   // o relógio some e os olhos aparecem no mesmo visor (e vice-versa)
   const fOn=st.awake||wk>.02;if(fOn!==faceOn){faceOn=fOn;ambEl.classList.toggle('face',fOn);if(!fOn)ambTick(true)}
-  ctx.clearRect(0,0,W,H);if(wk<=.02||st.hideEyes)return;
+  ctx.clearRect(0,0,W,H);if(wk<=.02||st.hideEyes){if(st.peek&&!st.hideEyes)drawPeek(t,col,eco);return}
   const fadeA=smooth(.2,.9,wk)*(eco&&ambEl.classList.contains('night')?.55:1);
   const lidForce=1-smooth(.5,1,wk);
   const M=Math.min(W,H)*.06;
   const sq=st.talk*st.speakW;
   // falando: os olhos "pulsam" com a voz (no lugar da boca)
   const ew=Math.min(W*.19,H*.27)*P.scale*(1+.012*breath)*(1+.03*sq),eh=ew*1.28*(1-.07*sq),gap=ew*.46;
-  const cx0=W/2+P.gx*M,cy0=H*.63+P.gy*M*.7-sq*ew*.05;
-  ctx.save();ctx.globalAlpha=fadeA;ctx.translate(cx0,cy0);ctx.rotate(P.tilt);
+  // transição: os olhos "saem" do relógio que encolhe lá em cima
+  const em=smooth(0,1,wk),ent=.45+.55*em;
+  const cx0=W/2+P.gx*M,cy0=H*.63+P.gy*M*.7-sq*ew*.05-(1-em)*H*.36;
+  ctx.save();ctx.globalAlpha=fadeA;ctx.translate(cx0,cy0);ctx.rotate(P.tilt);ctx.scale(ent,ent);
+  const hearts=st.heart&&t<st.heart,wk2=st.wink&&t-st.wink.t0<420?Math.sin(Math.PI*(t-st.wink.t0)/420):0;
   for(const side of [-1,1]){
     const persp=1+side*clamp(P.gx,-1,1)*.035;
     // pálpebra acompanha o olhar: olhando para cima ela sobe, para baixo ela desce
     let lid=clamp(P.lid+lidMicro+P.gy*.07,0,1);if(side<0)lid=Math.max(0,lid-P.asym);
     lid=lid+(1-lid)*lidForce;
+    if(wk2&&side===st.wink.side)lid=Math.max(lid,wk2);
     const mx=clamp(Math.abs(V.gx)/9,0,1),my=clamp(Math.abs(V.gy)/9,0,1);
     const bw=1+.1*mx-.05*my+.06*b,bh=(1-.9*b)*(1+.1*my-.06*mx);
     const big=side>0?1+P.asym*1.4:1-P.asym*.4;
-    drawEye(side*(gap/2+ew/2),0,ew*persp*bw*big,eh*persp*bh*big,lid,side,col);
+    if(hearts){const pul=1+.08*Math.sin(t/120);drawHeart(side*(gap/2+ew/2),0,ew*1.05*pul,col)}
+    else drawEye(side*(gap/2+ew/2),0,ew*persp*bw*big,eh*persp*bh*big,lid,side,col);
   }
+  // brilhos em volta dos olhos
+  if(st.spark&&t<st.spark){ctx.fillStyle=col;for(let k=0;k<4;k++){const a=k*1.7+t/600,r=ew*(1.35+.12*Math.sin(t/150+k)),x=Math.cos(a)*r*1.5,y=Math.sin(a)*r*.75,z=ew*.09*(.6+.4*Math.sin(t/90+k*2));drawSpark(x,y,z)}}
+  // pensando: três pontinhos LCD embaixo dos olhos
+  if(geminiBusy&&!st.selfTalk){ctx.fillStyle=col;for(let k=0;k<3;k++){const on=Math.floor(t/280)%3===k;ctx.globalAlpha=fadeA*(on?1:.25);const d=ew*.12;ctx.fillRect((k-1)*d*2.2-d/2,eh*.78,d,d)}ctx.globalAlpha=fadeA}
   ctx.restore();
   ctx.globalAlpha=1;
 };
-let lastDraw=0;const loop=t=>{requestAnimationFrame(loop);if(document.hidden)return;const iv=(!st.awake&&st.wakeK===0)?500:0;if(t-lastDraw<iv)return;lastDraw=t;frame(t)};
+// coração e estrelinha (no estilo do visor)
+function drawHeart(x,y,w,col){const h=w*.92;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x,y+h*.42);
+  ctx.bezierCurveTo(x-w*.62,y+h*.02,x-w*.5,y-h*.48,x,y-h*.18);ctx.bezierCurveTo(x+w*.5,y-h*.48,x+w*.62,y+h*.02,x,y+h*.42);ctx.fill()}
+function drawSpark(x,y,z){ctx.beginPath();ctx.moveTo(x,y-z*2);ctx.lineTo(x+z*.45,y-z*.45);ctx.lineTo(x+z*2,y);ctx.lineTo(x+z*.45,y+z*.45);ctx.lineTo(x,y+z*2);ctx.lineTo(x-z*.45,y+z*.45);ctx.lineTo(x-z*2,y);ctx.lineTo(x-z*.45,y-z*.45);ctx.fill()}
+// espiadinha: olhos pequenos surgem embaixo, no centro do visor, olham e somem
+function drawPeek(t,col,eco){const e=t-st.peek.t0,D=2800;if(e>D){st.peek=null;return}
+  const a=e<400?e/400:e>D-450?(D-e)/450:1,up=st.peek.up;
+  const gx=up?0:e<700?0:e<1300?-1:e<1650?-1:e<2300?1:0,gy=up?-1:0;
+  const w=Math.min(W,H)*.075,x=W/2+gx*w*.35,y=H*.86-(1-a)*w*.6+gy*w*.25,bl=e>1350&&e<1520;
+  ctx.save();ctx.globalAlpha=a*(eco&&ambEl.classList.contains('night')?.55:1);
+  for(const s of [-1,1])drawEye(x+s*w*.72,y,w,w*1.2*(bl?.15:1),0,s,col);ctx.restore()}
+let lastDraw=0;const loop=t=>{requestAnimationFrame(loop);if(document.hidden)return;const iv=(!st.awake&&st.wakeK===0&&!st.peek)?500:0;if(t-lastDraw<iv)return;lastDraw=t;frame(t)};
 
 // ---------- eventos da conversa ----------
 const setMode=m=>{if(st.selfTalk&&m!=='falando')return;if(st.mode===m)return;st.mode=m;st.nextGaze=0};
@@ -594,7 +659,8 @@ const startMic=async()=>{
     floor=rms<floor?floor*.95+rms*.05:floor*.9995+rms*.0005;
     const sv=+sensEl.value,k=3-sv*.18,minT=.007-sv*.0006;
     const voiced=rms>Math.max(minT,floor*k)||tn<srUntil;
-    st.level=clamp((rms-floor)*(12+sv*3),0,1);
+    const lv0=st.level;st.level=clamp((rms-floor)*(12+sv*3),0,1);
+    if(st.awake&&!st.selfTalk&&!ptt.active&&lv0<.15&&st.level>.9&&rms>.12&&now()-(st.lastScare||0)>15000){st.lastScare=now();gesture('susto')}
     if(!bar.classList.contains('hide')&&(n++&1))lvlEl.style.width=Math.round(st.level*100)+'%';
     if(voiced){on++;off=0;st.lastVoice=tn}else{off++;on=Math.max(0,on-1)}
     if(!speaking&&on>1){speaking=true;utt={start:tn,f:[],win:[]};onSpeechStart()}
@@ -652,7 +718,7 @@ const stopMic=keep=>{clearTimeout(tickT);if(stream)stream.getTracks().forEach(x=
 const goListen=async()=>{
   try{await startMic();st.listenOn=true;micNeedsTap=false;keepAwake();st.lastActive=now();
     if(VIEW==='olhos'){st.awake=true;tone(SND.wake)}else{st.awake=false;tone(SND.ok)}
-    $('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 40. Chame "'+BOT+'" ou toque na tela. O menu fica no botão •••.';
+    $('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 41. Chame "'+BOT+'" ou toque na tela. O menu fica no botão •••.';
     setTimeout(restoreEars,600);return true}
   catch(e){stopMic();return false}
 };
@@ -684,7 +750,7 @@ const WXT=c=>c===0?'Céu limpo':c===1?'Quase limpo':c===2?'Parcialmente nublado'
 const rainy=c=>(c>=51&&c<=67)||c>=80;
 const wcode=()=>fakeW!=null?fakeW:(wx&&wx.cur?wx.cur.weather_code:-1);
 const getWx=async()=>{try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,apparent_temperature,weather_code,cloud_cover,is_day,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability,is_day&forecast_hours=30&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=7`);
-  if(!r.ok)return;const j=await r.json();if(j&&j.current&&j.daily){wx={at:Date.now(),cur:j.current,d:j.daily,h:j.hourly};store.set('wx2',JSON.stringify(wx));ambTick(true)}}catch(e){}};
+  if(!r.ok)return;const j=await r.json();const wasRain=wx&&wx.cur&&rainy(wx.cur.weather_code);if(j&&j.current&&j.daily){if(wx&&wx.cur&&!wasRain&&rainy(j.current.weather_code)&&!isNight()){if(st.awake){st.ovGaze={g:[0,-.9],until:now()+1800};react('surpreso')}else st.peek={t0:performance.now(),up:true}}wx={at:Date.now(),cur:j.current,d:j.daily,h:j.hourly};store.set('wx2',JSON.stringify(wx));ambTick(true)}}catch(e){}};
 getWx();setInterval(getWx,15*60000);
 const fmtT=ms=>{const s=Math.max(0,Math.round(ms/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
 const hm=s=>{const m=String(s||'').match(/T(\d\d):(\d\d)/);return m?+m[1]+(+m[2])/60:null};
@@ -774,7 +840,7 @@ function ambTick(force){
 setInterval(()=>ambTick(false),1000);
 // sons sintetizados
 let sfx=null;
-const tone=seq=>{try{sfx=sfx||new (window.AudioContext||window.webkitAudioContext)();sfx.resume();let t0=sfx.currentTime+.02;
+const tone=(seq,force)=>{if(!force&&isNight()&&seq!==SND.alarm)return;try{sfx=sfx||new (window.AudioContext||window.webkitAudioContext)();sfx.resume();let t0=sfx.currentTime+.02;
   for(const [f,d,v] of seq){const o=sfx.createOscillator(),g=sfx.createGain();o.type='sine';o.frequency.setValueAtTime(f,t0);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v||.16,t0+.015);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(sfx.destination);o.start(t0);o.stop(t0+d+.05);t0+=d*.7}}catch(e){}};
 const SND={tech:[[1318,.07,.05],[1760,.07,.045],[2637,.16,.035]],wake:[[660,.16],[988,.28]],ok:[[880,.12,.12]],hum:[[520,.14],[640,.22]],sleep:[[740,.2],[494,.34]],alarm:[[988,.14,.5],[0,.12,.0001],[988,.14,.5],[0,.12,.0001],[988,.14,.5],[0,.12,.0001],[1318,.3,.5]]};
 // voz do robô
@@ -816,7 +882,7 @@ async function restoreEars(){
   if(!rec)startWords();
 }
 const speakOnce=(text,cb)=>{
-  const u=new SpeechSynthesisUtterance(text);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='pt-BR';{const S=VSTYLE[vStyle]||VSTYLE.suave;u.rate=S.rate;u.pitch=S.pitch}u.volume=1;
+  const u=new SpeechSynthesisUtterance(text);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='pt-BR';{const S=VSTYLE[vStyle]||VSTYLE.suave;u.rate=S.rate;u.pitch=S.pitch}u.volume=isNight()?.55:1;
   let fin=false,began=false;const end=ok=>{if(fin)return;fin=true;cb(ok)};
   u.onstart=()=>{began=true};u.onboundary=()=>{st.ttsPulse=1;began=true};u.onend=()=>end(began);u.onerror=()=>end(false);
   setTimeout(()=>{if(!began)end(false)},3000);setTimeout(()=>end(began),text.length*110+6000);
@@ -848,7 +914,15 @@ const stopAlarm=()=>{if(!timerRinging)return false;timerRinging=false;clearTimeo
 setInterval(()=>{if(st.timer&&Date.now()>=st.timer.end){st.timer=null;ringTimer()}
   const idle=st.awake&&!st.selfTalk&&!geminiBusy&&!ptt.active&&!timerRinging&&!demoT.length&&bar.classList.contains('hide');
   // já falou depois de acordar: some 1,5 s após terminar; sem nada acontecendo: some em 8 s
-  if(idle&&((ttsEnd>(st.wokeAt||0)&&now()-ttsEnd>1500)||now()-st.lastActive>Math.min(8000,sleepMs())))sleep()},500);
+  if(ttsEnd>lastTtsSeen){lastTtsSeen=ttsEnd;if(st.listenOn&&!timerRinging)st.addrUntil=Math.max(st.addrUntil,ttsEnd+8500)}
+  const wait=st.listenOn?8500:1500;
+  if(idle&&((ttsEnd>(st.wokeAt||0)&&now()-ttsEnd>wait)||now()-st.lastActive>Math.min(8000,sleepMs())))sleep();
+  peekTick()},500);
+let lastTtsSeen=0;
+// 13/15. espiadinha de dia, de vez em quando; e quando começa a chover
+st.nextPeek=now()+rand(5,12)*60000;
+function peekTick(){if(st.awake||st.peek||timerRinging||isNight()||now()<st.nextPeek)return;
+  st.peek={t0:performance.now(),up:false};chirp('curioso');st.nextPeek=now()+(PERSO==='calmo'?rand(30,60):rand(15,35))*60000}
 // comandos
 // ---- entendimento dos pedidos: texto normalizado (sem acento), intenções por palavras-chave, várias transcrições alternativas ----
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
@@ -884,6 +958,11 @@ const wxSpeech=()=>{const c=wx.cur,d=wx.d,t=Math.round(c.temperature_2m),fl=Math
   s+=r||rainy(c.weather_code)?'Leva guarda-chuva.':t>=30?'Está quente, bebe bastante água.':t<=14?'Está frio, pega um casaco.':w>=30?'Está ventando forte.':'';
   return s.trim()};
 // mostra o clima grande e animado no visor enquanto fala
+function greet(){const d=new Date(),k=d.toDateString(),h=d.getHours();if(store.get('greetDay')===k||h<5||h>=22)return false;
+  store.set('greetDay',k);const sd=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';let t=sd+(USER?', '+USER:'')+'! ';
+  if(wx&&wx.cur){t+=`Agora faz ${Math.round(wx.cur.temperature_2m)} graus, ${WXT(wx.cur.weather_code).toLowerCase()}. `;const r=nextHoursAll(9).find(x=>x.p>=50);if(r)t+=`Deve chover por volta das ${r.hr} horas. `}
+  t+=PERSO==='calmo'?'Em que posso ajudar?':'O que vamos fazer hoje?';
+  setTimeout(()=>{react('alegre');gesture('pulo');say(t)},500);return true}
 const replyWx=(text,day)=>{tone(SND.ok);showWxBig(day||0);st.addrUntil=now()+12000;say(text,()=>setTimeout(()=>showWxBig(false),900))};
 const needWx=()=>{if(wx&&wx.cur&&wx.d)return false;reply('Ainda não consegui buscar a previsão do tempo. Confira a internet do iPhone.','pensativo');return true};
 const handleCmd=c=>{
@@ -907,6 +986,16 @@ const handleCmd=c=>{
     return replyWx(wxSpeech())}
   if(/\bvoz (masculina|de homem)\b/.test(c)){pickVoice();if(!hasMale)return reply('Não tenho voz masculina instalada. Baixe a voz Felipe nos Ajustes do iPhone.');setGen('m');return reply('Pronto, agora falo com voz masculina.')}
   if(/\bvoz (feminina|de mulher)\b/.test(c)){setGen('f');return reply('Pronto, agora falo com voz feminina.')}
+  // joguinhos locais
+  if(/\bcara ou coroa\b/.test(c)){gesture('revirar');setTimeout(()=>{const r=Math.random()<.5?'cara':'coroa';react('alegre');reply('Deu '+r+'!')},1000);return true}
+  if(/\b(joga|jogar|rola|rolar|lanca|lancar|tira|tirar)\b.*\bdados?\b|^dados?$/.test(c)){gesture('revirar');setTimeout(()=>{const n=1+Math.floor(Math.random()*6);reply('Deu '+['um','dois','três','quatro','cinco','seis'][n-1]+'!','alegre')},1000);return true}
+  {const RPS=['pedra','papel','tesoura'],has=RPS.filter(x=>new RegExp('\\b'+x+'\\b').test(c));
+   if(has.length>=2||(/\bjokenpo\b/.test(c))){st.rps=now()+15000;st.addrUntil=now()+15000;gesture('pulo');return reply('Valendo! Fala: pedra, papel ou tesoura.')}
+   if(has.length===1&&(now()<(st.rps||0)||/\b(eu (escolho|jogo|vou de)|jokenpo)\b/.test(c))){st.rps=0;const me=RPS[Math.floor(Math.random()*3)],u=has[0];
+     const win={pedra:'tesoura',papel:'pedra',tesoura:'papel'};
+     if(me===u)return reply(`Eu também escolhi ${me}! Empate.`,'surpreso');
+     if(win[me]===u){gesture('rir');return reply(`Eu escolhi ${me}. Ganhei!`)}
+     gesture('aceno');return reply(`Eu escolhi ${me}. Você ganhou!`,'triste')}}
   // desligar a escuta por voz (para religar, só tocando na tela ou no botão do microfone)
   if(/\b(para|pare|parar|desliga|desative|desativa|desativar|deslig\w*)\b.*\b(escuta|escutar|ouvir|ouvindo|microfone)\b|\bmodo silencioso\b/.test(c)){tone(SND.ok);say('Tá bom, parei de escutar. Para me chamar de novo, toca na tela.',()=>{setListen(false);sleep()});return true}
   if(/\b(mostra o relogio|tela de descanso|pode sair|some daqui)\b/.test(c)||(short&&/\bbloqueio\b/.test(c))){tone(SND.ok);sleep();return true}
@@ -927,11 +1016,14 @@ function aiTurn(c){
   const slowT=setTimeout(()=>{if(!head&&geminiBusy)tone(SND.hum)},4500);
   const onRaw=(raw,final)=>{
     const p=splitHead(raw);if(!p.ready&&!final)return;
-    if(!head){head=p.head;st.reacts=st.reacts.filter(r=>r.m!=='pensativo');if(head.humor!=='neutro')react(head.humor);
+    if(!head){head=p.head;st.reacts=st.reacts.filter(r=>r.m!=='pensativo');if(head.humor!=='neutro')react(head.humor);chirpMood(head.humor);if(head.gesto&&head.gesto!=='nenhum')setTimeout(()=>gesture(head.gesto),250);
       if(head.acao==='timer'&&head.segundos>0)st.timer={end:Date.now()+Math.min(head.segundos,86400)*1000};
       if(head.acao==='cancelar_timer')st.timer=null;
       tone(SND.ok);talkOpen()}
-    const body=p.body;
+    let body=p.body;
+    // a linha MEMO: é para guardar, nunca para falar
+    if(!final){const nl=body.lastIndexOf('\n');if(nl>=0&&/^\s*M(E(M(O)?)?)?:?/i.test(body.slice(nl+1)))body=body.slice(0,nl)}
+    body=body.replace(/\n?[^\S\n]*MEMO:[\s\S]*$/i,'');
     // fala cada frase assim que ela termina de chegar
     let cutAt=-1;const re=/[.!?…:;](?=\s)/g;let m;re.lastIndex=said;while((m=re.exec(body)))if(m.index+1-said>=14)cutAt=m.index+1;
     if(final)cutAt=body.length;
@@ -941,6 +1033,7 @@ function aiTurn(c){
   };
   (async()=>{let r;try{r=await streamGemini(c,onRaw)}finally{geminiBusy=false;clearTimeout(slowT)}
     st.reacts=st.reacts.filter(x=>x.m!=='pensativo');
+    if(r.raw)saveMemo(r.raw);
     if(r.err){if(talk.open)talkClose();reply(r.err,'pensativo');if(lastErr)setTimeout(()=>caption(r.err,'Detalhe: '+lastErr),400);return}
     st.addrUntil=now()+30000;
     talkClose(head&&head.acao==='dormir'?()=>sleep(true):null);
@@ -969,6 +1062,7 @@ function onCommandText(txt,final,alts){
   if(called){st.addrUntil=now()+12000;st.lastActive=now();if(!st.awake)wake('nome')}
   if(!final)return false;
   if(!called&&now()>st.addrUntil)return false;
+  if(!st.awake)wake('nome');
   return runCommand(txt,alts,false);
 }
 // ---- tocar e falar: sessão única de reconhecimento, iniciada dentro do toque, com o microfone só para ela (o jeito mais confiável no iPhone) ----
@@ -983,6 +1077,7 @@ function startPTT(){
     if(best){heard.textContent='Ouvi: '+best;runCommand(best,alts,true)}else if(!ptt.err){tone(SND.sleep);setTimeout(()=>sleep(),600)}
     setTimeout(restoreEars,700)};
   r.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;best=t.trim();
+    const li=now();ptt.lastInt=li;V.scale+=.35;setTimeout(()=>{if(ptt.active&&ptt.lastInt===li)nod()},550);
     const last=e.results[e.results.length-1];alts=[];for(let k=1;k<last.length;k++)alts.push(last[k].transcript);
     caption(best||'…','Ouvindo');if(last.isFinal){try{r.stop()}catch(_){}finish()}};
   ptt.err=false;
@@ -990,7 +1085,7 @@ function startPTT(){
       :e.error==='network'?'O reconhecimento de voz precisa de internet. Confere o Wi-Fi.':e.error==='audio-capture'?'Não consegui usar o microfone. Fecha outros apps que usam o microfone.':'';
     if(m){ptt.err=true;say(m)}finish()};
   r.onend=finish;
-  try{r.start();earDot(true);react('curioso',1,2600);tone(SND.wake)}catch(e){ptt.active=false;say('Não consegui abrir o microfone. Toca de novo.');setTimeout(restoreEars,500);return}
+  try{r.start();ptt.startAt=now();earDot(true);react('curioso',1,2600);tone(SND.wake)}catch(e){ptt.active=false;say('Não consegui abrir o microfone. Toca de novo.');setTimeout(restoreEars,500);return}
   setTimeout(()=>{if(!done)try{r.stop()}catch(_){}},7000);
 }
 {const eb=$('ecoBtn'),set=v=>{ambEl.classList.toggle('eco',v);document.body.classList.toggle('eco',v);eb.setAttribute('aria-pressed',v);store.set('visor',v?'eco':'lcd')};set(store.get('visor')==='eco');eb.onclick=()=>set(!ambEl.classList.contains('eco'))}
@@ -1044,6 +1139,13 @@ async function testKey(k){
     note.textContent='Agora me chame de "'+v+'".';say('Prontinho. Agora meu nome é '+v+'.')};
 })();
 
+// jeito, sons, nome do usuário e memória
+{const pc=$('pCalmo'),pb=$('pBrinc'),sb=$('sonsBtn'),upd=()=>{pc.setAttribute('aria-pressed',PERSO==='calmo');pb.setAttribute('aria-pressed',PERSO!=='calmo');sb.setAttribute('aria-pressed',SONS)};upd();
+  pc.onclick=()=>{PERSO='calmo';store.set('perso',PERSO);upd();say('Tudo bem, vou ficar mais tranquilo.')};
+  pb.onclick=()=>{PERSO='brincalhao';store.set('perso',PERSO);upd();gesture('pulo');say('Oba! Modo brincalhão ligado.')};
+  sb.onclick=()=>{SONS=!SONS;store.set('sons',SONS?'1':'0');upd();if(SONS)chirp('feliz')};
+  const ui=$('userIn');ui.value=USER;$('saveUser').onclick=()=>{USER=ui.value.trim().split(/\s+/)[0]||'';store.set('userName',USER);if(USER){gesture('coracao');say('Prazer, '+USER+'!')}};
+  $('forget').onclick=()=>{MEM.length=0;store.set('memFacts','[]');USER='';store.set('userName','');ui.value='';chatHist.length=0;say('Pronto, esqueci tudo.')}}
 // cidade do clima (busca grátis Open-Meteo)
 (function(){const inp=$('cityIn');inp.value=CITY;
   $('saveCity').onclick=async()=>{const q=inp.value.trim();if(!q)return;$('saveCity').textContent='Buscando…';
@@ -1089,18 +1191,24 @@ bar.addEventListener('pointerdown',armHide);bar.addEventListener('input',armHide
 $('hideBtn').onclick=()=>bar.classList.add('hide');
 // toque longo (0,7 s) em qualquer lugar abre o menu
 let lpT=0,lpFired=false;
-cv.addEventListener('pointerdown',()=>{lpFired=false;clearTimeout(lpT);lpT=setTimeout(()=>{lpFired=true;try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}showBar()},700)});
+let pd=null,swiped=false;const taps=[];
+cv.addEventListener('pointerup',e=>{if(pd&&Math.hypot(e.clientX-pd.x,e.clientY-pd.y)>60&&now()-pd.t<1500&&!lpFired){swiped=true;if(!st.awake)wake('toque');gesture('carinho')}pd=null});
+cv.addEventListener('pointerdown',e=>{pd={x:e.clientX,y:e.clientY,t:now()};lpFired=false;clearTimeout(lpT);lpT=setTimeout(()=>{lpFired=true;try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}showBar()},700)});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>cv.addEventListener(ev,()=>clearTimeout(lpT)));
+cv.addEventListener('pointermove',e=>{if(pd&&Math.hypot(e.clientX-pd.x,e.clientY-pd.y)>20)clearTimeout(lpT)});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('click',()=>{
   if(lpFired){lpFired=false;return}
+  if(swiped){swiped=false;return}
   if(!audioUnlocked)unlockAudio();
   if(stopAlarm())return;
+  taps.push(now());while(taps.length&&now()-taps[0]>1100)taps.shift();
+  if(st.awake&&taps.length>=3){taps.length=0;if(ptt.active)try{ptt.r.abort()}catch(e){}gesture('rir');return}
   if(!bar.classList.contains('hide')){bar.classList.add('hide');return}
   st.lastActive=now();
   if(!st.listenOn){st.listenOn=true;$('listen').setAttribute('aria-pressed','true');$('earBtn').setAttribute('aria-pressed','true');keepAwake();$('start').hidden=true}
-  if(ptt.active){try{ptt.r.stop()}catch(e){}return}
-  if(!st.awake)wake('toque');
+  if(ptt.active){if(now()-(ptt.startAt||0)>700)try{ptt.r.stop()}catch(e){}return}
+  if(!st.awake){wake('toque');if(greet())return}
   startPTT();
 });
 requestAnimationFrame(loop);
