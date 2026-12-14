@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#000000">
-<title>Claude</title>
+<title>Pixo</title>
 <style>
 /* VOICE everyday, calm desk object
    IDEA a quiet desk robot's emissive eyes that listens, thinks and speaks
@@ -78,13 +78,13 @@ label,.lbl{font-size:13px;color:#9fc4e0}
 <button id="menuBtn" aria-label="Abrir menu">•••</button>
 <div id="cap" aria-live="polite"></div>
 <div id="start"><div class="card">
-  <h1>Claude</h1>
-  <p>Deixe este iPhone perto do celular em que você conversa com a IA por voz. A tela principal é o relógio. Para falar com o Claude, toque na tela e fale (o jeito mais confiável) ou diga "Claude" seguido do pedido. Ex.: "que horas são", "vai chover", "timer de 5 minutos". O menu fica no botão ••• no canto.</p>
+  <h1>Pixo</h1>
+  <p>O rosto de uma IA de verdade: tudo o que você fala vai direto para a Gemini, que responde em voz e escolhe a expressão dos olhos. Toque na tela e fale, ou diga "Pixo" + o pedido. Cole a chave grátis da Gemini no menu •••.</p>
   <p class="warn" id="warn" hidden>Você abriu pelo atalho da Tela de Início. Aqui o iPhone não libera o reconhecimento de palavras: para cores e reações a palavras, abra pelo Safari.</p>
   <button class="main" id="go">Começar a escutar</button>
   <button id="demoStart">Ver demonstração sem microfone</button>
   <p id="startMsg"></p>
-  <p style="font-size:12px;color:#5f86a5">Versão 26</p>
+  <p style="font-size:12px;color:#5f86a5">Pixo — versão 29 (IA direta, Gemini grátis)</p>
 </div></div>
 <div id="bar" class="hide">
   <div class="row" id="moods"></div>
@@ -92,13 +92,20 @@ label,.lbl{font-size:13px;color:#9fc4e0}
   <div class="row"><button id="viewBtn">Tela principal: relógio</button><button id="sleepNow">Mostrar relógio agora</button><button id="wakeVoice" aria-pressed="false">Acordar com qualquer voz</button></div>
   <div class="row"><label for="voiceSel">Voz</label><select id="voiceSel" style="flex:1 1 160px;min-height:40px;font:inherit;font-size:14px;border-radius:12px;background:#081a2c;color:#cfe9ff;border:1px solid #1d4a70;padding:0 8px"></select><button id="testCmd">Ouvir</button></div>
   <div id="voiceTip" style="font-size:12.5px;color:#7fa6c4"></div>
-  <div class="row"><span class="lbl">Quem fala (opcional):</span><button id="calIA">Gravar voz da IA</button><button id="calEu">Gravar minha voz</button><button id="calClear">Apagar gravações</button><button id="relearn">Reaprender</button></div>
-  <div id="det" style="font-size:12.5px;color:#a9d8ff"></div>
-  <div id="who">Nenhuma voz gravada: os olhos tratam toda fala como alguém conversando com eles.</div>
+  <div class="row" style="flex-wrap:wrap;gap:6px;align-items:center">
+    <label for="geminiKey" style="white-space:nowrap">Chave Gemini (grátis):</label>
+    <input id="geminiKey" type="password" placeholder="Cole a chave de aistudio.google.com" style="flex:1 1 180px;min-height:36px;font:inherit;font-size:13px;border-radius:10px;background:#081a2c;color:#cfe9ff;border:1px solid #1d4a70;padding:0 10px">
+    <button id="saveKey">Salvar</button>
+  </div>
+  <div class="row"><label for="cityIn">Cidade (clima):</label><input id="cityIn" placeholder="Ex.: Curitiba" style="flex:1 1 160px;min-height:36px;font:inherit;font-size:13px;border-radius:10px;background:#081a2c;color:#cfe9ff;border:1px solid #1d4a70;padding:0 10px"><button id="saveCity">Salvar cidade</button></div>
+  <div id="keyStatus" style="font-size:12.5px;color:#7fa6c4;margin-top:-4px"></div>
+  <div class="row" hidden><span class="lbl">Quem fala (opcional):</span><button id="calIA">Gravar voz da IA</button><button id="calEu">Gravar minha voz</button><button id="calClear">Apagar gravações</button><button id="relearn">Reaprender</button></div>
+  <div id="det" hidden style="font-size:12.5px;color:#a9d8ff"></div>
+  <div id="who" hidden>Nenhuma voz gravada: os olhos tratam toda fala como alguém conversando com eles.</div>
   <div class="row"><label for="sens">Sensibilidade</label><input id="sens" type="range" min="1" max="10" value="8"><div id="lvl"><i></i></div></div>
   <div id="heard"></div>
   <div style="font-size:11.5px;color:#5f86a5">Fotos de praia: Unsplash (licença livre). Clima: Open-Meteo.</div>
-  <div id="note">Versão 26. Toque na tela para falar com o Claude. O menu fica no botão •••.</div>
+  <div id="note">Versão 29. Toque na tela para falar com o Pixo. O menu fica no botão •••.</div>
 </div>
 
 <script>
@@ -108,6 +115,77 @@ const detEl=document.getElementById('det');const cv=$('face'),ctx=cv.getContext(
 const now=()=>performance.now(),rand=(a,b)=>a+Math.random()*(b-a),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+
+// ---------- Gemini (API gratuita): a IA fala E escolhe a expressão do rosto ----------
+// Cole sua chave grátis de https://aistudio.google.com/apikey
+// A chave fica só neste iPhone (localStorage). Não compartilhe a página com a chave colada.
+let GEMINI_KEY = store.get('geminiKey') || '';
+// o gemini-2.0-flash foi desligado pelo Google em 01/06/2026; tenta os modelos atuais em ordem
+const GEMINI_MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash', 'gemini-flash-latest'];
+let geminiModel = store.get('geminiModel') || GEMINI_MODELS[0];
+const AI_MOODS = ['neutro','feliz','alegre','curioso','pensativo','surpreso','sereno','triste','bravo','sonolento'];
+const AI_ACTIONS = ['nenhuma','timer','cancelar_timer','dormir'];
+const SYSTEM_PROMPT = `Você é o Pixo, um pequeno robô de mesa com dois olhos luminosos numa tela. Você é uma inteligência artificial de verdade e esse rosto é o seu: o humor que você escolher aparece nos seus olhos.
+Fale em português brasileiro, curto e natural (1 a 3 frases), porque sua resposta é falada em voz alta. Nada de markdown, listas, emojis ou símbolos. Seja útil, calmo, curioso e um pouco engraçado quando couber. Pode falar de qualquer assunto.
+Responda SEMPRE com JSON: {"fala": texto falado, "humor": um de ${AI_MOODS.join(', ')}, "acao": uma de ${AI_ACTIONS.join(', ')}, "segundos": número}.
+Escolha o humor que combina com o que você sente ao responder (o normal é feliz ou curioso; triste para notícias ruins; surpreso para algo inesperado; bravo só de brincadeira).
+Use acao "timer" com "segundos" quando pedirem timer, alarme ou lembrete de tempo; "cancelar_timer" para cancelar; "dormir" quando se despedirem ou mandarem descansar; senão "nenhuma".`;
+const chatHist = []; let lastChat = 0, geminiBusy = false;
+const wxCtx = () => { try{ if(!wx||!wx.cur||!wx.d) return 'Clima: indisponível agora.';
+  return `Clima em ${CITY}: agora ${Math.round(wx.cur.temperature_2m)} graus (sensação ${Math.round(wx.cur.apparent_temperature)}), ${WXT(wx.cur.weather_code).toLowerCase()}. ` + [0,1,2,3,4].map(prevDia).join(' ');
+  }catch(e){ return ''; } };
+const ctxNow = () => `\nContexto: agora é ${new Date().toLocaleString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}. ${wxCtx()} ${st.timer ? 'Timer ligado, faltam '+fmtDur(st.timer.end-Date.now())+'.' : 'Nenhum timer ligado.'}`;
+const SCHEMA = { type:'OBJECT', properties:{ fala:{type:'STRING'}, humor:{type:'STRING', enum:AI_MOODS}, acao:{type:'STRING', enum:AI_ACTIONS}, segundos:{type:'INTEGER'} }, required:['fala','humor','acao'] };
+const parseAI = txt => {
+  let o = null; try{ o = JSON.parse(txt); }catch(e){ const m = txt.match(/\{[\s\S]*\}/); if(m) try{ o = JSON.parse(m[0]); }catch(_){} }
+  if(!o || typeof o.fala !== 'string') o = { fala: txt, humor: 'feliz', acao: 'nenhuma' };
+  o.fala = o.fala.replace(/[*#_`]/g,'').trim() || 'Hmm, me perdi aqui.';
+  if(!AI_MOODS.includes(o.humor)) o.humor = 'feliz';
+  if(!AI_ACTIONS.includes(o.acao)) o.acao = 'nenhuma';
+  return o;
+};
+const errAI = fala => ({ fala, humor: 'pensativo', acao: 'nenhuma', erro: true });
+
+async function askGemini(userText){
+  if(!GEMINI_KEY) return errAI('Ainda não tenho a chave da Gemini. Abra o menu, cole a chave gratuita e salve.');
+  if(now() - lastChat > 5*60000) chatHist.length = 0; // assunto novo depois de 5 min parado
+  const contents = [...chatHist, { role:'user', parts:[{ text:userText }] }];
+  const order = [geminiModel, ...GEMINI_MODELS.filter(m => m !== geminiModel)];
+  for (const useSchema of [true, false]) for (const model of order){
+    const gc = { temperature:0.8, maxOutputTokens:1024 };
+    if(useSchema){ gc.responseMimeType = 'application/json'; gc.responseSchema = SCHEMA; }
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 15000);
+    try{
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method:'POST', signal:ctl.signal,
+        headers:{ 'Content-Type':'application/json', 'x-goog-api-key':GEMINI_KEY },
+        body: JSON.stringify({ systemInstruction:{ parts:[{ text: SYSTEM_PROMPT + ctxNow() }] }, contents, generationConfig: gc })
+      });
+      clearTimeout(to);
+      if(r.status === 404) continue;
+      if(!r.ok){
+        const err = await r.text(); console.warn('Gemini', model, r.status, err);
+        if(/API_KEY|api key/i.test(err) || r.status === 401 || r.status === 403) return errAI('A chave da Gemini foi recusada. Confira no menu.');
+        if(r.status === 429) return errAI('Bati no limite gratuito da Gemini. Tenta daqui a pouquinho.');
+        if(r.status === 400) continue;
+        return errAI('A Gemini não respondeu agora. Tenta de novo em alguns segundos.');
+      }
+      const data = await r.json();
+      const txt = (data?.candidates?.[0]?.content?.parts || []).filter(p => p.text && !p.thought).map(p => p.text).join('').trim();
+      if(!txt) return errAI('Hmm, não consegui formular uma resposta.');
+      const o = parseAI(txt);
+      if(model !== geminiModel){ geminiModel = model; store.set('geminiModel', model); }
+      chatHist.push({ role:'user', parts:[{ text:userText }] }, { role:'model', parts:[{ text: JSON.stringify({fala:o.fala, humor:o.humor, acao:o.acao}) }] });
+      while(chatHist.length > 16) chatHist.shift();
+      lastChat = now();
+      return o;
+    }catch(e){
+      clearTimeout(to); console.warn(e);
+      return errAI(e.name === 'AbortError' ? 'A Gemini demorou demais. Tenta de novo.' : 'Estou sem internet para pensar. Confere o Wi-Fi do iPhone.');
+    }
+  }
+  return errAI('Nenhum modelo da Gemini respondeu. Talvez o Google tenha trocado os nomes; precisa atualizar a página.');
+}
 
 // ---------- humores como conjuntos de parâmetros ----------
 const BLUE=[56,176,255],YELLOW=[255,196,56],RED=[255,72,64];
@@ -120,14 +198,15 @@ const MOODS={
   alegre:   {n:'Muito feliz',lid:0,  ang:.06, smile:.36,asym:0,  tilt:0,   scale:1.02,hue:'y',w:0},
   surpreso: {n:'Surpreso',   lid:0,  ang:0,   smile:0,  asym:0,  tilt:0,   scale:1.04,hue:'',w:0},
   bravo:    {n:'Bravo',      lid:.22,ang:-.42,smile:0,  asym:0,  tilt:0,   scale:.99, hue:'r',w:0},
-  sonolento:{n:'Sonolento',  lid:.66,ang:.12, smile:0,  asym:0,  tilt:0,   scale:.99, hue:'',w:0}
+  sonolento:{n:'Sonolento',  lid:.66,ang:.12, smile:0,  asym:0,  tilt:0,   scale:.99, hue:'',w:0},
+  triste:   {n:'Triste',     lid:.24,ang:.34, smile:0,  asym:0,  tilt:-.02,scale:.97, hue:'',w:0}
 };
 const PK=['lid','ang','smile','asym','tilt','scale'];
 // mistura: recebe {humor: peso} e devolve os parâmetros ponderados, mais a cor
 const blend=w=>{
   const out={lid:0,ang:0,smile:0,asym:0,tilt:0,scale:0};let tot=0,wy=0,wr=0;
   for(const k in w)tot+=w[k];tot=tot||1;
-  for(const k in w){const m=MOODS[k],f=w[k]/tot;for(const p of PK)out[p]+=m[p]*f;if(m.hue==='y')wy+=f;if(m.hue==='r')wr+=f}
+  for(const k in w){const m=MOODS[k];if(!m)continue;const f=w[k]/tot;for(const p of PK)out[p]+=m[p]*f;if(m.hue==='y')wy+=f;if(m.hue==='r')wr+=f}
   // cor: o azul só cede quando o humor colorido domina (evita tons sujos no meio do caminho)
   const ky=smooth(.25,.45,wy),kr=smooth(.25,.45,wr),c=kr>ky?RED:YELLOW,k=Math.max(ky,kr);
   // a troca de cor passa por um branco azulado (um "flash" de tela), nunca por tons sujos
@@ -136,7 +215,7 @@ const blend=w=>{
   return out;
 };
 // reações: pesos que sobem rápido, seguram e somem devagar
-const REACT={alegre:[2.4,3800],bravo:[2.4,3800],surpreso:[1.6,1400],curioso:[1.8,2600],pensativo:[1.2,2200],feliz:[1.2,3000]};
+const REACT={triste:[2,4200],sereno:[1.4,3000],sonolento:[1.4,3000],alegre:[2.4,3800],bravo:[2.4,3800],surpreso:[1.6,1400],curioso:[1.8,2600],pensativo:[1.2,2200],feliz:[1.2,3000]};
 const st={base:'neutro',prev:'neutro',baseAt:-1e5,auto:true,nextAuto:now()+rand(60000,120000),reacts:[],
   mode:'idle',lastVoice:0,level:0,bands:[0,0,0,0,0,0],talk:0,speakW:0,
   gaze:[0,0],nextGaze:now()+3000,ovGaze:null,ovTilt:null,
@@ -325,6 +404,7 @@ const aprenderHumano=v=>{if(!isFinite(v))return;humanHist.push(+v.toFixed(1));if
 const recentUtts=[];
 const markHuman=()=>{st.calledAt=now();for(const u of recentUtts)if(!u.lab&&u.end>now()-5000){u.lab=1;aprenderHumano(u.g)}};
 const classify=(win,cur)=>{
+  if(store.get('outraIA')!=='1')return 'ouvindo';
   const x=stats(win).m;
   if(prof.ia&&prof.eu){const w=sepW(),r=wdist(x,prof.ia,w)/Math.max(.05,wdist(x,prof.eu,w));lastRatio=r;if(r<.6)return 'falando';if(r>1/.85)return 'ouvindo';return cur==='falando'?'falando':'ouvindo'}
   const g=x[1];lastRatio=g;if(!isFinite(g))return 'ouvindo';
@@ -450,7 +530,7 @@ const stopMic=keep=>{clearTimeout(tickT);if(stream)stream.getTracks().forEach(x=
 const goListen=async()=>{
   try{await startMic();st.listenOn=true;micNeedsTap=false;keepAwake();st.lastActive=now();
     if(VIEW==='olhos'){st.awake=true;tone(SND.wake)}else{st.awake=false;tone(SND.ok)}
-    $('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 26. Toque na tela para falar com o Claude. O menu fica no botão •••.';
+    $('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 29. Toque na tela para falar com o Pixo. O menu fica no botão •••.';
     setTimeout(restoreEars,600);return true}
   catch(e){stopMic();return false}
 };
@@ -461,7 +541,7 @@ $('listen').onclick=async()=>{unlockAudio();if(st.listenOn){st.listenOn=false;st
 if(navigator.standalone)$('warn').hidden=false;
 
 // ---------- Claude: modo descanso, clima, sons, voz e comandos ----------
-const CITY='Belo Horizonte',LAT=-19.92,LON=-43.94;
+let CITY=store.get('cidade')||'Belo Horizonte',LAT=+(store.get('lat')||-19.92),LON=+(store.get('lon')||-43.94);
 // no modo relógio, o Claude volta a dormir 25 s depois da última fala; no modo olhos, só dorme quando pedirem
 const sleepMs=()=>VIEW==='bloqueio'?25000:Infinity;
 let VIEW=store.get('view')==='olhos'?'olhos':'bloqueio';
@@ -599,7 +679,7 @@ setInterval(()=>{if(st.timer&&Date.now()>=st.timer.end){st.timer=null;ringTimer(
 // comandos
 // ---- entendimento dos pedidos: texto normalizado (sem acento), intenções por palavras-chave, várias transcrições alternativas ----
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
-const WAKES=new Set(['claude','cloud','clode','clod','claud','claudi','claudio','claudia','cloude','clauder','cload','claus','klaud','klaude','claudy','eiclaude','heyclaude','eclaude','aiclaude','oiclaude','eicloud','heycloud']);
+const WAKES=new Set(['pixo','pixu','picho','pichu','pixel','pixos','pinxo','pixoo','claude','cloud','clode','clod','claud','claudi','claudio','claudia','cloude','clauder','cload','claus','klaud','klaude','claudy','eiclaude','heyclaude','eclaude','aiclaude','oiclaude','eicloud','heycloud']);
 const isWake=w=>WAKES.has(w)||(/^(cl|kl|e?i?cl|hey)/.test(w)&&w.length>=4&&w.length<=9&&(lev(w.replace(/^(ei|hey|e|oi)(?=cl)/,''),'claude')<=1||lev(w,'cloud')<=1));
 const lev=(a,b)=>{const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]};
 const splitWake=c=>{const t=c.split(' '),i=t.findIndex(isWake);return i<0?null:t.slice(i+1).join(' ')};
@@ -618,15 +698,17 @@ const prevDia=i=>`${diaNome(i)}: ${WXT(wx.d.weather_code[i]).toLowerCase()}, ent
 let capT=0;const caption=(main,small)=>{const c=$('cap');c.innerHTML='';const m=document.createElement('div');m.textContent=main;c.appendChild(m);if(small){const sm=document.createElement('small');sm.textContent=small;c.appendChild(sm)}c.classList.add('on');clearTimeout(capT);capT=setTimeout(()=>c.classList.remove('on'),Math.max(5000,main.length*90))};
 let lastHeard='';
 const reply=(text,mood)=>{tone(SND.ok);if(mood)react(mood);caption(text,lastHeard?'Ouvi: '+lastHeard:'');st.addrUntil=now()+12000;setTimeout(()=>say(text),260)};
-const needWx=()=>{if(wx&&wx.cur&&wx.d)return false;reply('Ainda não consegui buscar a previsão do tempo. Confira a internet do iPhone.','triste');return true};
+const needWx=()=>{if(wx&&wx.cur&&wx.d)return false;reply('Ainda não consegui buscar a previsão do tempo. Confira a internet do iPhone.','pensativo');return true};
 const handleCmd=c=>{
   if(!c)return false;
+  if(GEMINI_KEY)return aiTurn(c);
   if(/\b(cancel\w*|para|pare|parar|deslig\w*|tira|apaga)\b.*\b(timer|alarme|temporizador|cronometro)\b/.test(c)){if(!st.timer)return reply('Não tem nenhum timer ligado.');st.timer=null;return reply('Timer cancelado.')}
   if(/\b(quanto tempo falta|quanto falta|tempo restante)\b/.test(c))return reply(st.timer?`Faltam ${fmtDur(st.timer.end-Date.now())}.`:'Não tem nenhum timer ligado.');
   if(/\b(timer|temporizador|cronometro|alarme|despertador|contagem|me avis\w*|me lembr\w*|me cham\w*)\b/.test(c)){const ms=parseDur(c);if(!ms)return reply('De quanto tempo? Por exemplo: timer de 5 minutos.');st.timer={end:Date.now()+ms};return reply(`Timer de ${fmtDur(ms)}, começando agora.`,'feliz')}
-  if(/\bhoras?\b/.test(c))return reply(horaTxt()+'.');
+  const short=c.split(' ').length<=5;
+  if(/\b(que horas|horas sao|que hora e|hora certa)\b/.test(c)||(short&&/^(e )?(as )?horas?$/.test(c)))return reply(horaTxt()+'.');
   if(/\b(que dia|qual (e )?(a )?data|data de hoje|dia e hoje|dia de hoje|que data)\b/.test(c))return reply('Hoje é '+new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})+'.');
-  if(/\b(tempo|clima|previsao|chov\w*|chuva|guarda chuva|temperatura|graus|calor|frio|quente|esquent\w*|esfri\w*|sol|nublado|ceu|la fora|semana|amanha)\b/.test(c)){
+  if(/\b(clima|previsao|chov\w*|chuva|guarda chuva|temperatura|quantos graus|esta frio|ta frio|faz frio|esta calor|ta calor|faz calor|esta quente|ta quente|nublado|como (esta|ta) o tempo|tempo (hoje|amanha|la fora|agora))\b/.test(c)){
     if(needWx())return;const d=wx.d,day=/\bdepois de amanha\b/.test(c)?2:/\bamanha\b/.test(c)?1:0;
     if(/\b(semana|proximos dias)\b/.test(c))return reply('Previsão: '+[1,2,3,4,5].map(prevDia).join(' '));
     if(/\b(chov\w*|chuva|guarda chuva|molhar)\b/.test(c)){const pr=d.precipitation_probability_max[day]??0,q=day===2?'depois de amanhã':day?'amanhã':'hoje';
@@ -634,14 +716,30 @@ const handleCmd=c=>{
     if(day)return reply(prevDia(day));
     if(/\b(temperatura|graus|calor|frio|quente|esquent\w*|esfri\w*)\b/.test(c))return reply(`Agora faz ${Math.round(wx.cur.temperature_2m)} graus, com sensação de ${Math.round(wx.cur.apparent_temperature)}. Máxima de ${Math.round(d.temperature_2m_max[0])} e mínima de ${Math.round(d.temperature_2m_min[0])}.`);
     return reply(`Agora em ${CITY}: ${Math.round(wx.cur.temperature_2m)} graus, ${WXT(wx.cur.weather_code).toLowerCase()}. `+prevDia(0))}
-  if(/\b(relogio|tela de descanso|bloqueio|pode sair|some)\b/.test(c)){tone(SND.ok);caption('Tá bom.');sleep();return true}
-  if(/\b(dormir|dorme|descansar|descansa|pode ir|tchau|ate mais|ate logo|boa noite)\b/.test(c)){const t=/boa noite/.test(c)?'Boa noite! Dorme bem.':'Tá bom, vou descansar.';tone(SND.ok);caption(t);say(t,()=>sleep());return true}
+  if(/\b(mostra o relogio|tela de descanso|pode sair|some daqui)\b/.test(c)||(short&&/\b(relogio|bloqueio)\b/.test(c))){tone(SND.ok);caption('Tá bom.');sleep();return true}
+  if(/\b(vai dormir|pode dormir|dorme|vai descansar|pode descansar|descansa|pode ir|tchau|ate mais|ate logo)\b/.test(c)||(short&&/\bboa noite\b/.test(c))){const t=/boa noite/.test(c)?'Boa noite! Dorme bem.':'Tá bom, vou descansar.';tone(SND.ok);caption(t);say(t,()=>sleep());return true}
   if(/\b(obrigad\w*|valeu|brigad\w*)\b/.test(c))return reply('De nada!','feliz');
-  if(/\b(quem e voce|seu nome|como voce se chama|o que voce faz|o que voce sabe|ajuda|comandos)\b/.test(c))return reply('Eu sou o Claude! Posso dizer as horas, a data, o clima, se vai chover, a previsão de amanhã e da semana, e marcar timers.','feliz');
-  if(/\b(bom dia|boa tarde|oi|ola|e ai|tudo bem|tudo bom|opa)\b/.test(c)){const h=new Date().getHours();return reply((h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+'! Tô aqui, pode pedir.','feliz')}
-  return false;
+  if(/\b(quem e voce|seu nome|como voce se chama|o que voce faz|quais (sao )?(os )?comandos)\b/.test(c))return reply('Eu sou o Pixo! Sem a chave da Gemini eu só digo horas, data, clima e faço timers. Com a chave, converso sobre qualquer coisa.','feliz');
+  if(short&&/\b(bom dia|boa tarde|oi|ola|e ai|tudo bem|tudo bom|opa)\b/.test(c)){const h=new Date().getHours();return reply((h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+'! Tô aqui, pode pedir.','feliz')}
+
+  return aiTurn(c);
 };
+// um turno com a IA: olhar pensativo enquanto espera, depois fala com o humor e a ação que a IA escolheu
+function aiTurn(c){
+  if(geminiBusy){caption('Ainda pensando…');return true}
+  geminiBusy=true;react('pensativo',1.6,15000);st.ovGaze={g:[Math.random()<.5?-.5:.5,-.5],until:now()+1400};
+  caption('Pensando…',lastHeard?'Ouvi: '+lastHeard:'');st.addrUntil=now()+30000;st.lastActive=now();
+  (async()=>{let o;try{o=await askGemini(c)}finally{geminiBusy=false}
+    st.reacts=st.reacts.filter(r=>r.m!=='pensativo');st.lastActive=now();
+    if(o.acao==='timer'&&o.segundos>0)st.timer={end:Date.now()+Math.min(o.segundos,86400)*1000};
+    if(o.acao==='cancelar_timer')st.timer=null;
+    if(o.acao==='dormir'){tone(SND.ok);react(o.humor);caption(o.fala);say(o.fala,()=>{chatHist.length=0;sleep()});return}
+    reply(o.fala,o.humor==='neutro'?null:o.humor);
+  })();
+  return true;
+}
 // tenta a transcrição principal e as alternativas; direct = veio do "tocar e falar"
+
 function runCommand(text,alts,direct){
   const cands=[text,...(alts||[])].map(norm).filter(Boolean);if(!cands.length)return false;
   let named=false,nameOnly=true;
@@ -686,10 +784,34 @@ function startPTT(){
 $('sleepNow').onclick=()=>{bar.classList.add('hide');sleep()};
 const viewBtn=$('viewBtn'),viewTxt=()=>{viewBtn.textContent='Tela principal: '+(VIEW==='bloqueio'?'relógio':'olhos');$('sleepNow').textContent=VIEW==='bloqueio'?'Mostrar relógio agora':'Mostrar relógio'};viewTxt();
 viewBtn.onclick=()=>{VIEW=VIEW==='bloqueio'?'olhos':'bloqueio';store.set('view',VIEW);viewTxt();bar.classList.add('hide');if(VIEW==='bloqueio')sleep();else wake('toque')};
-$('voiceSel').onchange=e=>{store.set('voz',e.target.value);pickVoice();say('Oi, eu sou o Claude.')};
+$('voiceSel').onchange=e=>{store.set('voz',e.target.value);pickVoice();say('Oi, eu sou o Pixo.')};
 const wvBtn=$('wakeVoice');wvBtn.setAttribute('aria-pressed',st.wakeOnVoice);
 wvBtn.onclick=()=>{st.wakeOnVoice=!st.wakeOnVoice;wvBtn.setAttribute('aria-pressed',st.wakeOnVoice);store.set('wakeVoice',st.wakeOnVoice?'1':'0')};
-$('testCmd').onclick=()=>{unlockAudio();bar.classList.add('hide');lastHeard='(teste)';setTimeout(()=>say('Oi, eu sou o Claude. '+horaTxt()+'.'),150)};
+$('testCmd').onclick=()=>{unlockAudio();bar.classList.add('hide');lastHeard='(teste)';setTimeout(()=>say('Oi, eu sou o Pixo. '+horaTxt()+'.'),150)};
+
+// Gemini key UI
+(function(){
+  const inp=$('geminiKey'), stEl=$('keyStatus');
+  if(!inp||!stEl)return;
+  if(GEMINI_KEY){inp.value=GEMINI_KEY;stEl.textContent='Chave salva neste iPhone. Pode conversar livremente.';stEl.style.color='#5fe3a1'}
+  else{stEl.textContent='Sem chave: só comandos locais (horas, clima, timer). Pegue uma grátis em aistudio.google.com/apikey'}
+  $('saveKey').onclick=()=>{
+    const v=(inp.value||'').trim();
+    GEMINI_KEY=v;store.set('geminiKey',v);
+    if(v){stEl.textContent='Chave salva! Agora pode conversar de qualquer assunto.';stEl.style.color='#5fe3a1';say('Chave salva. Pode falar comigo.')}
+    else{stEl.textContent='Chave apagada.';stEl.style.color='#7fa6c4'}
+  };
+})();
+
+// cidade do clima (busca grátis Open-Meteo)
+(function(){const inp=$('cityIn');inp.value=CITY;
+  $('saveCity').onclick=async()=>{const q=inp.value.trim();if(!q)return;$('saveCity').textContent='Buscando…';
+    try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=pt&name='+encodeURIComponent(q));const j=await r.json();const g=j.results&&j.results[0];
+      if(!g){caption('Não achei essa cidade.');return}
+      CITY=g.name;LAT=g.latitude;LON=g.longitude;store.set('cidade',CITY);store.set('lat',LAT);store.set('lon',LON);inp.value=CITY+(g.admin1?' ('+g.admin1+')':'');
+      wx=null;store.set('wx2','null');await getWx();caption('Cidade salva: '+CITY+'.')}
+    catch(e){caption('Sem internet para buscar a cidade.')}
+    finally{$('saveCity').textContent='Salvar cidade'}}})();
 
 // ---------- demonstração ----------
 let demoT=[];
