@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta charset="utf-8"><link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#000000">
 <title>Orion</title>
@@ -39,30 +39,31 @@ label,.lbl{font-size:13px;color:#9fc4e0}
 #amb{position:fixed;inset:0;z-index:0;overflow:hidden;background:#000;display:grid;place-items:center}
 #amb.off{visibility:hidden}
 #amb.off #sleepy svg{animation-play-state:paused}
-#lcdWrap{transition:transform 3s ease}
-#lcd{position:relative;width:min(90vw,150vh,1100px);padding:clamp(10px,2.6vmin,28px) clamp(16px,3.4vmin,38px) clamp(10px,2.2vmin,24px);border-radius:clamp(10px,2.2vmin,24px);
+#lcdWrap{transition:transform 3s ease;width:100%;height:100%;display:grid;place-items:center}
+#lcd{position:relative;width:calc(100vw - 22px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));height:calc(100vh - 22px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;padding:clamp(8px,2.4vmin,26px) clamp(14px,3.2vmin,36px);border-radius:clamp(10px,2.2vmin,24px);
   background:linear-gradient(172deg,#b9c2a8 0%,#a3ad92 55%,#949f84 100%);color:#1a2016;
-  box-shadow:inset 0 3px 8px rgba(0,0,0,.38),inset 0 -1px 0 rgba(255,255,255,.22),0 0 0 clamp(5px,1.1vmin,11px) #141518,0 0 0 calc(clamp(5px,1.1vmin,11px) + 2px) #2b2e33;
+  box-shadow:inset 0 3px 8px rgba(0,0,0,.38),inset 0 -1px 0 rgba(255,255,255,.22),0 0 0 4px #141518,0 0 0 5px #2b2e33;
   font-family:ui-monospace,Menlo,"Courier New",monospace;transition:filter 3s}
 #lcd:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,0) 38%)}
 #amb.night #lcd{filter:brightness(.36) contrast(1.15)}
 #lcdTop,#lcdBot{display:flex;justify-content:space-between;align-items:center;gap:8px 14px;flex-wrap:wrap;text-transform:uppercase}
-#lcdTop{font-weight:800;letter-spacing:.14em;font-size:clamp(13px,3vmin,30px)}
+#lcdTop{font-weight:800;letter-spacing:.14em;font-size:clamp(14px,5.2vmin,46px)}
 #lcdTop .ind{display:flex;gap:.9em;font-size:.62em;letter-spacing:.08em}
 #lcdTop .ind i{font-style:normal;opacity:.08}#lcdTop .ind i.on{opacity:1}
-#clk{display:block;width:100%;height:auto;margin:clamp(4px,1.2vmin,12px) 0}
+#clk{display:block;flex:1;width:100%;min-height:0;margin:clamp(2px,1vmin,10px) 0}
 #clk .s{fill:#1a2016;transition:opacity .08s}
 #clk .s.off{opacity:.065}
 #clk .col{fill:#1a2016;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:.065}}
-#lcdBot{font-weight:700;letter-spacing:.06em;font-size:clamp(11px,2.2vmin,22px)}
+#lcdBot{font-weight:700;letter-spacing:.06em;font-size:clamp(12px,4vmin,34px)}
 #lcdBot svg{width:1.35em;height:1.35em;flex:none;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.3em;margin-right:.3em}
 #lcdBot .dim{opacity:.72}
-#sleepy{position:absolute;right:calc(env(safe-area-inset-right,0px) + 18px);top:calc(env(safe-area-inset-top,0px) + 16px);display:flex;align-items:center;gap:8px;opacity:.8}
+#sleepy{position:absolute;z-index:2;right:calc(env(safe-area-inset-right,0px) + 22px);top:calc(env(safe-area-inset-top,0px) + 18px);display:flex;align-items:center;gap:8px;opacity:.8}
 #sleepy svg{width:40px;height:14px;stroke:#fff;stroke-width:2.6;fill:none;stroke-linecap:round;animation:breathe 4.6s ease-in-out infinite;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
 @keyframes breathe{50%{transform:scaleX(.88)}}
 #earDot{display:block;width:7px;height:7px;border-radius:50%;background:#5fe3a1;box-shadow:0 0 8px #5fe3a1;opacity:0;transition:opacity .4s}
 #earDot.on{opacity:1}
+#amb:not(.off)~#menuBtn{opacity:.04}
 #menuBtn{position:fixed;z-index:7;left:calc(env(safe-area-inset-left,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 8px);min-height:36px;padding:0 13px;border-radius:18px;border:0;background:rgba(0,0,0,.28);color:rgba(255,255,255,.7);font-size:15px;letter-spacing:2px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 @media (prefers-reduced-motion:reduce){#clk .col{animation:none}}
 
@@ -72,10 +73,10 @@ label,.lbl{font-size:13px;color:#9fc4e0}
 <div id="amb" aria-hidden="true">
   <div id="lcdWrap"><div id="lcd">
     <div id="lcdTop"><span id="dow">---</span><span class="ind"><i id="indAl">TIMER</i><i id="indWx">CLIMA</i></span><span id="dmy">--.--</span></div>
-    <svg id="clk" viewBox="-14 -8 446 118" role="img" aria-label="Relógio"></svg>
+    <svg id="clk" viewBox="-6 -4 430 110" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Relógio"></svg>
     <div id="lcdBot"></div>
   </div></div>
-  <div id="sleepy"><i id="earDot"></i><svg viewBox="0 0 60 20"><path d="M5 8q8 8 16 0M39 8q8 8 16 0"/></svg></div>
+  <div id="sleepy"><i id="earDot"></i></div>
 </div>
 <canvas id="face" aria-label="Olhos do robô"></canvas>
 <button id="menuBtn" aria-label="Abrir menu">•••</button>
@@ -87,7 +88,7 @@ label,.lbl{font-size:13px;color:#9fc4e0}
   <button class="main" id="go">Começar a escutar</button>
   <button id="demoStart">Ver demonstração sem microfone</button>
   <p id="startMsg"></p>
-  <p style="font-size:12px;color:#5f86a5">Versão 31 (IA direta, Gemini grátis)</p>
+  <p style="font-size:12px;color:#5f86a5">Versão 32 (IA direta, Gemini grátis)</p>
 </div></div>
 <div id="bar" class="hide">
   <div class="row" id="moods"></div>
@@ -112,7 +113,7 @@ label,.lbl{font-size:13px;color:#9fc4e0}
   <div class="row"><label for="sens">Sensibilidade</label><input id="sens" type="range" min="1" max="10" value="8"><div id="lvl"><i></i></div></div>
   <div id="heard"></div>
   <div style="font-size:11.5px;color:#5f86a5">Clima: Open-Meteo.</div>
-  <div id="note">Versão 31. Chame o robô pelo nome ou toque na tela. O menu fica no botão •••.</div>
+  <div id="note">Versão 32. Chame o robô pelo nome ou toque na tela. O menu fica no botão •••.</div>
 </div>
 
 <script>
@@ -159,58 +160,64 @@ const errAI = fala => ({ fala, humor: 'pensativo', acao: 'nenhuma', erro: true }
 
 let noThink = store.get('noThink') === '1';
 // pede a resposta em fluxo (streaming): o robô começa a falar na primeira frase, sem esperar o resto
+let lastErr = '';
+// mantém a conexão com o Google "aquecida" (evita o atraso do primeiro contato)
+const warm = () => { if(GEMINI_KEY && !document.hidden && (st.awake || now() - (st.lastActive||0) < 600000)) fetch(`https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}?key=x`, { method:'GET', mode:'no-cors', cache:'no-store' }).catch(()=>{}); };
+setInterval(warm, 50000);
+// pede a resposta em fluxo (streaming). Em falha passageira (rede, 500/503, limite), tenta de novo e troca de modelo.
 async function streamGemini(userText, onRaw){
   if(!GEMINI_KEY) return { err:'Ainda não tenho a chave da Gemini. Abra o menu, cole a chave gratuita e salve.' };
   if(now() - lastChat > 5*60000) chatHist.length = 0;
   const contents = [...chatHist, { role:'user', parts:[{ text:userText }] }];
   const order = [geminiModel, ...GEMINI_MODELS.filter(m => m !== geminiModel)];
-  for (const model of order){
-    for (let attempt = 0; attempt < 2; attempt++){
-      const gc = { temperature:0.8, maxOutputTokens:600 };
-      if(!noThink) gc.thinkingConfig = { thinkingLevel:'minimal' }; // resposta imediata, sem "pensar" antes
-      const ctl = new AbortController(); let to = setTimeout(() => ctl.abort(), 12000);
-      try{
-        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
-          method:'POST', signal:ctl.signal,
-          headers:{ 'Content-Type':'application/json', 'x-goog-api-key':GEMINI_KEY },
-          body: JSON.stringify({ systemInstruction:{ parts:[{ text: SYSTEM_PROMPT.replace('NOME', BOT) + ctxNow() }] }, contents, generationConfig: gc })
-        });
-        if(r.status === 404){ clearTimeout(to); break; }
-        if(!r.ok){
-          clearTimeout(to); const err = await r.text(); console.warn('Gemini', model, r.status, err);
-          if(/API_KEY|api key/i.test(err) || r.status === 401 || r.status === 403) return { err:'A chave da Gemini foi recusada. Confira no menu.' };
-          if(r.status === 429) return { err:'Bati no limite gratuito da Gemini. Tenta daqui a pouquinho.' };
-          if(r.status === 400 && !noThink && /think/i.test(err)){ noThink = true; store.set('noThink','1'); continue; }
-          if(r.status === 400) break;
-          return { err:'A Gemini não respondeu agora. Tenta de novo em alguns segundos.' };
-        }
-        clearTimeout(to); to = setTimeout(() => ctl.abort(), 25000);
-        const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', raw = '';
-        for(;;){
-          const { done, value } = await rd.read(); if(done) break;
-          buf += dec.decode(value, { stream:true }); let k;
-          while((k = buf.indexOf('\n')) >= 0){
-            const line = buf.slice(0, k).trim(); buf = buf.slice(k + 1);
-            if(!line.startsWith('data:')) continue;
-            try{ const j = JSON.parse(line.slice(5)); const t = (j.candidates?.[0]?.content?.parts || []).filter(p => p.text && !p.thought).map(p => p.text).join('');
-              if(t){ raw += t; onRaw(raw, false); } }catch(e){}
-          }
-        }
-        clearTimeout(to);
-        if(!raw.trim()) return { err:'Hmm, não consegui formular uma resposta.' };
-        onRaw(raw, true);
-        if(model !== geminiModel){ geminiModel = model; store.set('geminiModel', model); }
-        chatHist.push({ role:'user', parts:[{ text:userText }] }, { role:'model', parts:[{ text: raw }] });
-        while(chatHist.length > 16) chatHist.shift();
-        lastChat = now();
-        return { ok:true, raw };
-      }catch(e){
-        clearTimeout(to); console.warn(e);
-        return { err: e.name === 'AbortError' ? 'A Gemini demorou demais. Tenta de novo.' : 'Estou sem internet para pensar. Confere o Wi-Fi do iPhone.' };
+  const tries = [order[0], order[0], order[1] || order[0], order[2] || order[0]]; // até 4 tentativas
+  let got = false, quota = false;
+  for (let n = 0; n < tries.length; n++){
+    const model = tries[n];
+    if(n) await new Promise(r => setTimeout(r, n === 1 ? 350 : 150));
+    const gc = { temperature:0.8, maxOutputTokens:400 };
+    if(!noThink) gc.thinkingConfig = { thinkingLevel:'minimal' };
+    const ctl = new AbortController(); let to = setTimeout(() => ctl.abort(), 8000);
+    try{
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
+        method:'POST', signal:ctl.signal, cache:'no-store',
+        headers:{ 'Content-Type':'application/json', 'x-goog-api-key':GEMINI_KEY },
+        body: JSON.stringify({ systemInstruction:{ parts:[{ text: SYSTEM_PROMPT.replace('NOME', BOT) + ctxNow() }] }, contents, generationConfig: gc })
+      });
+      if(!r.ok){
+        clearTimeout(to); const err = await r.text(); console.warn('Gemini', model, r.status, err); lastErr = r.status + ' ' + (err.match(/"message":\s*"([^"]{0,90})/)||[])[1];
+        if(/API_KEY_INVALID|API key not valid/i.test(err) || r.status === 401 || r.status === 403) return { err:'A chave da Gemini foi recusada. Confira no menu.' };
+        if(r.status === 400 && !noThink && /think/i.test(err)){ noThink = true; store.set('noThink','1'); n--; continue; }
+        if(r.status === 429) quota = true;
+        continue; // 404, 429, 500, 503...: tenta de novo / outro modelo
       }
+      clearTimeout(to); to = setTimeout(() => ctl.abort(), 20000);
+      const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', raw = '';
+      for(;;){
+        const { done, value } = await rd.read(); if(done) break;
+        buf += dec.decode(value, { stream:true }); let k;
+        while((k = buf.indexOf('\n')) >= 0){
+          const line = buf.slice(0, k).trim(); buf = buf.slice(k + 1);
+          if(!line.startsWith('data:')) continue;
+          try{ const j = JSON.parse(line.slice(5)); const t = (j.candidates?.[0]?.content?.parts || []).filter(p => p.text && !p.thought).map(p => p.text).join('');
+            if(t){ raw += t; got = true; onRaw(raw, false); } }catch(e){}
+        }
+      }
+      clearTimeout(to);
+      if(!raw.trim()){ lastErr = 'resposta vazia'; continue; }
+      onRaw(raw, true);
+      if(model !== geminiModel){ geminiModel = model; store.set('geminiModel', model); }
+      chatHist.push({ role:'user', parts:[{ text:userText }] }, { role:'model', parts:[{ text: raw }] });
+      while(chatHist.length > 16) chatHist.shift();
+      lastChat = now();
+      return { ok:true, raw };
+    }catch(e){
+      clearTimeout(to); console.warn(e); lastErr = e.name === 'AbortError' ? 'tempo esgotado' : 'rede: ' + (e.message || e.name);
+      if(got) return { ok:true, partial:true }; // já falou parte: não repete
     }
   }
-  return { err:'Nenhum modelo da Gemini respondeu. Talvez o Google tenha trocado os nomes; precisa atualizar a página.' };
+  if(quota) return { err:'Bati no limite gratuito da Gemini. Tenta daqui a pouquinho.' };
+  return { err: navigator.onLine === false ? 'O iPhone está sem internet.' : 'Não consegui falar com a Gemini agora. Tenta de novo.' };
 }
 // separa a primeira linha (humor|acao|segundos) do texto falado
 const splitHead = raw => {
@@ -243,15 +250,15 @@ function talkPump(){
 const BLUE=[56,176,255],YELLOW=[255,196,56],RED=[255,72,64];
 const MOODS={
   neutro:   {n:'Neutro',     lid:.06,ang:0,   smile:0,  asym:0,  tilt:0,   scale:1,   hue:'',w:6},
-  feliz:    {n:'Feliz',      lid:0,  ang:.05, smile:.26,asym:0,  tilt:0,   scale:1,   hue:'',w:4},
-  curioso:  {n:'Curioso',    lid:0,  ang:0,   smile:0,  asym:.1, tilt:.055,scale:1.01,hue:'',w:1},
-  pensativo:{n:'Pensativo',  lid:.22,ang:.12, smile:0,  asym:.05,tilt:-.02,scale:.99, hue:'',w:0},
+  feliz:    {n:'Feliz',      lid:0,  ang:.05, smile:.34,asym:0,  tilt:0,   scale:1,   hue:'',w:4},
+  curioso:  {n:'Curioso',    lid:0,  ang:0,   smile:0,  asym:.12,tilt:.07, scale:1.02,hue:'',w:1},
+  pensativo:{n:'Pensativo',  lid:.26,ang:.14, smile:.04,asym:.08,tilt:-.02,scale:.99, hue:'',w:0},
   sereno:   {n:'Sereno',     lid:.38,ang:.16, smile:.08,asym:0,  tilt:0,   scale:.99, hue:'',w:1},
-  alegre:   {n:'Muito feliz',lid:0,  ang:.06, smile:.36,asym:0,  tilt:0,   scale:1.02,hue:'y',w:0},
-  surpreso: {n:'Surpreso',   lid:0,  ang:0,   smile:0,  asym:0,  tilt:0,   scale:1.04,hue:'',w:0},
-  bravo:    {n:'Bravo',      lid:.22,ang:-.42,smile:0,  asym:0,  tilt:0,   scale:.99, hue:'r',w:0},
+  alegre:   {n:'Muito feliz',lid:0,  ang:.06, smile:.56,asym:0,  tilt:0,   scale:1.05,hue:'y',w:0},
+  surpreso: {n:'Surpreso',   lid:0,  ang:0,   smile:0,  asym:0,  tilt:0,   scale:1.16,hue:'',w:0},
+  bravo:    {n:'Bravo',      lid:.26,ang:-.55,smile:0,  asym:0,  tilt:0,   scale:.99, hue:'r',w:0},
   sonolento:{n:'Sonolento',  lid:.66,ang:.12, smile:0,  asym:0,  tilt:0,   scale:.99, hue:'',w:0},
-  triste:   {n:'Triste',     lid:.24,ang:.34, smile:0,  asym:0,  tilt:-.02,scale:.97, hue:'',w:0}
+  triste:   {n:'Triste',     lid:.2, ang:.5,  smile:0,  asym:0,  tilt:-.02,scale:.94, hue:'',w:0}
 };
 const PK=['lid','ang','smile','asym','tilt','scale'];
 // mistura: recebe {humor: peso} e devolve os parâmetros ponderados, mais a cor
@@ -272,7 +279,12 @@ const st={base:'neutro',prev:'neutro',baseAt:-1e5,auto:true,nextAuto:now()+rand(
   mode:'idle',lastVoice:0,level:0,bands:[0,0,0,0,0,0],talk:0,speakW:0,
   gaze:[0,0],nextGaze:now()+3000,ovGaze:null,ovTilt:null,
   blinkAt:0,blink2:0,nextBlink:now()+rand(2500,5000),nextIdle:now()+rand(8000,15000)};
-const react=(m,peak,ms)=>{const d=REACT[m]||[1.2,2500];st.reacts.push({m,peak:peak||d[0],ms:ms||d[1],at:now()});if(st.reacts.length>6)st.reacts.shift()};
+const react=(m,peak,ms)=>{const d=REACT[m]||[1.2,2500];const t0=now();
+  if(m==='triste')st.ovGaze={g:[0,.4],until:t0+2600};
+  else if(m==='alegre'||m==='feliz'){V.gy-=7;V.scale+=1.5}
+  else if(m==='surpreso'){V.scale+=3;V.gy-=5;blink(t0,true)}
+  else if(m==='curioso')st.ovTilt={v:(Math.random()<.5?-1:1)*.08,until:t0+1800};
+  else if(m==='bravo')V.gx+=(Math.random()<.5?-1:1)*4;st.reacts.push({m,peak:peak||d[0],ms:ms||d[1],at:now()});if(st.reacts.length>6)st.reacts.shift()};
 const weights=t=>{
   const k=smooth(0,1,(t-st.baseAt)/3000),w={};
   w[st.prev]=(w[st.prev]||0)+1-k;w[st.base]=(w[st.base]||0)+k;
@@ -379,8 +391,9 @@ const frame=t=>{
   const lidForce=1-smooth(.5,1,wk);
   const M=Math.min(W,H)*.09;
   const sq=st.talk*st.speakW;
-  const ew=Math.min(W*.24,H*.34)*P.scale*(1+.012*breath)*(1-.012*sq),eh=ew*1.3*(1+.04*sq),gap=ew*.48;
-  const cx0=W/2+P.gx*M,cy0=H*.46+P.gy*M*.7;
+  // falando: os olhos "pulsam" com a voz (no lugar da boca)
+  const ew=Math.min(W*.27,H*.4)*P.scale*(1+.012*breath)*(1+.03*sq),eh=ew*1.28*(1-.07*sq),gap=ew*.46;
+  const cx0=W/2+P.gx*M,cy0=H*.5+P.gy*M*.7-sq*ew*.05;
   ctx.save();ctx.translate(cx0,cy0);ctx.rotate(P.tilt);
   for(const side of [-1,1]){
     const persp=1+side*clamp(P.gx,-1,1)*.035;
@@ -389,21 +402,8 @@ const frame=t=>{
     lid=lid+(1-lid)*lidForce;
     const mx=clamp(Math.abs(V.gx)/9,0,1),my=clamp(Math.abs(V.gy)/9,0,1);
     const bw=1+.1*mx-.05*my+.06*b,bh=(1-.9*b)*(1+.1*my-.06*mx);
-    drawEye(side*(gap/2+ew/2),0,ew*persp*bw,eh*persp*bh,lid,side,col);
-  }
-  // boca de barras harmônica: espectro real + duas ondas lentas, janela de cosseno, suavização entre vizinhas e molas por barra
-  if(st.speakW>.02){
-    const NB=17,half=8,bw=ew*.046,sp=bw*1.95,y0=eh*.5+ew*.42,maxH=ew*.46;
-    const curve=ew*(.05+P.smile*.34-Math.max(0,-P.ang)*.3),en=Math.min(1,st.talk*1.8)*st.speakW;
-    for(let j=-half;j<=half;j++){const i=j+half,u=j/half,win=.5*(1+Math.cos(Math.PI*u)),bi=Math.abs(u)*5,b0=Math.floor(bi),fr=bi-b0;
-      const band=(st.bands[b0]||0)*(1-fr)+(st.bands[Math.min(5,b0+1)]||0)*fr,harm=.55+.25*Math.sin(t*.006+u*2.2)+.2*Math.sin(t*.0093-u*3.1);
-      mT[i]=en*win*(.4*harm+.6*band)}
-    const dtm=Math.min(.05,dt),kk=260,cc=2*Math.sqrt(kk)*.9;
-    for(let i=0;i<NB;i++){const tg=(mT[Math.max(0,i-1)]+2*mT[i]+mT[Math.min(NB-1,i+1)])/4;mV[i]+=(kk*(tg-mP[i])-cc*mV[i])*dtm;mP[i]+=mV[i]*dtm}
-    ctx.fillStyle=col;
-    for(let j=-half;j<=half;j++){const i=j+half,v=clamp(mP[i],0,1),x=j*sp,yc=y0+curve*(1-(j/half)**2),h=bw+maxH*v;
-      ctx.globalAlpha=st.speakW*(.45+.55*Math.min(1,v*2.2));ctx.beginPath();ctx.roundRect?ctx.roundRect(x-bw/2,yc-h/2,bw,h,bw/2):ctx.rect(x-bw/2,yc-h/2,bw,h);ctx.fill()}
-    ctx.globalAlpha=1;
+    const big=side>0?1+P.asym*1.4:1-P.asym*.4;
+    drawEye(side*(gap/2+ew/2),0,ew*persp*bw*big,eh*persp*bh*big,lid,side,col);
   }
   ctx.restore();
   if(st.timer){ctx.fillStyle='rgba(255,255,255,.75)';ctx.font=`300 ${Math.max(14,ew*.13)}px -apple-system,system-ui,sans-serif`;ctx.textAlign='center';ctx.fillText('Timer '+fmtT(st.timer.end-Date.now()),W/2,Math.max(30,H*.08))}
@@ -588,7 +588,7 @@ const stopMic=keep=>{clearTimeout(tickT);if(stream)stream.getTracks().forEach(x=
 const goListen=async()=>{
   try{await startMic();st.listenOn=true;micNeedsTap=false;keepAwake();st.lastActive=now();
     if(VIEW==='olhos'){st.awake=true;tone(SND.wake)}else{st.awake=false;tone(SND.ok)}
-    $('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 31. Chame "'+BOT+'" ou toque na tela. O menu fica no botão •••.';
+    $('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 32. Chame "'+BOT+'" ou toque na tela. O menu fica no botão •••.';
     setTimeout(restoreEars,600);return true}
   catch(e){stopMic();return false}
 };
@@ -661,7 +661,7 @@ function ambTick(force){
   if(force||mn!==lastMin){lastMin=mn;
     $('dow').textContent=DOW[d.getDay()];$('dmy').textContent=String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0');
     // deslocamento lento para não marcar a tela
-    const dx=Math.round(Math.sin(mn/7)*8),dy=Math.round(Math.cos(mn/5)*7);$('lcdWrap').style.transform=`translate(${dx}px,${dy}px)`;
+    const dx=Math.round(Math.sin(mn/7)*3),dy=Math.round(Math.cos(mn/5)*3);$('lcdWrap').style.transform=`translate(${dx}px,${dy}px)`;
     ambEl.classList.toggle('night',period()==='noite')}
   renderWx();
 }
@@ -716,7 +716,7 @@ const say=async(text,after)=>{
   });
 };
 // acordar e dormir
-function wake(why){st.lastActive=now();if(st.awake)return;st.awake=true;tone(SND.wake);blink(now()+450,true);react(why==='nome'?'curioso':'feliz',1.2,2000);setTimeout(restoreEars,why==='nome'?9000:400)}
+function wake(why){st.lastActive=now();if(st.awake)return;st.awake=true;warm();tone(SND.wake);blink(now()+450,true);react(why==='nome'?'curioso':'feliz',1.2,2000);setTimeout(restoreEars,why==='nome'?9000:400)}
 function sleep(){if(!st.awake)return;st.awake=false;tone(SND.sleep);st.mode='idle';setTimeout(restoreEars,300)}
 const ringTimer=()=>{timerRinging=true;wake('timer');react('surpreso');let n=0;const r=()=>{tone(SND.alarm);if(++n<3)setTimeout(r,900);else{say('O tempo acabou!',()=>{timerRinging=false})}};r()};
 setInterval(()=>{if(st.timer&&Date.now()>=st.timer.end){st.timer=null;ringTimer()}
@@ -793,7 +793,7 @@ function aiTurn(c){
   };
   (async()=>{let r;try{r=await streamGemini(c,onRaw)}finally{geminiBusy=false}
     st.reacts=st.reacts.filter(x=>x.m!=='pensativo');
-    if(r.err){if(talk.open)talkClose();reply(r.err,'pensativo');return}
+    if(r.err){if(talk.open)talkClose();reply(r.err,'pensativo');if(lastErr)setTimeout(()=>caption(r.err,'Detalhe: '+lastErr),400);return}
     st.addrUntil=now()+30000;
     talkClose(head&&head.acao==='dormir'?()=>{chatHist.length=0;sleep()}:null);
   })();
@@ -814,7 +814,7 @@ function runCommand(text,alts,direct){
 // escuta contínua: processa quando o iPhone marca a frase como final ou quando ela fica parada por 0,9 s
 const pend={},doneIdx={};
 function feedCmd(i,txt,final,alts){if(doneIdx[i])return;if(final){delete pend[i];if(onCommandText(txt,true,alts))doneIdx[i]=1}else{pend[i]={txt,alts,t:now()};onCommandText(txt,false)}}
-setInterval(()=>{for(const i in pend){if(now()-pend[i].t>550){const x=pend[i];delete pend[i];if(!doneIdx[i]&&onCommandText(x.txt,true,x.alts))doneIdx[i]=1}}},200);
+setInterval(()=>{for(const i in pend){if(now()-pend[i].t>480){const x=pend[i];delete pend[i];if(!doneIdx[i]&&onCommandText(x.txt,true,x.alts))doneIdx[i]=1}}},200);
 const resetCmd=()=>{for(const k in pend)delete pend[k];for(const k in doneIdx)delete doneIdx[k]};
 function onCommandText(txt,final,alts){
   if(deaf()||ptt.active)return false;const c=norm(txt),called=[txt,...(alts||[])].some(x=>splitWake(norm(x))!==null);
