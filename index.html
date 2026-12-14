@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#000000">
-<title>Orion</title>
+<title>Relógio</title>
 <style>
 /* VOICE everyday, calm desk object
    IDEA a quiet desk robot's emissive eyes that listens, thinks and speaks
@@ -56,7 +56,7 @@ label,.lbl{font-size:13px;color:#9fc4e0}
 #amb.eco #clk .s.off{opacity:.07}
 #amb.eco.night #lcd{filter:brightness(.5)}
 #lcdTop,#lcdBot{display:flex;justify-content:space-between;align-items:center;gap:8px 14px;flex-wrap:wrap;text-transform:uppercase}
-#lcdTop{font-weight:800;letter-spacing:.14em;font-size:clamp(14px,5.2vmin,46px)}
+#lcdTop{padding-left:52px;font-weight:800;letter-spacing:.14em;font-size:clamp(14px,5.2vmin,46px)}
 #lcdTop .ind{display:flex;gap:.9em;font-size:.62em;letter-spacing:.08em}
 #lcdTop .ind i{font-style:normal;opacity:.08}#lcdTop .ind i.on{opacity:1}
 #clk{display:block;flex:1;width:100%;min-height:0;margin:clamp(2px,1vmin,10px) 0}
@@ -64,14 +64,43 @@ label,.lbl{font-size:13px;color:#9fc4e0}
 #clk .s.off{opacity:.065}
 #clk .col{fill:#1a2016;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:.065}}
-#lcdBot{font-weight:700;letter-spacing:.04em;font-size:clamp(11px,3.4vmin,30px);justify-content:space-between;flex-wrap:nowrap;gap:0}
+#lcdBot{padding-right:54px;font-weight:700;letter-spacing:.04em;font-size:clamp(11px,3.4vmin,30px);justify-content:space-between;flex-wrap:nowrap;gap:0}
 #lcdBot .wc{flex:1;display:grid;justify-items:center;align-content:center;gap:.12em;min-width:0;line-height:1.05}
 #lcdBot .wc small{font-size:.62em;letter-spacing:.08em;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:9em}
 #lcdBot .wc b{font-size:1.15em}#lcdBot .wc b i{font-style:normal;font-size:.72em;opacity:.7}
 #lcdBot .wc.now b{font-size:1.4em}
 #lcdBot .wc:not(:last-child){border-right:2px solid rgba(26,32,22,.18)}
 #amb.eco #lcdBot .wc:not(:last-child){border-right-color:rgba(160,180,170,.15)}
-#lcdBot svg{width:2.1em;height:2.1em;flex:none;fill:currentColor;stroke:none}#lcdBot svg .st{stroke:currentColor;stroke-width:1.9;stroke-linecap:round}#lcdBot svg .cut{fill:none;stroke:var(--lcdbg,#a3ad92);stroke-width:2.6}
+#lcdBot svg{width:2.1em;height:2.1em;flex:none}
+.wxi{fill:currentColor;stroke:none;overflow:visible}.wxi .st{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.wxi .cut{fill:none;stroke:var(--lcdbg,#a3ad92);stroke-width:2.6}
+.wxi *{transform-box:fill-box;transform-origin:center}
+.a-spin{animation:wxSpin 24s linear infinite}.a-spinslow{animation:wxSpin 40s linear infinite}
+.a-drift{animation:wxDrift 7s ease-in-out infinite alternate}
+.a-drop{animation:wxDrop 1.1s linear infinite}.a-drop.d2{animation-delay:.35s}.a-drop.d3{animation-delay:.7s}
+.a-flash{animation:wxFlash 3.2s steps(1) infinite}
+.a-fog{animation:wxFog 6s ease-in-out infinite alternate}.a-fog.f2{animation-delay:-3s}
+.a-heat{animation:wxHeat 2.4s ease-in-out infinite}.a-heat.h2{animation-delay:-1.2s}
+.a-wind{stroke-dasharray:22 8;animation:wxWind 2.2s linear infinite}.a-wind.w2{animation-duration:2.8s}.a-wind.w3{animation-duration:1.7s}
+.a-snow{animation:wxSnow 3s linear infinite}.a-snow.s2{animation-delay:-1.5s}
+.a-twinkle{animation:wxTw 2.6s ease-in-out infinite}.a-twinkle.t2{animation-delay:-1.3s}
+.a-float{animation:wxDrift 8s ease-in-out infinite alternate}
+@keyframes wxSpin{to{transform:rotate(360deg)}}
+@keyframes wxDrift{from{transform:translateX(-.8px)}to{transform:translateX(.8px)}}
+@keyframes wxDrop{0%{transform:translateY(-2px);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translateY(5px);opacity:0}}
+@keyframes wxFlash{0%,62%,70%{opacity:1}66%,74%,100%{opacity:.15}}
+@keyframes wxFog{from{transform:translateX(-1.5px)}to{transform:translateX(1.5px)}}
+@keyframes wxHeat{0%{transform:translateY(1px);opacity:0}40%{opacity:1}100%{transform:translateY(-2.5px);opacity:0}}
+@keyframes wxWind{to{stroke-dashoffset:-30}}
+@keyframes wxSnow{0%{transform:translateY(-1px);opacity:0}20%{opacity:1}100%{transform:translateY(14px);opacity:0}}
+@keyframes wxTw{50%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){.wxi *{animation:none!important}}
+/* clima grande no visor */
+#wxBig{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:4vmin;opacity:0;transform:scale(.94);transition:opacity .45s,transform .45s;pointer-events:none}
+#wxBig svg{width:52vmin;height:52vmin}
+#wxBig .t{font-weight:800;font-size:24vmin;line-height:1;letter-spacing:-.02em}
+#wxBig .s{font-weight:700;font-size:5vmin;letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin-top:1.5vmin}
+#amb.wxbig #wxBig{opacity:1;transform:none}
+#amb.wxbig #lcdTop,#amb.wxbig #clk,#amb.wxbig #lcdBot{opacity:0;transform:scale(.96)}
 #lcdBot .wc.now svg{width:2.6em;height:2.6em}
 #lcdBot .dim{opacity:.72}
 #sleepy{position:absolute;z-index:2;right:calc(env(safe-area-inset-right,0px) + 22px);top:calc(env(safe-area-inset-top,0px) + 18px);display:flex;align-items:center;gap:8px;opacity:.8}
@@ -79,6 +108,10 @@ label,.lbl{font-size:13px;color:#9fc4e0}
 @keyframes breathe{50%{transform:scaleX(.88)}}
 #earDot{display:block;width:7px;height:7px;border-radius:50%;background:#5fe3a1;box-shadow:0 0 8px #5fe3a1;opacity:0;transition:opacity .4s}
 #earDot.on{opacity:1}
+#earBtn{position:fixed;z-index:7;right:calc(env(safe-area-inset-right,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:54px;height:54px;border-radius:50%;border:0;background:rgba(0,0,0,.28);color:#e2f3d6;display:grid;place-items:center;opacity:.6;-webkit-tap-highlight-color:transparent}
+#earBtn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#earBtn[aria-pressed="true"]{opacity:.85}#earBtn[aria-pressed="true"] .x{display:none}
+#earBtn[aria-pressed="true"]::after{content:"";position:absolute;right:9px;top:9px;width:8px;height:8px;border-radius:50%;background:#5fe3a1}
 #menuBtn{opacity:.55;min-width:52px;min-height:44px!important;font-size:18px}
 #menuBtn{position:fixed;z-index:7;left:calc(env(safe-area-inset-left,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 8px);min-height:36px;padding:0 13px;border-radius:18px;border:0;background:rgba(0,0,0,.28);color:rgba(255,255,255,.7);font-size:15px;letter-spacing:2px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 @media (prefers-reduced-motion:reduce){#clk .col{animation:none}}
@@ -91,20 +124,22 @@ label,.lbl{font-size:13px;color:#9fc4e0}
     <div id="lcdTop"><span id="dow">---</span><span class="ind"><i id="indAl">TIMER</i><i id="indEar">OUVINDO</i></span><span id="dmy">--.--</span></div>
     <svg id="clk" viewBox="-6 -4 430 110" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Relógio"></svg>
     <div id="lcdBot"></div>
+    <div id="wxBig" aria-hidden="true"></div>
   </div></div>
   <div id="sleepy"><i id="earDot"></i></div>
 </div>
 <canvas id="face" aria-label="Olhos do robô"></canvas>
 <button id="menuBtn" aria-label="Abrir menu">•••</button>
+<button id="earBtn" aria-pressed="false" aria-label="Ligar ou desligar a escuta"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/><path class="x" d="M4 4l16 16"/></svg></button>
 <div id="cap" aria-live="polite"></div>
 <div id="start"><div class="card">
-  <h1 id="nameH">Orion</h1>
+  <h1 id="nameH">Relógio</h1>
   <p>O rosto de uma IA de verdade: tudo o que você fala vai direto para a Gemini, que responde em voz e escolhe a expressão dos olhos. Toque na tela e fale, ou diga o nome dele + o pedido (sem tocar). Depois que ele responde, você pode continuar falando por uns 30 segundos sem repetir o nome. Cole a chave grátis da Gemini no menu •••.</p>
   <p class="warn" id="warn" hidden>Você abriu pelo atalho da Tela de Início. Aqui o iPhone não libera o reconhecimento de palavras: para cores e reações a palavras, abra pelo Safari.</p>
   <button class="main" id="go">Começar</button>
   <button id="demoStart">Ver demonstração sem microfone</button>
   <p id="startMsg"></p>
-  <p style="font-size:12px;color:#5f86a5">Versão 35 (IA direta, Gemini grátis)</p>
+  <p style="font-size:12px;color:#5f86a5">Versão 36 (IA direta, Gemini grátis)</p>
 </div></div>
 <div id="bar" class="hide">
   <div class="row" id="moods"></div>
@@ -129,7 +164,7 @@ label,.lbl{font-size:13px;color:#9fc4e0}
   <div class="row"><label for="sens">Sensibilidade</label><input id="sens" type="range" min="1" max="10" value="8"><div id="lvl"><i></i></div></div>
   <div id="heard"></div>
   <div style="font-size:11.5px;color:#5f86a5">Clima: Open-Meteo.</div>
-  <div id="note">Versão 35. Chame o robô pelo nome ou toque na tela. O menu fica no botão •••.</div>
+  <div id="note">Versão 36. Chame o robô pelo nome ou toque na tela. O menu fica no botão •••.</div>
 </div>
 
 <script>
@@ -143,7 +178,7 @@ const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s
 // ---------- Gemini (API gratuita): a IA fala E escolhe a expressão do rosto ----------
 // Cole sua chave grátis de https://aistudio.google.com/apikey
 // A chave fica só neste iPhone (localStorage). Não compartilhe a página com a chave colada.
-let BOT = store.get('nomeRobo') || 'Orion';
+let BOT = store.get('nomeRobo2') || 'Relógio';
 document.title = BOT; { const h = document.getElementById('nameH'); if(h) h.textContent = BOT; }
 // limpa o que costuma vir junto ao copiar a chave: espaços, aspas, quebras de linha
 const cleanKey = k => String(k||'').replace(/[\s"'“”‘’<>]/g,'');
@@ -402,7 +437,7 @@ const frame=t=>{
   const wk=st.wakeK;
   // o relógio some e os olhos aparecem no mesmo visor (e vice-versa)
   const fOn=st.awake||wk>.02;if(fOn!==faceOn){faceOn=fOn;ambEl.classList.toggle('face',fOn);if(!fOn)ambTick(true)}
-  ctx.clearRect(0,0,W,H);if(wk<=.02)return;
+  ctx.clearRect(0,0,W,H);if(wk<=.02||st.hideEyes)return;
   const fadeA=smooth(.2,.9,wk)*(eco&&ambEl.classList.contains('night')?.55:1);
   const lidForce=1-smooth(.5,1,wk);
   const M=Math.min(W,H)*.09;
@@ -580,7 +615,7 @@ const restartMic=async()=>{
   lastRestart=tn;try{await startMic();$('listen').setAttribute('aria-pressed','true')}catch(e){micNeedsTap=true;note.textContent='O microfone foi interrompido. Toque nos olhos para religar.';showBar()}
 };
 const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
-const earDot=on=>{const e=$('earDot');if(e)e.classList.toggle('on',!!on);const i=$('indEar');if(i)i.classList.toggle('on',!!on)};
+const earDot=on=>{const e=$('earDot');if(e)e.classList.toggle('on',!!on);{const b=$('earBtn');if(b)b.setAttribute('aria-pressed',!!st.listenOn)}const i=$('indEar');if(i)i.classList.toggle('on',!!on)};
 // escuta contínua: serve para ouvir "Claude ..." sem tocar na tela. Cada reinício cria uma sessão nova (o iPhone encerra as antigas).
 const startWords=()=>{
   if(!SRC||!words||rec||ptt.active||st.selfTalk||!st.listenOn)return;
@@ -604,14 +639,19 @@ const stopMic=keep=>{clearTimeout(tickT);if(stream)stream.getTracks().forEach(x=
 const goListen=async()=>{
   try{await startMic();st.listenOn=true;micNeedsTap=false;keepAwake();st.lastActive=now();
     if(VIEW==='olhos'){st.awake=true;tone(SND.wake)}else{st.awake=false;tone(SND.ok)}
-    $('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 35. Chame "'+BOT+'" ou toque na tela. O menu fica no botão •••.';
+    $('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 36. Chame "'+BOT+'" ou toque na tela. O menu fica no botão •••.';
     setTimeout(restoreEars,600);return true}
   catch(e){stopMic();return false}
 };
 const NOMIC='O microfone não foi liberado. Abra esta página pelo endereço dela no Safari e permita o microfone.';
 $('go').onclick=async()=>{unlockAudio();if(!(await goListen()))$('startMsg').textContent=NOMIC;else{caption('Toque na tela para falar. Depois é só chamar pelo nome.','Diga "vai dormir" para eu parar de escutar.')}};
 $('menuBtn').onclick=e=>{e.stopPropagation();bar.classList.contains('hide')?showBar():bar.classList.add('hide')};
-$('listen').onclick=async()=>{unlockAudio();if(st.listenOn){st.listenOn=false;stopMic();stopWords();earDot(false)}else if(!(await goListen())){note.textContent=NOMIC;showBar()}};
+// liga/desliga a escuta do nome (botão do microfone na tela, botão do menu ou comando de voz para desligar)
+function setListen(on){
+  if(!on){st.listenOn=false;stopMic();stopWords();earDot(false);$('listen').setAttribute('aria-pressed','false');$('earBtn').setAttribute('aria-pressed','false');return}
+}
+$('listen').onclick=async()=>{unlockAudio();if(st.listenOn){setListen(false);tone(SND.sleep)}else if(!(await goListen())){note.textContent=NOMIC;showBar()}};
+$('earBtn').onclick=async e=>{e.stopPropagation();unlockAudio();if(st.listenOn){setListen(false);tone(SND.sleep)}else if(!(await goListen())){note.textContent=NOMIC;showBar()}};
 if(navigator.standalone)$('warn').hidden=false;
 
 // ---------- Claude: modo descanso, clima, sons, voz e comandos ----------
@@ -631,7 +671,7 @@ const WXT=c=>c===0?'Céu limpo':c===1?'Quase limpo':c===2?'Parcialmente nublado'
 const rainy=c=>(c>=51&&c<=67)||c>=80;
 const wcode=()=>fakeW!=null?fakeW:(wx&&wx.cur?wx.cur.weather_code:-1);
 const rainNow=()=>false;
-const getWx=async()=>{try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,apparent_temperature,weather_code,cloud_cover,is_day&hourly=temperature_2m,weather_code,precipitation_probability,is_day&forecast_hours=30&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=America%2FSao_Paulo&forecast_days=7`);
+const getWx=async()=>{try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,apparent_temperature,weather_code,cloud_cover,is_day,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability,is_day&forecast_hours=30&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=America%2FSao_Paulo&forecast_days=7`);
   if(!r.ok)return;const j=await r.json();if(j&&j.current&&j.daily){wx={at:Date.now(),cur:j.current,d:j.daily,h:j.hourly};store.set('wx2',JSON.stringify(wx));ambTick(true)}}catch(e){}};
 getWx();setInterval(getWx,15*60000);
 const fmtT=ms=>{const s=Math.max(0,Math.round(ms/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
@@ -657,32 +697,55 @@ const setClock=(hh,mm,ss)=>{const dg=[hh>=10?Math.floor(hh/10):-1,hh%10,Math.flo
 const DOW=['DOM','SEG','TER','QUA','QUI','SEX','SAB'];
 // ---- linha de clima dentro do visor ----
 const CLOUD='M6.5 19.5h11a4.2 4.2 0 0 0 .5-8.4 5.8 5.8 0 0 0-11.1-1.4A4.9 4.9 0 0 0 6.5 19.5z';
-const SUN=(cx,cy,r)=>{let p=`<circle cx="${cx}" cy="${cy}" r="${r}"/>`;for(let k=0;k<8;k++){const a=k*Math.PI/4,x1=cx+Math.cos(a)*(r+2.2),y1=cy+Math.sin(a)*(r+2.2),x2=cx+Math.cos(a)*(r+4.6),y2=cy+Math.sin(a)*(r+4.6);p+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="st"/>`}return p};
-const DROP=(x,y)=>`<path d="M${x} ${y}c-1.3 2-2 3.1-2 4a2 2 0 0 0 4 0c0-.9-.7-2-2-4z"/>`;
+const RAYS=(cx,cy,r)=>{let p='';for(let k=0;k<8;k++){const a=k*Math.PI/4,f=n=>n.toFixed(1);p+=`<line class="st" x1="${f(cx+Math.cos(a)*(r+2.2))}" y1="${f(cy+Math.sin(a)*(r+2.2))}" x2="${f(cx+Math.cos(a)*(r+4.6))}" y2="${f(cy+Math.sin(a)*(r+4.6))}"/>`}return p};
+const SUN=(cx,cy,r)=>`<g class="a-spin">${RAYS(cx,cy,r)}</g><circle cx="${cx}" cy="${cy}" r="${r}"/>`;
+const DROP=(x,y,k)=>`<path class="a-drop d${k}" d="M${x} ${y}c-1.3 2-2 3.1-2 4a2 2 0 0 0 4 0c0-.9-.7-2-2-4z"/>`;
+const CL=(tx,ty,sx,sy)=>`<g class="a-drift"><path class="cut" d="${CLOUD}" transform="translate(${tx} ${ty}) scale(${sx} ${sy})"/><path d="${CLOUD}" transform="translate(${tx} ${ty}) scale(${sx} ${sy})"/></g>`;
+const FLAKE=(cx,cy,r)=>{let p='';for(let k=0;k<3;k++){const a=k*Math.PI/3,f=n=>n.toFixed(1),dx=Math.cos(a)*r,dy=Math.sin(a)*r;p+=`<line class="st" x1="${f(cx-dx)}" y1="${f(cy-dy)}" x2="${f(cx+dx)}" y2="${f(cy+dy)}"/>`;
+  for(const sg of [-1,1]){const bx=cx+sg*dx*.6,by=cy+sg*dy*.6,b1=a+sg*Math.PI*.75,b2=a-sg*Math.PI*.75;p+=`<path class="st" d="M${f(bx+Math.cos(b1)*r*.3)} ${f(by+Math.sin(b1)*r*.3)}L${f(bx)} ${f(by)}L${f(bx+Math.cos(b2)*r*.3)} ${f(by+Math.sin(b2)*r*.3)}"/>`}}return `<g class="a-spinslow">${p}</g>`};
 const ICON={
   sol:SUN(12,12,4.6),
-  lua:'<path d="M19.6 14.8A8.2 8.2 0 0 1 9.2 4.4a8.2 8.2 0 1 0 10.4 10.4z"/>',
-  solnuvem:SUN(9,8.5,3.4)+`<path class="cut" d="${CLOUD}" transform="translate(2.2 1.2) scale(.9)"/><path d="${CLOUD}" transform="translate(2.2 1.2) scale(.9)"/>`,
-  luanuvem:'<path d="M14.2 9.8A5.6 5.6 0 0 1 7.2 2.8a5.6 5.6 0 1 0 7 7z"/>'+`<path class="cut" d="${CLOUD}" transform="translate(2.2 2) scale(.9)"/><path d="${CLOUD}" transform="translate(2.2 2) scale(.9)"/>`,
-  nuvem:`<path d="${CLOUD}" transform="translate(0 -1.5)"/>`,
-  neblina:'<rect x="3" y="7" width="18" height="2.2" rx="1.1"/><rect x="5" y="11.5" width="16" height="2.2" rx="1.1"/><rect x="3" y="16" width="15" height="2.2" rx="1.1"/>',
-  garoa:`<path d="${CLOUD}" transform="translate(0 -5) scale(1 .9)"/>`+DROP(9,16.5)+DROP(15,16.5),
-  chuva:`<path d="${CLOUD}" transform="translate(0 -6) scale(1 .9)"/>`+DROP(7.5,15)+DROP(12,17)+DROP(16.5,15),
-  raio:`<path d="${CLOUD}" transform="translate(0 -6) scale(1 .9)"/><path d="M12.8 13.2l-3.4 5h2.6l-1.6 4.6 4.6-6.2h-2.7l1.6-3.4z"/>`};
+  lua:'<g class="a-float"><path d="M19.6 14.8A8.2 8.2 0 0 1 9.2 4.4a8.2 8.2 0 1 0 10.4 10.4z"/></g><circle class="a-twinkle" cx="19" cy="4.5" r="1"/><circle class="a-twinkle t2" cx="21.5" cy="9" r=".7"/>',
+  solnuvem:SUN(9,8.5,3.4)+CL(2.2,1.2,.9,.9),
+  luanuvem:'<path d="M14.2 9.8A5.6 5.6 0 0 1 7.2 2.8a5.6 5.6 0 1 0 7 7z"/>'+CL(2.2,2,.9,.9),
+  nuvem:CL(0,-1.5,1,1),
+  neblina:'<rect class="a-fog" x="3" y="7" width="18" height="2.2" rx="1.1"/><rect class="a-fog f2" x="5" y="11.5" width="16" height="2.2" rx="1.1"/><rect class="a-fog" x="3" y="16" width="15" height="2.2" rx="1.1"/>',
+  garoa:CL(0,-5,1,.9)+DROP(9,16.5,1)+DROP(15,16.5,3),
+  chuva:CL(0,-6,1,.9)+DROP(7.5,15,1)+DROP(12,17,2)+DROP(16.5,15,3),
+  raio:CL(0,-6,1,.9)+'<path class="a-flash" d="M12.8 13.2l-3.4 5h2.6l-1.6 4.6 4.6-6.2h-2.7l1.6-3.4z"/>',
+  calor:SUN(12,8.5,4)+'<path class="st a-heat" d="M5 18.5q1.75-1.6 3.5 0t3.5 0 3.5 0 3.5 0"/><path class="st a-heat h2" d="M5 22q1.75-1.6 3.5 0t3.5 0 3.5 0 3.5 0"/>',
+  frio:FLAKE(12,11,8)+'<circle class="a-snow" cx="4" cy="3" r=".9"/><circle class="a-snow s2" cx="20" cy="5" r=".9"/>',
+  vento:'<path class="st a-wind" d="M2.5 8.5h11a3 3 0 1 0-3-3"/><path class="st a-wind w2" d="M2.5 12.5h15.5a3 3 0 1 1-3 3"/><path class="st a-wind w3" d="M2.5 16.5h8"/>'};
 const icoFor=(c,night)=>c>=95?'raio':(c>=61&&c<=67)||c>=80?'chuva':c>=51&&c<=57?'garoa':c===45||c===48?'neblina':c===3?'nuvem':c===1||c===2?(night?'luanuvem':'solnuvem'):night?'lua':'sol';
+// agora: chuva/trovoada/neblina mandam; sem isso, vento forte, calor ou frio ganham ícone próprio
+const icoNow=()=>{const c=wx.cur,code=wcode(),night=!c.is_day,base=icoFor(code,night);
+  if(['raio','chuva','garoa','neblina'].includes(base))return base;
+  if((c.wind_speed_10m||0)>=28)return 'vento';
+  if(c.temperature_2m>=31&&!night)return 'calor';
+  if(c.temperature_2m<=12)return 'frio';
+  return base};
 const WXS=c=>c===0?'Limpo':c===1?'Poucas nuvens':c===2?'Parc. nublado':c===3?'Nublado':c<=48?'Neblina':c<=57?'Garoa':c<=67?'Chuva':c<=82?'Pancadas':c>=95?'Trovoadas':'Neve';
-const svgI=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+const svgI=k=>`<svg class="wxi" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 // índice da hora atual na lista por hora (horário local)
 const hourIdx=()=>{if(!wx||!wx.h||!wx.h.time)return -1;const d=new Date(),p=n=>String(n).padStart(2,'0');const k=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:00`;return wx.h.time.indexOf(k)};
 const nextHours=()=>{const i=hourIdx();if(i<0)return [];return [3,6,9].map(o=>i+o).filter(j=>j<wx.h.time.length).map(j=>({hr:+wx.h.time[j].slice(11,13),t:wx.h.temperature_2m[j],c:wx.h.weather_code[j],p:wx.h.precipitation_probability[j]??0,night:!wx.h.is_day[j]}))};
 const renderWx=()=>{const el=$('lcdBot');let h='';
   if(wx&&wx.cur){const c=wx.cur,d=wx.d,code=wcode(),night=!c.is_day;
-    h+=`<div class="wc now"><small>AGORA</small>${svgI(icoFor(code,night))}<b>${Math.round(c.temperature_2m)}°</b><small>${WXS(code)}</small></div>`;
+    h+=`<div class="wc now"><small>AGORA</small>${svgI(icoNow())}<b>${Math.round(c.temperature_2m)}°</b><small>${WXS(code)}</small></div>`;
     for(const x of nextHours())h+=`<div class="wc"><small>${x.hr}H</small>${svgI(icoFor(x.c,x.night))}<b>${Math.round(x.t)}°</b><small>${x.p>=20?x.p+'%':'&nbsp;'}</small></div>`;
     if(d&&d.time&&d.time[1])h+=`<div class="wc"><small>AMANHÃ</small>${svgI(icoFor(d.weather_code[1],false))}<b>${Math.round(d.temperature_2m_max[1])}°<i>/${Math.round(d.temperature_2m_min[1])}°</i></b><small>${(d.precipitation_probability_max[1]??0)>=20?(d.precipitation_probability_max[1])+'%':'&nbsp;'}</small></div>`}
   else h+='<div class="wc"><small>BUSCANDO CLIMA…</small></div>';
   if(st.timer)h+=`<div class="wc"><small>TIMER</small><b>${fmtT(st.timer.end-Date.now())}</b></div>`;
   el.innerHTML=h;$('indAl').classList.toggle('on',!!st.timer)};
+function showWxBig(day){
+  const el=$('wxBig');
+  if(day===false){ambEl.classList.remove('wxbig');st.hideEyes=false;return}
+  if(!wx||!wx.cur)return;const d=wx.d;let ico,t,sub;
+  if(!day){ico=icoNow();t=Math.round(wx.cur.temperature_2m)+'°';sub=`${WXS(wcode())} · ${Math.round(d.temperature_2m_max[0])}°/${Math.round(d.temperature_2m_min[0])}°`}
+  else{ico=icoFor(d.weather_code[day],false);t=Math.round(d.temperature_2m_max[day])+'°';sub=`${day===1?'Amanhã':diaNome(day)} · mín ${Math.round(d.temperature_2m_min[day])}° · chuva ${d.precipitation_probability_max[day]??0}%`}
+  el.innerHTML=`${svgI(ico)}<div><div class="t">${t}</div><div class="s">${sub}</div></div>`;
+  st.hideEyes=true;ambEl.classList.add('wxbig');
+}
 function ambTick(force){
   if(!ambShown&&!force)return;
   const d=new Date(),mn=d.getHours()*60+d.getMinutes();
@@ -748,7 +811,8 @@ const say=async(text,after)=>{
 function wake(why){st.lastActive=now();if(st.awake)return;st.awake=true;st.wokeAt=now();warm();tone(SND.wake);blink(now()+450,true);react(why==='nome'?'curioso':'feliz',1.2,2000);setTimeout(restoreEars,why==='nome'?9000:400)}
 // sleep(true) = "dormir" de verdade: para de escutar o nome até alguém tocar na tela
 function sleep(deep){
-  if(deep){st.listenOn=false;stopWords();stopMic();earDot(false);$('listen').setAttribute('aria-pressed','false');chatHist.length=0}
+  if(st.hideEyes)showWxBig(false);
+  if(deep){setListen(false);chatHist.length=0}
   if(!st.awake)return;st.awake=false;tone(SND.sleep);st.mode='idle';setTimeout(restoreEars,300)}
 const ringTimer=()=>{timerRinging=true;wake('timer');react('surpreso');let n=0;const r=()=>{tone(SND.alarm);if(++n<3)setTimeout(r,900);else{say('O tempo acabou!',()=>{timerRinging=false})}};r()};
 setInterval(()=>{if(st.timer&&Date.now()>=st.timer.end){st.timer=null;ringTimer()}
@@ -758,12 +822,13 @@ setInterval(()=>{if(st.timer&&Date.now()>=st.timer.end){st.timer=null;ringTimer(
 // comandos
 // ---- entendimento dos pedidos: texto normalizado (sem acento), intenções por palavras-chave, várias transcrições alternativas ----
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
-const NAME_VARS={orion:['orium','oriom','oriao','orian','orio','orions','oreon','orien','oryon','orion'],pixo:['pixu','picho','pichu','pixel','pixos','pinxo']};
+const NAME_VARS={relogio:['relogios','relojo','relogi','reloggio','relogia','relojio','relogio'],orion:['orium','oriom','oriao','orian','orio','orions','oreon','orien','oryon','orion'],pixo:['pixu','picho','pichu','pixel','pixos','pinxo']};
 const isWake=w=>{const n=norm(BOT).replace(/ /g,'');if(!n)return false;const v=w.replace(/^(ei|hey|oi|e)(?=.{4,})/,'');
   if(w===n||v===n||(NAME_VARS[n]||[]).includes(w)||(NAME_VARS[n]||[]).includes(v))return true;
   return n.length>=4&&w.length>=4&&Math.abs(w.length-n.length)<=1&&lev(w,n)<=1};
 const lev=(a,b)=>{const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]};
-const splitWake=c=>{const t=c.split(' '),i=t.findIndex(isWake);return i<0?null:t.slice(i+1).join(' ')};
+// o nome só vale no começo da frase ("relógio, ...", "ei relógio, ..."), para "o relógio da sala" não acordar
+const splitWake=c=>{const t=c.split(' '),i=t.findIndex(isWake);return i<0||i>1||(i===1&&!/^(ei|oi|hey|ola|alo|fala)$/.test(t[0]))?null:t.slice(i+1).join(' ')};
 const NUMW={zero:0,um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,quatorze:14,catorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,noventa:90,cem:100};
 const NW=Object.keys(NUMW).sort((a,b)=>b.length-a.length).join('|');
 const DUR_RE=new RegExp(`(\\d+|(?:${NW})(?: e (?:${NW}))?)\\s*(horas?|h|minutos?|min|segundos?|seg)\\b( e mei[ao])?`,'g');
@@ -779,26 +844,41 @@ const prevDia=i=>`${diaNome(i)}: ${WXT(wx.d.weather_code[i]).toLowerCase()}, ent
 let capT=0;const caption=(main,small)=>{const c=$('cap');c.innerHTML='';const m=document.createElement('div');m.textContent=main;c.appendChild(m);if(small){const sm=document.createElement('small');sm.textContent=small;c.appendChild(sm)}c.classList.add('on');clearTimeout(capT);capT=setTimeout(()=>c.classList.remove('on'),Math.max(5000,main.length*90))};
 let lastHeard='';
 const reply=(text,mood)=>{tone(SND.ok);if(mood)react(mood);caption(text,lastHeard?'Ouvi: '+lastHeard:'');st.addrUntil=now()+12000;say(text)};
+// fala do clima montada no próprio código (sem Gemini)
+const nextHoursAll=n=>{const i=hourIdx();if(i<0)return [];const o=[];for(let j=i+1;j<=i+n&&j<wx.h.time.length;j++)o.push({hr:+wx.h.time[j].slice(11,13),t:wx.h.temperature_2m[j],c:wx.h.weather_code[j],p:wx.h.precipitation_probability[j]??0});return o};
+const wxSpeech=()=>{const c=wx.cur,d=wx.d,t=Math.round(c.temperature_2m),fl=Math.round(c.apparent_temperature),w=Math.round(c.wind_speed_10m||0);
+  let s=`Agora em ${CITY}: ${t} graus, ${WXT(c.weather_code).toLowerCase()}`+(Math.abs(fl-t)>=3?`, com sensação de ${fl}`:'')+'. ';
+  const nh=nextHoursAll(9),r=nh.find(x=>x.p>=50);
+  s+=r?`Deve chover por volta das ${r.hr} horas. `:wx.h?'Sem chuva nas próximas horas. ':'';
+  s+=`Máxima de ${Math.round(d.temperature_2m_max[0])} e mínima de ${Math.round(d.temperature_2m_min[0])}. `;
+  s+=r||rainy(c.weather_code)?'Leva guarda-chuva.':t>=30?'Está quente, bebe bastante água.':t<=14?'Está frio, pega um casaco.':w>=30?'Está ventando forte.':'';
+  return s.trim()};
+// mostra o clima grande e animado no visor enquanto fala
+const replyWx=(text,day)=>{tone(SND.ok);showWxBig(day||0);st.addrUntil=now()+12000;say(text,()=>setTimeout(()=>showWxBig(false),900))};
 const needWx=()=>{if(wx&&wx.cur&&wx.d)return false;reply('Ainda não consegui buscar a previsão do tempo. Confira a internet do iPhone.','pensativo');return true};
 const handleCmd=c=>{
   if(!c)return false;
-  if(GEMINI_KEY)return aiTurn(c);
   if(/\b(cancel\w*|para|pare|parar|deslig\w*|tira|apaga)\b.*\b(timer|alarme|temporizador|cronometro)\b/.test(c)){if(!st.timer)return reply('Não tem nenhum timer ligado.');st.timer=null;return reply('Timer cancelado.')}
   if(/\b(quanto tempo falta|quanto falta|tempo restante)\b/.test(c))return reply(st.timer?`Faltam ${fmtDur(st.timer.end-Date.now())}.`:'Não tem nenhum timer ligado.');
-  if(/\b(timer|temporizador|cronometro|alarme|despertador|contagem|me avis\w*|me lembr\w*|me cham\w*)\b/.test(c)){const ms=parseDur(c);if(!ms)return reply('De quanto tempo? Por exemplo: timer de 5 minutos.');st.timer={end:Date.now()+ms};return reply(`Timer de ${fmtDur(ms)}, começando agora.`,'feliz')}
+  if(/\b(timer|temporizador|cronometro|alarme|despertador|contagem|me avis\w*|me lembr\w*|me cham\w*)\b/.test(c)){const ms=parseDur(c);if(!ms){if(GEMINI_KEY)return aiTurn(c);return reply('De quanto tempo? Por exemplo: timer de 5 minutos.')}st.timer={end:Date.now()+ms};return reply(`Timer de ${fmtDur(ms)}, começando agora.`,'feliz')}
   const short=c.split(' ').length<=5;
   if(/\b(que horas|horas sao|que hora e|hora certa)\b/.test(c)||(short&&/^(e )?(as )?horas?$/.test(c)))return reply(horaTxt()+'.');
   if(/\b(que dia|qual (e )?(a )?data|data de hoje|dia e hoje|dia de hoje|que data)\b/.test(c))return reply('Hoje é '+new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})+'.');
-  if(/\b(clima|previsao|chov\w*|chuva|guarda chuva|temperatura|quantos graus|esta frio|ta frio|faz frio|esta calor|ta calor|faz calor|esta quente|ta quente|nublado|como (esta|ta) o tempo|tempo (hoje|amanha|la fora|agora))\b/.test(c)){
-    if(needWx())return;const d=wx.d,day=/\bdepois de amanha\b/.test(c)?2:/\bamanha\b/.test(c)?1:0;
-    if(/\b(semana|proximos dias)\b/.test(c))return reply('Previsão: '+[1,2,3,4,5].map(prevDia).join(' '));
-    if(/\b(chov\w*|chuva|guarda chuva|molhar)\b/.test(c)){const pr=d.precipitation_probability_max[day]??0,q=day===2?'depois de amanhã':day?'amanhã':'hoje';
-      return reply(pr>=60?`Sim, a chance de chuva ${q} é de ${pr} por cento. Leva guarda-chuva!`:pr>=30?`Talvez. A chance de chuva ${q} é de ${pr} por cento.`:`Acho que não. A chance de chuva ${q} é de só ${pr} por cento.`,pr>=60?'pensativo':'feliz')}
-    if(day)return reply(prevDia(day));
-    if(/\b(temperatura|graus|calor|frio|quente|esquent\w*|esfri\w*)\b/.test(c))return reply(`Agora faz ${Math.round(wx.cur.temperature_2m)} graus, com sensação de ${Math.round(wx.cur.apparent_temperature)}. Máxima de ${Math.round(d.temperature_2m_max[0])} e mínima de ${Math.round(d.temperature_2m_min[0])}.`);
-    return reply(`Agora em ${CITY}: ${Math.round(wx.cur.temperature_2m)} graus, ${WXT(wx.cur.weather_code).toLowerCase()}. `+prevDia(0))}
-  if(/\b(mostra o relogio|tela de descanso|pode sair|some daqui)\b/.test(c)||(short&&/\b(relogio|bloqueio)\b/.test(c))){tone(SND.ok);caption('Tá bom.');sleep();return true}
+  if(/\b(clima|previsao|chov\w*|chuva|guarda chuva|temperatura|quantos graus|frio|calor|quente|esquent\w*|esfri\w*|nublado|vento|ventando|ventania|umidade|como (esta|ta) o (tempo|dia)|tempo (hoje|amanha|la fora|agora|vai fazer)|o tempo)\b/.test(c)){
+    if(needWx())return true;const d=wx.d,day=/\bdepois de amanha\b/.test(c)?2:/\bamanha\b/.test(c)?1:0;
+    if(/\b(semana|proximos dias)\b/.test(c))return replyWx('Previsão: '+[1,2,3,4,5].map(prevDia).join(' '),1);
+    if(/\b(chov\w*|chuva|guarda chuva|molhar)\b/.test(c)&&!day){
+      const nh=nextHoursAll(12),r=nh.find(x=>x.p>=50);const pr=d.precipitation_probability_max[0]??0;
+      return replyWx(r?`Sim, deve chover por volta das ${r.hr} horas, com ${r.p} por cento de chance. Leva guarda-chuva!`:pr>=40?`Pode chover mais tarde, a chance hoje é de ${pr} por cento.`:`Acho que não. A chance de chuva hoje é de só ${pr} por cento.`)}
+    if(/\b(chov\w*|chuva|guarda chuva|molhar)\b/.test(c)){const pr=d.precipitation_probability_max[day]??0,q=day===2?'depois de amanhã':'amanhã';
+      return replyWx(pr>=60?`Sim, a chance de chuva ${q} é de ${pr} por cento. Leva guarda-chuva!`:pr>=30?`Talvez. A chance de chuva ${q} é de ${pr} por cento.`:`Acho que não. A chance de chuva ${q} é de só ${pr} por cento.`,day)}
+    if(day)return replyWx(prevDia(day),day);
+    return replyWx(wxSpeech())}
+  // desligar a escuta por voz (para religar, só tocando na tela ou no botão do microfone)
+  if(/\b(para|pare|parar|desliga|desative|desativa|desativar|deslig\w*)\b.*\b(escuta|escutar|ouvir|ouvindo|microfone)\b|\bmodo silencioso\b/.test(c)){tone(SND.ok);say('Tá bom, parei de escutar. Para me chamar de novo, toca na tela.',()=>{setListen(false);sleep()});return true}
+  if(/\b(mostra o relogio|tela de descanso|pode sair|some daqui)\b/.test(c)||(short&&/\bbloqueio\b/.test(c))){tone(SND.ok);sleep();return true}
   if(/\b(vai dormir|pode dormir|dorme|vai descansar|pode descansar|descansa|pode ir|tchau|ate mais|ate logo)\b/.test(c)||(short&&/\bboa noite\b/.test(c))){const t=/boa noite/.test(c)?'Boa noite! Dorme bem.':'Tá bom, vou descansar.';tone(SND.ok);caption(t);say(t,()=>sleep(true));return true}
+  if(GEMINI_KEY)return aiTurn(c);
   if(/\b(obrigad\w*|valeu|brigad\w*)\b/.test(c))return reply('De nada!','feliz');
   if(/\b(quem e voce|seu nome|como voce se chama|o que voce faz|quais (sao )?(os )?comandos)\b/.test(c))return reply('Eu sou o '+BOT+'! Sem a chave da Gemini eu só digo horas, data, clima e faço timers. Com a chave, converso sobre qualquer coisa.','feliz');
   if(short&&/\b(bom dia|boa tarde|oi|ola|e ai|tudo bem|tudo bom|opa)\b/.test(c)){const h=new Date().getHours();return reply((h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+'! Tô aqui, pode pedir.','feliz')}
@@ -924,7 +1004,7 @@ async function testKey(k){
     else{show(r.msg,false);caption('A chave não funcionou.',r.msg)}
   };
   const ni=$('nameIn');ni.value=BOT;
-  $('saveName').onclick=()=>{const v=ni.value.trim().replace(/\s+/g,' ').slice(0,20);if(!v)return;BOT=v;store.set('nomeRobo',v);document.title=v;$('nameH').textContent=v;
+  $('saveName').onclick=()=>{const v=ni.value.trim().replace(/\s+/g,' ').slice(0,20);if(!v)return;BOT=v;store.set('nomeRobo2',v);document.title=v;$('nameH').textContent=v;
     note.textContent='Agora me chame de "'+v+'".';say('Prontinho. Agora meu nome é '+v+'.')};
 })();
 
@@ -981,7 +1061,7 @@ cv.addEventListener('click',()=>{
   if(!audioUnlocked)unlockAudio();
   if(!bar.classList.contains('hide')){bar.classList.add('hide');return}
   st.lastActive=now();
-  if(!st.listenOn){st.listenOn=true;$('listen').setAttribute('aria-pressed','true');keepAwake();$('start').hidden=true}
+  if(!st.listenOn){st.listenOn=true;$('listen').setAttribute('aria-pressed','true');$('earBtn').setAttribute('aria-pressed','true');keepAwake();$('start').hidden=true}
   if(ptt.active){try{ptt.r.stop()}catch(e){}return}
   if(!st.awake)wake('toque');
   startPTT();
