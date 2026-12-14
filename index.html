@@ -31,7 +31,7 @@ label,.lbl{font-size:13px;color:#9fc4e0}
 #sens{flex:1 1 140px;accent-color:#3cb4ff}
 #lvl{flex:0 0 70px;height:8px;border-radius:4px;background:#081a2c;overflow:hidden}
 #lvl i{display:block;height:100%;width:0;background:#3cb4ff}
-#note,#heard,#who{font-size:12.5px;color:#7fa6c4}
+#note,#heard,#who{font-size:14px;color:#7fa6c4}
 #heard{color:#a9d8ff;min-height:1.2em}
 #cap{position:fixed;z-index:5;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%);max-width:min(92vw,620px);padding:8px 14px;border-radius:14px;background:rgba(0,0,0,.45);color:#e6f4ff;font-size:15px;line-height:1.35;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #cap.on{opacity:1}
@@ -136,10 +136,10 @@ body.eco #earBtn{--swk:#000}
 #menuBtn{position:fixed;z-index:7;left:calc(env(safe-area-inset-left,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 8px);min-height:36px;padding:0 13px;border-radius:18px;border:0;background:rgba(0,0,0,.28);color:rgba(255,255,255,.7);font-size:15px;letter-spacing:2px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 @media (prefers-reduced-motion:reduce){#clk .col{animation:none}}
 
-#cap small{display:block;color:#9fc4e0;font-size:12.5px}
+#cap small{display:block;color:#9fc4e0;font-size:14px}
 </style>
 </head><body>
-<div id="amb" aria-hidden="true">
+<div id="amb" role="timer" aria-live="off">
   <div id="lcdWrap"><div id="lcd">
     <div id="lcdTop"><span id="dow">---</span><span class="ind"></span><span id="dmy">--.--</span></div>
     <svg id="clk" viewBox="-6 -4 430 110" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Relógio"></svg>
@@ -159,7 +159,7 @@ body.eco #earBtn{--swk:#000}
   <button class="main" id="go">Começar</button>
   <button id="demoStart">Ver demonstração sem microfone</button>
   <p id="startMsg"></p>
-  <p style="font-size:12px;color:#5f86a5">Versão 38 (IA direta, Gemini grátis)</p>
+  <p style="font-size:13px;color:#5f86a5">Versão 40 (IA direta pela Gemini)</p>
 </div></div>
 <div id="bar" class="hide">
   <div class="row" id="moods"></div>
@@ -170,7 +170,7 @@ body.eco #earBtn{--swk:#000}
   <div class="row"><label for="styleSel">Estilo</label><select id="styleSel" style="flex:1 1 160px;min-height:40px;font:inherit;font-size:14px;border-radius:12px;background:#081a2c;color:#cfe9ff;border:1px solid #1d4a70;padding:0 8px">
     <option value="natural">Natural (mais humana)</option><option value="suave">Suave tecnológica</option><option value="tech">Mais robótica</option></select>
     <button id="chimeBtn" aria-pressed="true">Bip de IA</button></div>
-  <div id="voiceTip" style="font-size:12.5px;color:#7fa6c4"></div>
+  <div id="voiceTip" style="font-size:14px;color:#7fa6c4"></div>
   <div class="row" style="flex-wrap:wrap;gap:6px;align-items:center">
     <label for="geminiKey" style="white-space:nowrap">Chave Gemini (grátis):</label>
     <input id="geminiKey" type="password" placeholder="Cole a chave de aistudio.google.com" style="flex:1 1 180px;min-height:36px;font:inherit;font-size:13px;border-radius:10px;background:#081a2c;color:#cfe9ff;border:1px solid #1d4a70;padding:0 10px">
@@ -178,14 +178,14 @@ body.eco #earBtn{--swk:#000}
   </div>
   <div class="row"><label for="nameIn">Nome do robô:</label><input id="nameIn" style="flex:1 1 140px;min-height:36px;font:inherit;font-size:13px;border-radius:10px;background:#081a2c;color:#cfe9ff;border:1px solid #1d4a70;padding:0 10px"><button id="saveName">Salvar nome</button></div>
   <div class="row"><label for="cityIn">Cidade (clima):</label><input id="cityIn" placeholder="Ex.: Curitiba" style="flex:1 1 160px;min-height:36px;font:inherit;font-size:13px;border-radius:10px;background:#081a2c;color:#cfe9ff;border:1px solid #1d4a70;padding:0 10px"><button id="saveCity">Salvar cidade</button></div>
-  <div id="keyStatus" style="font-size:12.5px;color:#7fa6c4;margin-top:-4px"></div>
+  <div id="keyStatus" style="font-size:14px;color:#7fa6c4;margin-top:-4px"></div>
   <div class="row" hidden><span class="lbl">Quem fala (opcional):</span><button id="calIA">Gravar voz da IA</button><button id="calEu">Gravar minha voz</button><button id="calClear">Apagar gravações</button><button id="relearn">Reaprender</button></div>
-  <div id="det" hidden style="font-size:12.5px;color:#a9d8ff"></div>
+  <div id="det" hidden style="font-size:14px;color:#a9d8ff"></div>
   <div id="who" hidden>Nenhuma voz gravada: os olhos tratam toda fala como alguém conversando com eles.</div>
   <div class="row"><label for="sens">Sensibilidade</label><input id="sens" type="range" min="1" max="10" value="8"><div id="lvl"><i></i></div></div>
   <div id="heard"></div>
-  <div style="font-size:11.5px;color:#5f86a5">Clima: Open-Meteo.</div>
-  <div id="note">Versão 38. Chame o robô pelo nome ou toque na tela. O menu fica no botão •••.</div>
+  <div style="font-size:13px;color:#5f86a5">Clima: Open-Meteo.</div>
+  <div id="note">Versão 40. Chame o robô pelo nome ou toque na tela. O menu fica no botão •••.</div>
 </div>
 
 <script>
@@ -221,16 +221,6 @@ const wxCtx = () => { try{ if(!wx||!wx.cur||!wx.d) return 'Clima: indisponível 
   return `Clima em ${CITY} (fonte Open-Meteo): agora ${Math.round(wx.cur.temperature_2m)} graus (sensação ${Math.round(wx.cur.apparent_temperature)}), ${WXT(wx.cur.weather_code).toLowerCase()}. Próximas horas: ${nh||'sem dados'}. ` + [0,1,2,3,4].map(prevDia).join(' ');
   }catch(e){ return ''; } };
 const ctxNow = () => `\nContexto: agora é ${new Date().toLocaleString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}. ${wxCtx()} ${st.timer ? 'Timer ligado, faltam '+fmtDur(st.timer.end-Date.now())+'.' : 'Nenhum timer ligado.'}`;
-const SCHEMA = { type:'OBJECT', properties:{ fala:{type:'STRING'}, humor:{type:'STRING', enum:AI_MOODS}, acao:{type:'STRING', enum:AI_ACTIONS}, segundos:{type:'INTEGER'} }, required:['fala','humor','acao'] };
-const parseAI = txt => {
-  let o = null; try{ o = JSON.parse(txt); }catch(e){ const m = txt.match(/\{[\s\S]*\}/); if(m) try{ o = JSON.parse(m[0]); }catch(_){} }
-  if(!o || typeof o.fala !== 'string') o = { fala: txt, humor: 'feliz', acao: 'nenhuma' };
-  o.fala = o.fala.replace(/[*#_`]/g,'').trim() || 'Hmm, me perdi aqui.';
-  if(!AI_MOODS.includes(o.humor)) o.humor = 'feliz';
-  if(!AI_ACTIONS.includes(o.acao)) o.acao = 'nenhuma';
-  return o;
-};
-const errAI = fala => ({ fala, humor: 'pensativo', acao: 'nenhuma', erro: true });
 
 let noThink = store.get('noThink') === '1';
 // pede a resposta em fluxo (streaming): o robô começa a falar na primeira frase, sem esperar o resto
@@ -245,13 +235,14 @@ async function streamGemini(userText, onRaw){
   const contents = [...chatHist, { role:'user', parts:[{ text:userText }] }];
   const order = [geminiModel, ...GEMINI_MODELS.filter(m => m !== geminiModel)];
   const tries = [order[0], order[0], order[1] || order[0], order[2] || order[0]]; // até 4 tentativas
-  let got = false, quota = false;
+  let got = false, quota = false; const t0 = now();
   for (let n = 0; n < tries.length; n++){
+    if(now() - t0 > 13000){ lastErr = lastErr || 'tempo esgotado'; break; } // nunca mais que ~15 s
     const model = tries[n];
     if(n) await new Promise(r => setTimeout(r, n === 1 ? 350 : 150));
     const gc = { temperature:0.8, maxOutputTokens:400 };
     if(!noThink) gc.thinkingConfig = { thinkingLevel:'minimal' };
-    const ctl = new AbortController(); let to = setTimeout(() => ctl.abort(), 8000);
+    const ctl = new AbortController(); let to = setTimeout(() => ctl.abort(), Math.max(2500, Math.min(8000, 15000 - (now() - t0))));
     try{
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
         method:'POST', signal:ctl.signal, cache:'no-store',
@@ -358,7 +349,8 @@ const react=(m,peak,ms)=>{const d=REACT[m]||[1.2,2500];const t0=now();
   else if(m==='alegre'||m==='feliz'){V.gy-=7;V.scale+=1.5}
   else if(m==='surpreso'){V.scale+=3;V.gy-=5;blink(t0,true)}
   else if(m==='curioso')st.ovTilt={v:(Math.random()<.5?-1:1)*.08,until:t0+1800};
-  else if(m==='bravo')V.gx+=(Math.random()<.5?-1:1)*4;st.reacts.push({m,peak:peak||d[0],ms:ms||d[1],at:now()});if(st.reacts.length>6)st.reacts.shift()};
+  else if(m==='bravo')V.gx+=(Math.random()<.5?-1:1)*4;
+  st.reacts.push({m,peak:peak||d[0],ms:ms||d[1],at:now()});if(st.reacts.length>6)st.reacts.shift()};
 const weights=t=>{
   const k=smooth(0,1,(t-st.baseAt)/3000),w={};
   w[st.prev]=(w[st.prev]||0)+1-k;w[st.base]=(w[st.base]||0)+k;
@@ -478,7 +470,7 @@ const frame=t=>{
     drawEye(side*(gap/2+ew/2),0,ew*persp*bw*big,eh*persp*bh*big,lid,side,col);
   }
   ctx.restore();
-  ctx.globalAlpha=fadeA;if(false){ctx.fillStyle=col;ctx.font=`300 ${Math.max(14,ew*.13)}px -apple-system,system-ui,sans-serif`;ctx.textAlign='center';ctx.fillText('Timer '+fmtT(st.timer.end-Date.now()),W/2,Math.max(30,H*.08))}ctx.globalAlpha=1;
+  ctx.globalAlpha=1;
 };
 let lastDraw=0;const loop=t=>{requestAnimationFrame(loop);if(document.hidden)return;const iv=(!st.awake&&st.wakeK===0)?500:0;if(t-lastDraw<iv)return;lastDraw=t;frame(t)};
 
@@ -508,7 +500,7 @@ const onWords=txt=>{if(deaf())return;const s=txt.toLowerCase();for(const [m,re] 
 
 // ---------- reconhecer quem fala: perfis de voz ----------
 let prof={};try{prof=JSON.parse(store.get('perfis3')||'{}')||{}}catch(e){prof={}}
-const showWho=()=>{whoEl.textContent=(prof.ia&&prof.eu)?'Usando as vozes gravadas. Toque em "Apagar gravações" para usar o modo automático.':'Automático: o Claude aprende a sua voz cada vez que você o chama pelo nome ('+humanHist.length+' falas aprendidas'+(humanHist.length<3?', ainda no limite fixo':'')+'). Voz digital = graves abaixo de '+limite.toFixed(1)+' dB.'};
+const showWho=()=>{whoEl.textContent=(prof.ia&&prof.eu)?'Usando as vozes gravadas. Toque em "Apagar gravações" para usar o modo automático.':'Automático: o robô aprende a sua voz cada vez que você o chama pelo nome ('+humanHist.length+' falas aprendidas'+(humanHist.length<3?', ainda no limite fixo':'')+'). Voz digital = graves abaixo de '+limite.toFixed(1)+' dB.'};
 const FLOOR=[.1,1.5,.1,1.5];
 const stats=fr=>{const d=fr[0].length,m=Array(d).fill(0),s=Array(d).fill(0),n=Array(d).fill(0);
   for(const f of fr)for(let i=0;i<d;i++)if(isFinite(f[i])){m[i]+=f[i];n[i]++}
@@ -523,7 +515,7 @@ let lastTurn='ouvindo',lastRatio=0;
 // O alto-falante de celular quase não reproduz graves (abaixo de ~300 Hz); a voz humana ao vivo, perto do microfone, tem graves fortes.
 // Medida: energia de 80–300 Hz em relação a 300–3000 Hz (dB). Abaixo do limite = voz digital; acima = voz humana.
 // O limite começa num valor fixo e se ajusta sozinho às duas vozes que a página vai ouvindo (agrupamento em dois grupos).
-// Toda fala em que o reconhecimento ouve "Claude" é a voz humana: ela alimenta um perfil de graves guardado no aparelho.
+// Toda fala em que o reconhecimento ouve o nome é a voz humana: ela alimenta um perfil de graves guardado no aparelho.
 // Só conta como voz digital o que tiver graves BEM abaixo desse perfil. Na dúvida: escutando.
 const LIMITE_FIXO=-17;
 let humanHist=[];try{humanHist=JSON.parse(store.get('vozHumana')||'[]')||[]}catch(e){humanHist=[]}
@@ -637,7 +629,7 @@ const restartMic=async()=>{
 };
 const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
 const earDot=on=>{const e=$('earDot');if(e)e.classList.toggle('on',!!on);{const b=$('earBtn');if(b)b.setAttribute('aria-pressed',!!st.listenOn)}};
-// escuta contínua: serve para ouvir "Claude ..." sem tocar na tela. Cada reinício cria uma sessão nova (o iPhone encerra as antigas).
+// escuta contínua: serve para ouvir "Relógio ..." sem tocar na tela. Cada reinício cria uma sessão nova (o iPhone encerra as antigas).
 const startWords=()=>{
   if(!SRC||!words||rec||ptt.active||st.selfTalk||!st.listenOn)return;
   try{
@@ -660,7 +652,7 @@ const stopMic=keep=>{clearTimeout(tickT);if(stream)stream.getTracks().forEach(x=
 const goListen=async()=>{
   try{await startMic();st.listenOn=true;micNeedsTap=false;keepAwake();st.lastActive=now();
     if(VIEW==='olhos'){st.awake=true;tone(SND.wake)}else{st.awake=false;tone(SND.ok)}
-    $('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 38. Chame "'+BOT+'" ou toque na tela. O menu fica no botão •••.';
+    $('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 40. Chame "'+BOT+'" ou toque na tela. O menu fica no botão •••.';
     setTimeout(restoreEars,600);return true}
   catch(e){stopMic();return false}
 };
@@ -675,9 +667,9 @@ $('listen').onclick=async()=>{unlockAudio();if(st.listenOn){setListen(false);ton
 $('earBtn').onclick=async e=>{e.stopPropagation();unlockAudio();if(st.listenOn){setListen(false);tone(SND.sleep)}else if(!(await goListen())){note.textContent=NOMIC;showBar()}};
 if(navigator.standalone)$('warn').hidden=false;
 
-// ---------- Claude: modo descanso, clima, sons, voz e comandos ----------
+// ---------- robô: modo descanso, clima, sons, voz e comandos ----------
 let CITY=store.get('cidade')||'Belo Horizonte',LAT=+(store.get('lat')||-19.92),LON=+(store.get('lon')||-43.94);
-// no modo relógio, o Claude volta a dormir 25 s depois da última fala; no modo olhos, só dorme quando pedirem
+// no modo relógio, o robô volta a dormir 25 s depois da última fala; no modo olhos, só dorme quando pedirem
 const sleepMs=()=>VIEW==='bloqueio'?20000:Infinity;
 let VIEW=store.get('view2')==='olhos'?'olhos':'bloqueio';
 Object.assign(st,{awake:VIEW==='olhos',wakeK:VIEW==='olhos'?1:0,lastActive:now(),wakeOnVoice:store.get('wakeVoice')==='1',speechAt:0,addrUntil:0,listenOn:false,selfTalk:false,ttsPulse:0,timer:null});
@@ -691,8 +683,7 @@ let wx=null;try{wx=JSON.parse(store.get('wx2')||'null')}catch(e){wx=null}
 const WXT=c=>c===0?'Céu limpo':c===1?'Quase limpo':c===2?'Parcialmente nublado':c===3?'Nublado':c<=48?'Neblina':c<=57?'Garoa':c<=67?'Chuva':c<=77?'Neve':c<=82?'Pancadas de chuva':'Trovoadas';
 const rainy=c=>(c>=51&&c<=67)||c>=80;
 const wcode=()=>fakeW!=null?fakeW:(wx&&wx.cur?wx.cur.weather_code:-1);
-const rainNow=()=>false;
-const getWx=async()=>{try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,apparent_temperature,weather_code,cloud_cover,is_day,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability,is_day&forecast_hours=30&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=America%2FSao_Paulo&forecast_days=7`);
+const getWx=async()=>{try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,apparent_temperature,weather_code,cloud_cover,is_day,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability,is_day&forecast_hours=30&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=7`);
   if(!r.ok)return;const j=await r.json();if(j&&j.current&&j.daily){wx={at:Date.now(),cur:j.current,d:j.daily,h:j.hourly};store.set('wx2',JSON.stringify(wx));ambTick(true)}}catch(e){}};
 getWx();setInterval(getWx,15*60000);
 const fmtT=ms=>{const s=Math.max(0,Math.round(ms/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
@@ -750,14 +741,16 @@ const svgI=k=>`<svg class="wxi" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]
 // índice da hora atual na lista por hora (horário local)
 const hourIdx=()=>{if(!wx||!wx.h||!wx.h.time)return -1;const d=new Date(),p=n=>String(n).padStart(2,'0');const k=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:00`;return wx.h.time.indexOf(k)};
 const nextHours=()=>{const i=hourIdx();if(i<0)return [];return [3,6,9].map(o=>i+o).filter(j=>j<wx.h.time.length).map(j=>({hr:+wx.h.time[j].slice(11,13),t:wx.h.temperature_2m[j],c:wx.h.weather_code[j],p:wx.h.precipitation_probability[j]??0,night:!wx.h.is_day[j]}))};
+let wxKey='';
 const renderWx=()=>{const el=$('lcdBot');let h='';
   if(wx&&wx.cur){const c=wx.cur,d=wx.d,code=wcode();
     h+=`<div class="wnow">${svgI(icoNow())}<div class="wtx"><small>${CITY}</small><b>${Math.round(c.temperature_2m)}°</b><small>${WXS(code)} · ${Math.round(d.temperature_2m_max[0])}°/${Math.round(d.temperature_2m_min[0])}°</small></div></div>`;
     const x=nextHours()[0];
-    if(st.timer)h+=`<div class="wnext"><div class="wtx"><small>TIMER</small><b>${fmtT(st.timer.end-Date.now())}</b></div></div>`;
+    if(st.timer)h+=`<div class="wnext"><div class="wtx"><small>TIMER</small><b id="tmrB"></b></div></div>`;
     else if(x)h+=`<div class="wnext">${svgI(icoFor(x.c,x.night))}<div class="wtx"><small>ÀS ${x.hr}H</small><b>${Math.round(x.t)}°</b><small>${x.p>=20?'CHUVA '+x.p+'%':WXS(x.c)}</small></div></div>`}
   else h+=`<div class="wnow"><div class="wtx"><small>${CITY}</small><small>BUSCANDO CLIMA…</small></div></div>`;
-  el.innerHTML=h};
+  if(h!==wxKey){wxKey=h;el.innerHTML=h} // recriar o SVG reiniciaria as animações
+  if(st.timer){const b=$('tmrB');if(b)b.textContent=fmtT(st.timer.end-Date.now())}};
 function showWxBig(day){
   const el=$('wxBig');
   if(day===false){ambEl.classList.remove('wxbig');st.hideEyes=false;return}
@@ -779,34 +772,39 @@ function ambTick(force){
   renderWx();
 }
 setInterval(()=>ambTick(false),1000);
-function drawRain(){}
-// sons sintetizados// sons sintetizados
+// sons sintetizados
 let sfx=null;
 const tone=seq=>{try{sfx=sfx||new (window.AudioContext||window.webkitAudioContext)();sfx.resume();let t0=sfx.currentTime+.02;
   for(const [f,d,v] of seq){const o=sfx.createOscillator(),g=sfx.createGain();o.type='sine';o.frequency.setValueAtTime(f,t0);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v||.16,t0+.015);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(sfx.destination);o.start(t0);o.stop(t0+d+.05);t0+=d*.7}}catch(e){}};
 const SND={tech:[[1318,.07,.05],[1760,.07,.045],[2637,.16,.035]],wake:[[660,.16],[988,.28]],ok:[[880,.12,.12]],hum:[[520,.14],[640,.22]],sleep:[[740,.2],[494,.34]],alarm:[[988,.14,.5],[0,.12,.0001],[988,.14,.5],[0,.12,.0001],[988,.14,.5],[0,.12,.0001],[1318,.3,.5]]};
-// voz do Claude
+// voz do robô
 let voice=null;
 const VSTYLE={suave:{rate:1.02,pitch:1.04},tech:{rate:1.02,pitch:1.22},natural:{rate:1,pitch:1}};
 let vStyle=store.get('vstyle2')||'natural',chime=store.get('chime')!=='0';
 const vScore=v=>(/pt-BR/i.test(v.lang)?10:/^pt/i.test(v.lang)?5:0)+(/premium|enhanced|aprimorad|melhorad|neural|natural|siri/i.test(v.name)?8:0)+(/Luciana|Fernanda/i.test(v.name)?3:/Felipe|Francisca|Thiago/i.test(v.name)?2:0)+(/eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|bad|bells|bubbles|jester|organ|trinoids|whisper|zarvox|superstar|wobble|boing|albert|cellos/i.test(v.name)?-20:0);
 // vozes do iPhone em português: femininas e masculinas conhecidas
 const FEM=/luciana|fernanda|francisca|joana|catarina|helena|camila|vit[oó]ria|let[ií]cia|raquel|female|feminin/i, MASC=/felipe|thiago|daniel|rodrigo|ricardo|ant[oô]nio|male|masculin/i;
-let vGen=store.get('vozGen')||'f';
+let vGen=store.get('vozGen')||'f',hasMale=false;
 const pickVoice=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^pt/i.test(v.lang)).sort((a,b)=>vScore(b)-vScore(a));if(!vs.length)return;
-  const saved=store.get('voz'),byGen=vs.filter(v=>vGen==='m'?MASC.test(v.name):FEM.test(v.name)&&!MASC.test(v.name));
+  const gOf=v=>MASC.test(v.name)?'m':FEM.test(v.name)?'f':'?';
+  const males=vs.filter(v=>gOf(v)==='m'),fems=vs.filter(v=>gOf(v)==='f');
+  // sem voz masculina instalada: não finge com uma feminina
+  if(vGen==='m'&&!males.length)vGen='f';
+  const saved=store.get('voz'),byGen=vGen==='m'?males:fems;
   voice=vs.find(v=>v.name===saved)||byGen[0]||vs[0];
+  hasMale=males.length>0;
   {const f=$('vozF'),m=$('vozM');if(f&&m){f.setAttribute('aria-pressed',vGen==='f');m.setAttribute('aria-pressed',vGen==='m')}}
-  const sel=$('voiceSel');sel.innerHTML='';for(const v of vs){const o=document.createElement('option');o.value=v.name;o.textContent=v.name+(/premium|enhanced|aprimorad|melhorad/i.test(v.name)?' ★':'');if(v===voice)o.selected=true;sel.appendChild(o)}
+  const sel=$('voiceSel');sel.innerHTML='';for(const v of vs){const o=document.createElement('option');o.value=v.name;o.textContent=v.name+' ('+({m:'masculina',f:'feminina','?':'?'}[gOf(v)])+(/^pt-BR/i.test(v.lang)?'':', '+v.lang)+')'+(/premium|enhanced|aprimorad|melhorad/i.test(v.name)?' ★':'');if(v===voice)o.selected=true;sel.appendChild(o)}
   const good=voice&&/premium|enhanced|aprimorad|melhorad/i.test(voice.name);
-  $('voiceTip').textContent=(voice?'Voz atual: '+voice.name+'. ':'')+(good?'Já é a versão mais natural.':'Para ficar bem mais bonita, baixe no iPhone: Ajustes › Acessibilidade › Conteúdo Falado › Vozes › Português (Brasil) › '+(vGen==='m'?'Felipe':'Luciana')+' › Premium (ou Aprimorada). Depois recarregue a página.')}catch(e){}};
+  $('vozM').style.opacity=hasMale?'':'.45';
+  $('voiceTip').textContent=(hasMale?'':'Nenhuma voz masculina instalada: baixe o Felipe (Ajustes › Acessibilidade › Conteúdo Falado › Vozes › Português (Brasil) › Felipe). ')+(voice?'Voz atual: '+voice.name+'. ':'')+(good?'Já é a versão mais natural.':'Para ficar bem mais bonita, baixe no iPhone: Ajustes › Acessibilidade › Conteúdo Falado › Vozes › Português (Brasil) › '+(vGen==='m'?'Felipe':'Luciana')+' › Premium (ou Aprimorada). Depois recarregue a página.')}catch(e){}};
 const setGen=g=>{vGen=g;store.set('vozGen',g);store.set('voz','');pickVoice()};
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 // O iPhone só libera som de página dentro de um toque. Destrava na hora do toque, antes de qualquer espera.
 let audioUnlocked=false;
 const unlockAudio=()=>{try{tone([[20,.02,.0002]])}catch(e){}try{const u=new SpeechSynthesisUtterance(' ');u.lang='pt-BR';u.volume=.05;if(voice)u.voice=voice;speechSynthesis.speak(u);audioUnlocked=true}catch(e){}};
 const setSession=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}};
-// Enquanto o Claude fala, microfone e reconhecimento ficam totalmente desligados (senão o iPhone corta ou abafa a fala).
+// Enquanto o robô fala, microfone e reconhecimento ficam totalmente desligados (senão o iPhone corta ou abafa a fala).
 const pauseEars=async()=>{stopWords();if(stream)stopMic(true);setSession('playback');await new Promise(r=>setTimeout(r,110))};
 const resumeEars=()=>{setSession('play-and-record');setTimeout(restoreEars,250)};
 // decide o que deve estar ligado: acordado = microfone (olhos reagem) + escuta; dormindo = só a escuta do nome (mais leve e mais precisa)
@@ -818,7 +816,7 @@ async function restoreEars(){
   if(!rec)startWords();
 }
 const speakOnce=(text,cb)=>{
-  const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';if(voice)u.voice=voice;{const S=VSTYLE[vStyle]||VSTYLE.suave;u.rate=S.rate;u.pitch=S.pitch}u.volume=1;
+  const u=new SpeechSynthesisUtterance(text);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='pt-BR';{const S=VSTYLE[vStyle]||VSTYLE.suave;u.rate=S.rate;u.pitch=S.pitch}u.volume=1;
   let fin=false,began=false;const end=ok=>{if(fin)return;fin=true;cb(ok)};
   u.onstart=()=>{began=true};u.onboundary=()=>{st.ttsPulse=1;began=true};u.onend=()=>end(began);u.onerror=()=>end(false);
   setTimeout(()=>{if(!began)end(false)},3000);setTimeout(()=>end(began),text.length*110+6000);
@@ -907,7 +905,7 @@ const handleCmd=c=>{
       return replyWx(pr>=60?`Sim, a chance de chuva ${q} é de ${pr} por cento. Leva guarda-chuva!`:pr>=30?`Talvez. A chance de chuva ${q} é de ${pr} por cento.`:`Acho que não. A chance de chuva ${q} é de só ${pr} por cento.`,day)}
     if(day)return replyWx(prevDia(day),day);
     return replyWx(wxSpeech())}
-  if(/\bvoz (masculina|de homem)\b/.test(c)){setGen('m');return reply('Pronto, agora falo com voz masculina.')}
+  if(/\bvoz (masculina|de homem)\b/.test(c)){pickVoice();if(!hasMale)return reply('Não tenho voz masculina instalada. Baixe a voz Felipe nos Ajustes do iPhone.');setGen('m');return reply('Pronto, agora falo com voz masculina.')}
   if(/\bvoz (feminina|de mulher)\b/.test(c)){setGen('f');return reply('Pronto, agora falo com voz feminina.')}
   // desligar a escuta por voz (para religar, só tocando na tela ou no botão do microfone)
   if(/\b(para|pare|parar|desliga|desative|desativa|desativar|deslig\w*)\b.*\b(escuta|escutar|ouvir|ouvindo|microfone)\b|\bmodo silencioso\b/.test(c)){tone(SND.ok);say('Tá bom, parei de escutar. Para me chamar de novo, toca na tela.',()=>{setListen(false);sleep()});return true}
@@ -926,6 +924,7 @@ function aiTurn(c){
   geminiBusy=true;react('pensativo',1.4,15000);
   caption('Pensando…',lastHeard?'Ouvi: '+lastHeard:'');st.addrUntil=now()+30000;st.lastActive=now();
   let head=null,said=0,shown='';
+  const slowT=setTimeout(()=>{if(!head&&geminiBusy)tone(SND.hum)},4500);
   const onRaw=(raw,final)=>{
     const p=splitHead(raw);if(!p.ready&&!final)return;
     if(!head){head=p.head;st.reacts=st.reacts.filter(r=>r.m!=='pensativo');if(head.humor!=='neutro')react(head.humor);
@@ -940,7 +939,7 @@ function aiTurn(c){
     const vis=cleanSpeech(body);if(vis&&vis!==shown){shown=vis;caption(vis,lastHeard?'Ouvi: '+lastHeard:'')}
     st.lastActive=now();st.addrUntil=now()+30000;
   };
-  (async()=>{let r;try{r=await streamGemini(c,onRaw)}finally{geminiBusy=false}
+  (async()=>{let r;try{r=await streamGemini(c,onRaw)}finally{geminiBusy=false;clearTimeout(slowT)}
     st.reacts=st.reacts.filter(x=>x.m!=='pensativo');
     if(r.err){if(talk.open)talkClose();reply(r.err,'pensativo');if(lastErr)setTimeout(()=>caption(r.err,'Detalhe: '+lastErr),400);return}
     st.addrUntil=now()+30000;
@@ -1005,7 +1004,7 @@ $('voiceSel').onchange=e=>{store.set('voz',e.target.value);pickVoice();say('Oi, 
 const wvBtn=$('wakeVoice');wvBtn.setAttribute('aria-pressed',st.wakeOnVoice);
 wvBtn.onclick=()=>{st.wakeOnVoice=!st.wakeOnVoice;wvBtn.setAttribute('aria-pressed',st.wakeOnVoice);store.set('wakeVoice',st.wakeOnVoice?'1':'0')};
 $('vozF').onclick=()=>{unlockAudio();setGen('f');say('Oi, esta é a minha voz feminina.')};
-$('vozM').onclick=()=>{unlockAudio();setGen('m');say('Oi, esta é a minha voz masculina.')};
+$('vozM').onclick=()=>{unlockAudio();pickVoice();if(!hasMale){say('Não encontrei voz masculina instalada no iPhone. Baixe a voz Felipe nos Ajustes, em Conteúdo Falado, e recarregue a página.');return}setGen('m');say('Oi, esta é a minha voz masculina.')};
 $('testCmd').onclick=()=>{unlockAudio();bar.classList.add('hide');lastHeard='(teste)';setTimeout(()=>say('Oi, eu sou o '+BOT+'. '+horaTxt()+'.'),150)};
 
 // Gemini key UI: salva, testa de verdade e escolhe sozinho um modelo disponível para essa chave
