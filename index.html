@@ -14,7 +14,7 @@
 [hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;background:#000;color:#e6f4ff;overflow:hidden;font:16px/1.45 -apple-system,system-ui,sans-serif}
-#face{position:fixed;inset:0;z-index:1;width:100%;height:100%;display:block;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#face{position:fixed;inset:0;z-index:1;width:100%;height:100%;display:block;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #start{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px max(6vw,16px);background:rgba(0,0,0,.8);overflow:auto}
 #start .card{max-width:460px;display:grid;gap:12px;text-align:center}
 #start h1{margin:0;font-size:26px;line-height:1.1;letter-spacing:-.02em}
@@ -79,7 +79,7 @@ label,.lbl{font-size:13px;color:#9fc4e0}
 @keyframes breathe{50%{transform:scaleX(.88)}}
 #earDot{display:block;width:7px;height:7px;border-radius:50%;background:#5fe3a1;box-shadow:0 0 8px #5fe3a1;opacity:0;transition:opacity .4s}
 #earDot.on{opacity:1}
-#amb:not(.off)~#menuBtn{opacity:.04}
+#menuBtn{opacity:.55;min-width:52px;min-height:44px!important;font-size:18px}
 #menuBtn{position:fixed;z-index:7;left:calc(env(safe-area-inset-left,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 8px);min-height:36px;padding:0 13px;border-radius:18px;border:0;background:rgba(0,0,0,.28);color:rgba(255,255,255,.7);font-size:15px;letter-spacing:2px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 @media (prefers-reduced-motion:reduce){#clk .col{animation:none}}
 
@@ -104,7 +104,7 @@ label,.lbl{font-size:13px;color:#9fc4e0}
   <button class="main" id="go">Começar</button>
   <button id="demoStart">Ver demonstração sem microfone</button>
   <p id="startMsg"></p>
-  <p style="font-size:12px;color:#5f86a5">Versão 34 (IA direta, Gemini grátis)</p>
+  <p style="font-size:12px;color:#5f86a5">Versão 35 (IA direta, Gemini grátis)</p>
 </div></div>
 <div id="bar" class="hide">
   <div class="row" id="moods"></div>
@@ -129,7 +129,7 @@ label,.lbl{font-size:13px;color:#9fc4e0}
   <div class="row"><label for="sens">Sensibilidade</label><input id="sens" type="range" min="1" max="10" value="8"><div id="lvl"><i></i></div></div>
   <div id="heard"></div>
   <div style="font-size:11.5px;color:#5f86a5">Clima: Open-Meteo.</div>
-  <div id="note">Versão 34. Chame o robô pelo nome ou toque na tela. O menu fica no botão •••.</div>
+  <div id="note">Versão 35. Chame o robô pelo nome ou toque na tela. O menu fica no botão •••.</div>
 </div>
 
 <script>
@@ -604,7 +604,7 @@ const stopMic=keep=>{clearTimeout(tickT);if(stream)stream.getTracks().forEach(x=
 const goListen=async()=>{
   try{await startMic();st.listenOn=true;micNeedsTap=false;keepAwake();st.lastActive=now();
     if(VIEW==='olhos'){st.awake=true;tone(SND.wake)}else{st.awake=false;tone(SND.ok)}
-    $('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 34. Chame "'+BOT+'" ou toque na tela. O menu fica no botão •••.';
+    $('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 35. Chame "'+BOT+'" ou toque na tela. O menu fica no botão •••.';
     setTimeout(restoreEars,600);return true}
   catch(e){stopMic();return false}
 };
@@ -745,14 +745,16 @@ const say=async(text,after)=>{
   });
 };
 // acordar e dormir
-function wake(why){st.lastActive=now();if(st.awake)return;st.awake=true;warm();tone(SND.wake);blink(now()+450,true);react(why==='nome'?'curioso':'feliz',1.2,2000);setTimeout(restoreEars,why==='nome'?9000:400)}
+function wake(why){st.lastActive=now();if(st.awake)return;st.awake=true;st.wokeAt=now();warm();tone(SND.wake);blink(now()+450,true);react(why==='nome'?'curioso':'feliz',1.2,2000);setTimeout(restoreEars,why==='nome'?9000:400)}
 // sleep(true) = "dormir" de verdade: para de escutar o nome até alguém tocar na tela
 function sleep(deep){
   if(deep){st.listenOn=false;stopWords();stopMic();earDot(false);$('listen').setAttribute('aria-pressed','false');chatHist.length=0}
   if(!st.awake)return;st.awake=false;tone(SND.sleep);st.mode='idle';setTimeout(restoreEars,300)}
 const ringTimer=()=>{timerRinging=true;wake('timer');react('surpreso');let n=0;const r=()=>{tone(SND.alarm);if(++n<3)setTimeout(r,900);else{say('O tempo acabou!',()=>{timerRinging=false})}};r()};
 setInterval(()=>{if(st.timer&&Date.now()>=st.timer.end){st.timer=null;ringTimer()}
-  if(st.awake&&!st.selfTalk&&!geminiBusy&&!ptt.active&&!timerRinging&&!demoT.length&&bar.classList.contains('hide')&&now()-st.lastActive>sleepMs())sleep()},1000);
+  const idle=st.awake&&!st.selfTalk&&!geminiBusy&&!ptt.active&&!timerRinging&&!demoT.length&&bar.classList.contains('hide');
+  // já falou depois de acordar: some 1,5 s após terminar; sem nada acontecendo: some em 8 s
+  if(idle&&((ttsEnd>(st.wokeAt||0)&&now()-ttsEnd>1500)||now()-st.lastActive>Math.min(8000,sleepMs())))sleep()},500);
 // comandos
 // ---- entendimento dos pedidos: texto normalizado (sem acento), intenções por palavras-chave, várias transcrições alternativas ----
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
@@ -864,14 +866,17 @@ function startPTT(){
   const r=new SRC();ptt.active=true;ptt.r=r;r.lang='pt-BR';r.continuous=false;r.interimResults=true;r.maxAlternatives=3;
   let best='',alts=[],done=false;
   const finish=()=>{if(done)return;done=true;ptt.active=false;ptt.r=null;earDot(false);
-    if(best){heard.textContent='Ouvi: '+best;runCommand(best,alts,true)}else{caption('Não ouvi nada.','Toque na tela e fale logo em seguida.')}
+    if(best){heard.textContent='Ouvi: '+best;runCommand(best,alts,true)}else if(!ptt.err){tone(SND.sleep);setTimeout(()=>sleep(),600)}
     setTimeout(restoreEars,700)};
   r.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;best=t.trim();
     const last=e.results[e.results.length-1];alts=[];for(let k=1;k<last.length;k++)alts.push(last[k].transcript);
     caption(best||'…','Ouvindo');if(last.isFinal){try{r.stop()}catch(_){}finish()}};
-  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')caption('O iPhone bloqueou o reconhecimento de voz.','Ajustes › Apps › Safari: permita Microfone e Reconhecimento de Fala.');finish()};
+  ptt.err=false;
+  r.onerror=e=>{const m=e.error==='not-allowed'||e.error==='service-not-allowed'?'O iPhone bloqueou o reconhecimento de voz. Em Ajustes, Safari, permita microfone e reconhecimento de fala, e ative o Ditado em Ajustes, Geral, Teclado.'
+      :e.error==='network'?'O reconhecimento de voz precisa de internet. Confere o Wi-Fi.':e.error==='audio-capture'?'Não consegui usar o microfone. Fecha outros apps que usam o microfone.':'';
+    if(m){ptt.err=true;say(m)}finish()};
   r.onend=finish;
-  try{r.start();earDot(true);react('curioso',1,2600);caption('Pode falar…','Ouvindo')}catch(e){ptt.active=false;caption('Não consegui abrir o microfone.','Toque de novo.');setTimeout(restoreEars,500);return}
+  try{r.start();earDot(true);react('curioso',1,2600);tone(SND.wake)}catch(e){ptt.active=false;say('Não consegui abrir o microfone. Toca de novo.');setTimeout(restoreEars,500);return}
   setTimeout(()=>{if(!done)try{r.stop()}catch(_){}},7000);
 }
 {const eb=$('ecoBtn'),set=v=>{ambEl.classList.toggle('eco',v);eb.setAttribute('aria-pressed',v);store.set('visor',v?'eco':'lcd')};set(store.get('visor')==='eco');eb.onclick=()=>set(!ambEl.classList.contains('eco'))}
@@ -962,9 +967,17 @@ function setBase(mo,fromAuto){if(!MOODS[mo]||mo===st.base)return;st.prev=st.base
 moodsEl.addEventListener('click',e=>{const mo=e.target.dataset?.m;if(mo)setBase(mo)});
 $('auto').onclick=e=>{st.auto=!st.auto;e.target.setAttribute('aria-pressed',st.auto)};
 let hideTimer;
-function showBar(){bar.classList.remove('hide');clearTimeout(hideTimer);hideTimer=setTimeout(()=>{if(!cal)bar.classList.add('hide')},12000)}
+function showBar(){bar.classList.remove('hide');armHide()}
+function armHide(){clearTimeout(hideTimer);hideTimer=setTimeout(()=>{if(!cal&&!bar.contains(document.activeElement))bar.classList.add('hide')},45000)}
+bar.addEventListener('pointerdown',armHide);bar.addEventListener('input',armHide);
 $('hideBtn').onclick=()=>bar.classList.add('hide');
+// toque longo (0,7 s) em qualquer lugar abre o menu
+let lpT=0,lpFired=false;
+cv.addEventListener('pointerdown',()=>{lpFired=false;clearTimeout(lpT);lpT=setTimeout(()=>{lpFired=true;try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}showBar()},700)});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>cv.addEventListener(ev,()=>clearTimeout(lpT)));
+cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('click',()=>{
+  if(lpFired){lpFired=false;return}
   if(!audioUnlocked)unlockAudio();
   if(!bar.classList.contains('hide')){bar.classList.add('hide');return}
   st.lastActive=now();
