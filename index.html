@@ -47,11 +47,14 @@ label,.lbl{font-size:13px;color:#9fc4e0}
 #lcd:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,0) 38%)}
 #amb.night #lcd{filter:brightness(.36) contrast(1.15)}
 #lcd{--lcdbg:#a3ad92}
-#amb.eco #lcd{--lcdbg:#000;background:#000;box-shadow:none;color:#9fb3a6}
+#lcdTop,#clk,#lcdBot{transition:opacity .45s ease,transform .45s ease}
+#amb.face #lcdTop,#amb.face #clk,#amb.face #lcdBot{opacity:0;transform:scale(.96)}
+#cap{display:none!important}
+#amb.eco #lcd{--lcdbg:#000;background:#000;box-shadow:none;color:#e2f3d6}
 #amb.eco #lcd:after{display:none}
-#amb.eco #clk .s,#amb.eco #clk .col{fill:#9fb3a6}
-#amb.eco #clk .s.off{opacity:.045}
-#amb.eco.night #lcd{filter:brightness(.55)}
+#amb.eco #clk .s,#amb.eco #clk .col{fill:#e2f3d6}
+#amb.eco #clk .s.off{opacity:.07}
+#amb.eco.night #lcd{filter:brightness(.5)}
 #lcdTop,#lcdBot{display:flex;justify-content:space-between;align-items:center;gap:8px 14px;flex-wrap:wrap;text-transform:uppercase}
 #lcdTop{font-weight:800;letter-spacing:.14em;font-size:clamp(14px,5.2vmin,46px)}
 #lcdTop .ind{display:flex;gap:.9em;font-size:.62em;letter-spacing:.08em}
@@ -101,7 +104,7 @@ label,.lbl{font-size:13px;color:#9fc4e0}
   <button class="main" id="go">Começar</button>
   <button id="demoStart">Ver demonstração sem microfone</button>
   <p id="startMsg"></p>
-  <p style="font-size:12px;color:#5f86a5">Versão 33 (IA direta, Gemini grátis)</p>
+  <p style="font-size:12px;color:#5f86a5">Versão 34 (IA direta, Gemini grátis)</p>
 </div></div>
 <div id="bar" class="hide">
   <div class="row" id="moods"></div>
@@ -126,7 +129,7 @@ label,.lbl{font-size:13px;color:#9fc4e0}
   <div class="row"><label for="sens">Sensibilidade</label><input id="sens" type="range" min="1" max="10" value="8"><div id="lvl"><i></i></div></div>
   <div id="heard"></div>
   <div style="font-size:11.5px;color:#5f86a5">Clima: Open-Meteo.</div>
-  <div id="note">Versão 33. Chame o robô pelo nome ou toque na tela. O menu fica no botão •••.</div>
+  <div id="note">Versão 34. Chame o robô pelo nome ou toque na tela. O menu fica no botão •••.</div>
 </div>
 
 <script>
@@ -333,7 +336,6 @@ const blinkCurve=t=>{const e=t-st.blinkAt;if(e<0||e>300)return 0;if(e<90)return 
 const blink=(t,force)=>{if(force||t-st.blinkAt>700)st.blinkAt=t};
 
 const drawEye=(cx,cy,w,h,lid,side,col)=>{
-  const R=Math.max(w,h)*.9;ctx.globalAlpha=P.halo;ctx.drawImage(halo(P.r,P.g,P.b),cx-R,cy-R,R*2,R*2);ctx.globalAlpha=1;
   if(lid>=.97){ctx.strokeStyle=col;ctx.lineWidth=w*.07;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cx-w*.36,cy+h*.12);ctx.quadraticCurveTo(cx,cy+h*.2,cx+w*.36,cy+h*.12);ctx.stroke();return}
   ctx.save();ctx.beginPath();
   const N=16;
@@ -341,8 +343,6 @@ const drawEye=(cx,cy,w,h,lid,side,col)=>{
   for(let i=N;i>=0;i--){const u=-1.1+2.2*i/N,uu=Math.min(1,u*u);ctx.lineTo(cx+u*w/2,cy+h/2+1-P.smile*h*.9*Math.pow(1-uu,.6))}
   ctx.closePath();ctx.clip();
   ctx.fillStyle=col;ctx.beginPath();ctx.roundRect?ctx.roundRect(cx-w/2,cy-h/2,w,h,w*.44):ctx.ellipse(cx,cy,w/2,h/2,0,0,7);ctx.fill();
-  ctx.fillStyle='rgba(255,255,255,.32)';const hx=cx+w*.16+P.gx*w*.06,hy=cy-h*.26+P.gy*h*.05;
-  ctx.beginPath();ctx.roundRect?ctx.roundRect(hx-w*.08,hy-h*.05,w*.16,h*.1,w*.05):ctx.rect(hx-w*.08,hy-h*.05,w*.16,h*.1);ctx.fill();
   ctx.restore();
 };
 
@@ -397,19 +397,20 @@ const frame=t=>{
   st.talk+=((st.mode==='falando'?st.level:0)-st.talk)*.45;
   // vida contínua
   const breath=Math.sin(t/4600*6.283),lidMicro=.025*Math.sin(t/6100*6.283)+.012*Math.sin(t/2700*6.283+1);
-  const b=blinkCurve(t),col=`rgb(${P.r|0},${P.g|0},${P.b|0})`;
+  const eco=ambEl.classList.contains('eco'),b=blinkCurve(t),col=eco?'#e2f3d6':'#1a2016';
   st.wakeK+=((st.awake?1:0)-st.wakeK)*(st.awake?.09:.04);if(Math.abs(st.wakeK-(st.awake?1:0))<.004)st.wakeK=st.awake?1:0;
   const wk=st.wakeK;
-  if(wk<1!==ambShown){ambShown=wk<1;ambEl.classList.toggle('off',!ambShown);if(ambShown)ambTick(true)}
-  if(wk<1){ctx.clearRect(0,0,W,H);drawRain(t,1-smooth(0,.5,wk));if(wk>0){ctx.globalAlpha=smooth(0,.5,wk);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}if(wk<=.5)return}
-  else{ctx.fillStyle='#000';ctx.fillRect(0,0,W,H)}
+  // o relógio some e os olhos aparecem no mesmo visor (e vice-versa)
+  const fOn=st.awake||wk>.02;if(fOn!==faceOn){faceOn=fOn;ambEl.classList.toggle('face',fOn);if(!fOn)ambTick(true)}
+  ctx.clearRect(0,0,W,H);if(wk<=.02)return;
+  const fadeA=smooth(.2,.9,wk)*(eco&&ambEl.classList.contains('night')?.55:1);
   const lidForce=1-smooth(.5,1,wk);
   const M=Math.min(W,H)*.09;
   const sq=st.talk*st.speakW;
   // falando: os olhos "pulsam" com a voz (no lugar da boca)
   const ew=Math.min(W*.27,H*.4)*P.scale*(1+.012*breath)*(1+.03*sq),eh=ew*1.28*(1-.07*sq),gap=ew*.46;
   const cx0=W/2+P.gx*M,cy0=H*.5+P.gy*M*.7-sq*ew*.05;
-  ctx.save();ctx.translate(cx0,cy0);ctx.rotate(P.tilt);
+  ctx.save();ctx.globalAlpha=fadeA;ctx.translate(cx0,cy0);ctx.rotate(P.tilt);
   for(const side of [-1,1]){
     const persp=1+side*clamp(P.gx,-1,1)*.035;
     // pálpebra acompanha o olhar: olhando para cima ela sobe, para baixo ela desce
@@ -421,7 +422,7 @@ const frame=t=>{
     drawEye(side*(gap/2+ew/2),0,ew*persp*bw*big,eh*persp*bh*big,lid,side,col);
   }
   ctx.restore();
-  if(st.timer){ctx.fillStyle='rgba(255,255,255,.75)';ctx.font=`300 ${Math.max(14,ew*.13)}px -apple-system,system-ui,sans-serif`;ctx.textAlign='center';ctx.fillText('Timer '+fmtT(st.timer.end-Date.now()),W/2,Math.max(30,H*.08))}
+  ctx.globalAlpha=fadeA;if(st.timer){ctx.fillStyle=col;ctx.font=`300 ${Math.max(14,ew*.13)}px -apple-system,system-ui,sans-serif`;ctx.textAlign='center';ctx.fillText('Timer '+fmtT(st.timer.end-Date.now()),W/2,Math.max(30,H*.08))}ctx.globalAlpha=1;
 };
 let lastDraw=0;const loop=t=>{requestAnimationFrame(loop);if(document.hidden)return;const iv=(!st.awake&&st.wakeK===0)?500:0;if(t-lastDraw<iv)return;lastDraw=t;frame(t)};
 
@@ -603,7 +604,7 @@ const stopMic=keep=>{clearTimeout(tickT);if(stream)stream.getTracks().forEach(x=
 const goListen=async()=>{
   try{await startMic();st.listenOn=true;micNeedsTap=false;keepAwake();st.lastActive=now();
     if(VIEW==='olhos'){st.awake=true;tone(SND.wake)}else{st.awake=false;tone(SND.ok)}
-    $('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 33. Chame "'+BOT+'" ou toque na tela. O menu fica no botão •••.';
+    $('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 34. Chame "'+BOT+'" ou toque na tela. O menu fica no botão •••.';
     setTimeout(restoreEars,600);return true}
   catch(e){stopMic();return false}
 };
@@ -639,7 +640,7 @@ const sunTimes=()=>{const sr=wx&&wx.d&&hm(wx.d.sunrise&&wx.d.sunrise[0]),ss=wx&&
 const period=()=>{const h=hourNow(),[sr,ss]=sunTimes();if(h>=sr-.6&&h<sr+1.4)return 'amanhecer';if(h>=sr+1.4&&h<12.5)return 'manha';if(h>=12.5&&h<ss-1.1)return 'tarde';if(h>=ss-1.1&&h<ss+.5)return 'por';return 'noite'};
 // dia, fim da tarde (também no amanhecer) e noite, pelo nascer e pôr do sol reais
 // ---- relógio de cabeceira estilo LCD antigo: segmentos "fantasma" visíveis, segundos menores ----
-const ambEl=$('amb');let ambShown=false,lastMin=-1;
+const ambEl=$('amb');let ambShown=true,faceOn=false,lastMin=-1;
 const DIG={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg'};
 (()=>{const T=11,G=1.6,Wd=60,Hd=100,svg=$('clk');let h='<g transform="skewX(-5) translate(6 0)">';
   const hz=(x0,y)=>{const x1=x0+T/2+G,x2=x0+Wd-T/2-G;return `${x1},${y} ${x1+T/2},${y-T/2} ${x2-T/2},${y-T/2} ${x2},${y} ${x2-T/2},${y+T/2} ${x1+T/2},${y+T/2}`};
