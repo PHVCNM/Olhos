@@ -47,8 +47,11 @@ label,.lbl{font-size:13px;color:#9fc4e0}
 #lcd:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,0) 38%)}
 #amb.night #lcd{filter:brightness(.36) contrast(1.15)}
 #lcd{--lcdbg:#a3ad92}
-#lcdTop,#clk,#lcdBot{transition:opacity .45s ease,transform .45s ease}
-#amb.face #lcdTop,#amb.face #clk,#amb.face #lcdBot{opacity:0;transform:scale(.96)}
+#lcdTop,#clk,#lcdBot{transition:opacity .5s ease,transform .6s cubic-bezier(.3,.7,.2,1)}
+#clk{transform-origin:50% 0}
+#amb.face #clk,#amb.wxbig #clk{transform:scale(.32)}
+#amb.face #lcdBot{opacity:0;transform:translateY(12px)}
+#amb.face #lcdTop{opacity:1}
 #cap{display:none!important}
 #amb.eco #lcd{--lcdbg:#000;background:#000;box-shadow:none;color:#e2f3d6}
 #amb.eco #lcd:after{display:none}
@@ -64,7 +67,15 @@ label,.lbl{font-size:13px;color:#9fc4e0}
 #clk .s.off{opacity:.065}
 #clk .col{fill:#1a2016;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:.065}}
-#lcdBot{padding-right:54px;font-weight:700;letter-spacing:.04em;font-size:clamp(11px,3.4vmin,30px);justify-content:space-between;flex-wrap:nowrap;gap:0}
+#lcdBot{font-weight:700;letter-spacing:.04em;font-size:clamp(12px,3.8vmin,30px);justify-content:space-between;align-items:center;flex-wrap:nowrap;gap:1em;padding:0 .4em}
+#lcdBot .wnow,#lcdBot .wnext{display:flex;align-items:center;gap:.55em;min-width:0}
+#lcdBot .wtx{display:grid;line-height:1.08;min-width:0}
+#lcdBot .wtx small{font-size:.72em;letter-spacing:.08em;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lcdBot .wnow svg{width:2.9em;height:2.9em}
+#lcdBot .wnow b{font-size:2em;letter-spacing:-.01em}
+#lcdBot .wnext{opacity:.85;text-align:right}
+#lcdBot .wnext svg{width:1.8em;height:1.8em}
+#lcdBot .wnext b{font-size:1.25em}
 #lcdBot .wc{flex:1;display:grid;justify-items:center;align-content:center;gap:.12em;min-width:0;line-height:1.05}
 #lcdBot .wc small{font-size:.62em;letter-spacing:.08em;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:9em}
 #lcdBot .wc b{font-size:1.15em}#lcdBot .wc b i{font-style:normal;font-size:.72em;opacity:.7}
@@ -95,12 +106,12 @@ label,.lbl{font-size:13px;color:#9fc4e0}
 @keyframes wxTw{50%{opacity:.2}}
 @media (prefers-reduced-motion:reduce){.wxi *{animation:none!important}}
 /* clima grande no visor */
-#wxBig{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:4vmin;opacity:0;transform:scale(.94);transition:opacity .45s,transform .45s;pointer-events:none}
-#wxBig svg{width:52vmin;height:52vmin}
-#wxBig .t{font-weight:800;font-size:24vmin;line-height:1;letter-spacing:-.02em}
+#wxBig{position:absolute;left:0;right:0;top:34%;bottom:4%;display:flex;align-items:center;justify-content:center;gap:4vmin;opacity:0;transform:scale(.94);transition:opacity .45s,transform .45s;pointer-events:none}
+#wxBig svg{width:40vmin;height:40vmin}
+#wxBig .t{font-weight:800;font-size:18vmin;line-height:1;letter-spacing:-.02em}
 #wxBig .s{font-weight:700;font-size:5vmin;letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin-top:1.5vmin}
 #amb.wxbig #wxBig{opacity:1;transform:none}
-#amb.wxbig #lcdTop,#amb.wxbig #clk,#amb.wxbig #lcdBot{opacity:0;transform:scale(.96)}
+#amb.wxbig #lcdBot{opacity:0}
 #lcdBot .wc.now svg{width:2.6em;height:2.6em}
 #lcdBot .dim{opacity:.72}
 #sleepy{position:absolute;z-index:2;right:calc(env(safe-area-inset-right,0px) + 22px);top:calc(env(safe-area-inset-top,0px) + 18px);display:flex;align-items:center;gap:8px;opacity:.8}
@@ -108,10 +119,13 @@ label,.lbl{font-size:13px;color:#9fc4e0}
 @keyframes breathe{50%{transform:scaleX(.88)}}
 #earDot{display:block;width:7px;height:7px;border-radius:50%;background:#5fe3a1;box-shadow:0 0 8px #5fe3a1;opacity:0;transition:opacity .4s}
 #earDot.on{opacity:1}
-#earBtn{position:fixed;z-index:7;right:calc(env(safe-area-inset-right,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:54px;height:54px;border-radius:50%;border:0;background:rgba(0,0,0,.28);color:#e2f3d6;display:grid;place-items:center;opacity:.6;-webkit-tap-highlight-color:transparent}
-#earBtn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-#earBtn[aria-pressed="true"]{opacity:.85}#earBtn[aria-pressed="true"] .x{display:none}
-#earBtn[aria-pressed="true"]::after{content:"";position:absolute;right:9px;top:9px;width:8px;height:8px;border-radius:50%;background:#5fe3a1}
+#earBtn{position:fixed;z-index:7;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 13px);height:clamp(34px,9vmin,44px);padding:0 14px 0 10px;border-radius:999px;border:2px solid currentColor;background:transparent;color:#1a2016;display:flex;align-items:center;gap:8px;font:800 clamp(11px,3vmin,15px)/1 ui-monospace,Menlo,"Courier New",monospace;letter-spacing:.1em;-webkit-tap-highlight-color:transparent;transition:opacity .3s}
+body.eco #earBtn{color:#e2f3d6}
+#earBtn svg{width:1.5em;height:1.5em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+#earBtn .lab::after{content:"ESCUTA DESLIGADA"}
+#earBtn[aria-pressed="true"] .lab::after{content:"ESCUTA LIGADA"}
+#earBtn[aria-pressed="true"] .x{display:none}
+#earBtn[aria-pressed="false"]{opacity:.6}
 #menuBtn{opacity:.55;min-width:52px;min-height:44px!important;font-size:18px}
 #menuBtn{position:fixed;z-index:7;left:calc(env(safe-area-inset-left,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 8px);min-height:36px;padding:0 13px;border-radius:18px;border:0;background:rgba(0,0,0,.28);color:rgba(255,255,255,.7);font-size:15px;letter-spacing:2px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 @media (prefers-reduced-motion:reduce){#clk .col{animation:none}}
@@ -121,7 +135,7 @@ label,.lbl{font-size:13px;color:#9fc4e0}
 </head><body>
 <div id="amb" aria-hidden="true">
   <div id="lcdWrap"><div id="lcd">
-    <div id="lcdTop"><span id="dow">---</span><span class="ind"><i id="indAl">TIMER</i><i id="indEar">OUVINDO</i></span><span id="dmy">--.--</span></div>
+    <div id="lcdTop"><span id="dow">---</span><span class="ind"></span><span id="dmy">--.--</span></div>
     <svg id="clk" viewBox="-6 -4 430 110" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Relógio"></svg>
     <div id="lcdBot"></div>
     <div id="wxBig" aria-hidden="true"></div>
@@ -130,7 +144,7 @@ label,.lbl{font-size:13px;color:#9fc4e0}
 </div>
 <canvas id="face" aria-label="Olhos do robô"></canvas>
 <button id="menuBtn" aria-label="Abrir menu">•••</button>
-<button id="earBtn" aria-pressed="false" aria-label="Ligar ou desligar a escuta"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/><path class="x" d="M4 4l16 16"/></svg></button>
+<button id="earBtn" aria-pressed="false" aria-label="Ligar ou desligar a escuta"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/><path class="x" d="M4 4l16 16"/></svg><span class="lab"></span></button>
 <div id="cap" aria-live="polite"></div>
 <div id="start"><div class="card">
   <h1 id="nameH">Relógio</h1>
@@ -139,7 +153,7 @@ label,.lbl{font-size:13px;color:#9fc4e0}
   <button class="main" id="go">Começar</button>
   <button id="demoStart">Ver demonstração sem microfone</button>
   <p id="startMsg"></p>
-  <p style="font-size:12px;color:#5f86a5">Versão 36 (IA direta, Gemini grátis)</p>
+  <p style="font-size:12px;color:#5f86a5">Versão 37 (IA direta, Gemini grátis)</p>
 </div></div>
 <div id="bar" class="hide">
   <div class="row" id="moods"></div>
@@ -164,7 +178,7 @@ label,.lbl{font-size:13px;color:#9fc4e0}
   <div class="row"><label for="sens">Sensibilidade</label><input id="sens" type="range" min="1" max="10" value="8"><div id="lvl"><i></i></div></div>
   <div id="heard"></div>
   <div style="font-size:11.5px;color:#5f86a5">Clima: Open-Meteo.</div>
-  <div id="note">Versão 36. Chame o robô pelo nome ou toque na tela. O menu fica no botão •••.</div>
+  <div id="note">Versão 37. Chame o robô pelo nome ou toque na tela. O menu fica no botão •••.</div>
 </div>
 
 <script>
@@ -440,11 +454,11 @@ const frame=t=>{
   ctx.clearRect(0,0,W,H);if(wk<=.02||st.hideEyes)return;
   const fadeA=smooth(.2,.9,wk)*(eco&&ambEl.classList.contains('night')?.55:1);
   const lidForce=1-smooth(.5,1,wk);
-  const M=Math.min(W,H)*.09;
+  const M=Math.min(W,H)*.06;
   const sq=st.talk*st.speakW;
   // falando: os olhos "pulsam" com a voz (no lugar da boca)
-  const ew=Math.min(W*.27,H*.4)*P.scale*(1+.012*breath)*(1+.03*sq),eh=ew*1.28*(1-.07*sq),gap=ew*.46;
-  const cx0=W/2+P.gx*M,cy0=H*.5+P.gy*M*.7-sq*ew*.05;
+  const ew=Math.min(W*.19,H*.27)*P.scale*(1+.012*breath)*(1+.03*sq),eh=ew*1.28*(1-.07*sq),gap=ew*.46;
+  const cx0=W/2+P.gx*M,cy0=H*.63+P.gy*M*.7-sq*ew*.05;
   ctx.save();ctx.globalAlpha=fadeA;ctx.translate(cx0,cy0);ctx.rotate(P.tilt);
   for(const side of [-1,1]){
     const persp=1+side*clamp(P.gx,-1,1)*.035;
@@ -457,7 +471,7 @@ const frame=t=>{
     drawEye(side*(gap/2+ew/2),0,ew*persp*bw*big,eh*persp*bh*big,lid,side,col);
   }
   ctx.restore();
-  ctx.globalAlpha=fadeA;if(st.timer){ctx.fillStyle=col;ctx.font=`300 ${Math.max(14,ew*.13)}px -apple-system,system-ui,sans-serif`;ctx.textAlign='center';ctx.fillText('Timer '+fmtT(st.timer.end-Date.now()),W/2,Math.max(30,H*.08))}ctx.globalAlpha=1;
+  ctx.globalAlpha=fadeA;if(false){ctx.fillStyle=col;ctx.font=`300 ${Math.max(14,ew*.13)}px -apple-system,system-ui,sans-serif`;ctx.textAlign='center';ctx.fillText('Timer '+fmtT(st.timer.end-Date.now()),W/2,Math.max(30,H*.08))}ctx.globalAlpha=1;
 };
 let lastDraw=0;const loop=t=>{requestAnimationFrame(loop);if(document.hidden)return;const iv=(!st.awake&&st.wakeK===0)?500:0;if(t-lastDraw<iv)return;lastDraw=t;frame(t)};
 
@@ -615,7 +629,7 @@ const restartMic=async()=>{
   lastRestart=tn;try{await startMic();$('listen').setAttribute('aria-pressed','true')}catch(e){micNeedsTap=true;note.textContent='O microfone foi interrompido. Toque nos olhos para religar.';showBar()}
 };
 const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
-const earDot=on=>{const e=$('earDot');if(e)e.classList.toggle('on',!!on);{const b=$('earBtn');if(b)b.setAttribute('aria-pressed',!!st.listenOn)}const i=$('indEar');if(i)i.classList.toggle('on',!!on)};
+const earDot=on=>{const e=$('earDot');if(e)e.classList.toggle('on',!!on);{const b=$('earBtn');if(b)b.setAttribute('aria-pressed',!!st.listenOn)}};
 // escuta contínua: serve para ouvir "Claude ..." sem tocar na tela. Cada reinício cria uma sessão nova (o iPhone encerra as antigas).
 const startWords=()=>{
   if(!SRC||!words||rec||ptt.active||st.selfTalk||!st.listenOn)return;
@@ -639,7 +653,7 @@ const stopMic=keep=>{clearTimeout(tickT);if(stream)stream.getTracks().forEach(x=
 const goListen=async()=>{
   try{await startMic();st.listenOn=true;micNeedsTap=false;keepAwake();st.lastActive=now();
     if(VIEW==='olhos'){st.awake=true;tone(SND.wake)}else{st.awake=false;tone(SND.ok)}
-    $('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 36. Chame "'+BOT+'" ou toque na tela. O menu fica no botão •••.';
+    $('listen').setAttribute('aria-pressed','true');$('start').hidden=true;note.textContent='Versão 37. Chame "'+BOT+'" ou toque na tela. O menu fica no botão •••.';
     setTimeout(restoreEars,600);return true}
   catch(e){stopMic();return false}
 };
@@ -730,13 +744,13 @@ const svgI=k=>`<svg class="wxi" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]
 const hourIdx=()=>{if(!wx||!wx.h||!wx.h.time)return -1;const d=new Date(),p=n=>String(n).padStart(2,'0');const k=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:00`;return wx.h.time.indexOf(k)};
 const nextHours=()=>{const i=hourIdx();if(i<0)return [];return [3,6,9].map(o=>i+o).filter(j=>j<wx.h.time.length).map(j=>({hr:+wx.h.time[j].slice(11,13),t:wx.h.temperature_2m[j],c:wx.h.weather_code[j],p:wx.h.precipitation_probability[j]??0,night:!wx.h.is_day[j]}))};
 const renderWx=()=>{const el=$('lcdBot');let h='';
-  if(wx&&wx.cur){const c=wx.cur,d=wx.d,code=wcode(),night=!c.is_day;
-    h+=`<div class="wc now"><small>AGORA</small>${svgI(icoNow())}<b>${Math.round(c.temperature_2m)}°</b><small>${WXS(code)}</small></div>`;
-    for(const x of nextHours())h+=`<div class="wc"><small>${x.hr}H</small>${svgI(icoFor(x.c,x.night))}<b>${Math.round(x.t)}°</b><small>${x.p>=20?x.p+'%':'&nbsp;'}</small></div>`;
-    if(d&&d.time&&d.time[1])h+=`<div class="wc"><small>AMANHÃ</small>${svgI(icoFor(d.weather_code[1],false))}<b>${Math.round(d.temperature_2m_max[1])}°<i>/${Math.round(d.temperature_2m_min[1])}°</i></b><small>${(d.precipitation_probability_max[1]??0)>=20?(d.precipitation_probability_max[1])+'%':'&nbsp;'}</small></div>`}
-  else h+='<div class="wc"><small>BUSCANDO CLIMA…</small></div>';
-  if(st.timer)h+=`<div class="wc"><small>TIMER</small><b>${fmtT(st.timer.end-Date.now())}</b></div>`;
-  el.innerHTML=h;$('indAl').classList.toggle('on',!!st.timer)};
+  if(wx&&wx.cur){const c=wx.cur,d=wx.d,code=wcode();
+    h+=`<div class="wnow">${svgI(icoNow())}<div class="wtx"><small>${CITY}</small><b>${Math.round(c.temperature_2m)}°</b><small>${WXS(code)} · ${Math.round(d.temperature_2m_max[0])}°/${Math.round(d.temperature_2m_min[0])}°</small></div></div>`;
+    const x=nextHours()[0];
+    if(st.timer)h+=`<div class="wnext"><div class="wtx"><small>TIMER</small><b>${fmtT(st.timer.end-Date.now())}</b></div></div>`;
+    else if(x)h+=`<div class="wnext">${svgI(icoFor(x.c,x.night))}<div class="wtx"><small>ÀS ${x.hr}H</small><b>${Math.round(x.t)}°</b><small>${x.p>=20?'CHUVA '+x.p+'%':WXS(x.c)}</small></div></div>`}
+  else h+=`<div class="wnow"><div class="wtx"><small>${CITY}</small><small>BUSCANDO CLIMA…</small></div></div>`;
+  el.innerHTML=h};
 function showWxBig(day){
   const el=$('wxBig');
   if(day===false){ambEl.classList.remove('wxbig');st.hideEyes=false;return}
@@ -959,7 +973,7 @@ function startPTT(){
   try{r.start();earDot(true);react('curioso',1,2600);tone(SND.wake)}catch(e){ptt.active=false;say('Não consegui abrir o microfone. Toca de novo.');setTimeout(restoreEars,500);return}
   setTimeout(()=>{if(!done)try{r.stop()}catch(_){}},7000);
 }
-{const eb=$('ecoBtn'),set=v=>{ambEl.classList.toggle('eco',v);eb.setAttribute('aria-pressed',v);store.set('visor',v?'eco':'lcd')};set(store.get('visor')==='eco');eb.onclick=()=>set(!ambEl.classList.contains('eco'))}
+{const eb=$('ecoBtn'),set=v=>{ambEl.classList.toggle('eco',v);document.body.classList.toggle('eco',v);eb.setAttribute('aria-pressed',v);store.set('visor',v?'eco':'lcd')};set(store.get('visor')==='eco');eb.onclick=()=>set(!ambEl.classList.contains('eco'))}
 $('sleepNow').onclick=()=>{bar.classList.add('hide');sleep()};
 const viewBtn=$('viewBtn'),viewTxt=()=>{viewBtn.textContent='Tela principal: '+(VIEW==='bloqueio'?'relógio':'olhos');$('sleepNow').textContent=VIEW==='bloqueio'?'Mostrar relógio agora':'Mostrar relógio'};viewTxt();
 viewBtn.onclick=()=>{VIEW=VIEW==='bloqueio'?'olhos':'bloqueio';store.set('view2',VIEW);viewTxt();bar.classList.add('hide');if(VIEW==='bloqueio')sleep();else wake('toque')};
